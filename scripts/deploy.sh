@@ -60,7 +60,14 @@ if [ "$avail_kb" -lt 2097152 ]; then
   exit 1
 fi
 
-echo "==> Building image"
+# Stamp the image with what it was built from. Without this, "I merged it but I
+# do not see it" has no answer short of an SSH session: a stale container and a
+# cached browser look identical from outside. /api/health reports these back.
+BUILD_SHA="$(git rev-parse --short HEAD)"
+BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+export BUILD_SHA BUILD_TIME
+
+echo "==> Building image from $BUILD_SHA"
 compose build web
 
 echo "==> Restarting"
