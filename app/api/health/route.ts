@@ -48,6 +48,15 @@ export function GET() {
 
   return NextResponse.json({
     ok: true,
+    // What this container was built from. "I merged it but I cannot see it" has
+    // two very different causes — a deploy that did not land, and a browser
+    // holding a cached page — and from outside they look identical. If `commit`
+    // matches the newest commit on main, the site is current and the answer is
+    // a hard refresh.
+    build: {
+      commit: process.env.BUILD_SHA || "unknown — built without a commit stamp",
+      builtAt: process.env.BUILD_TIME || null,
+    },
     leadsReach: destinations.length ? destinations : "NOBODY — submissions will be rejected",
 
     comingSoon: process.env.COMING_SOON === "true",

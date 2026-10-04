@@ -47,4 +47,12 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
+# Last, so that a new commit rebuilds only this one tiny layer and the whole
+# build cache above it still applies. It answers the question nothing else on a
+# running container can: is this image built from the commit I just merged?
+ARG BUILD_SHA="unknown"
+ARG BUILD_TIME=""
+ENV BUILD_SHA=$BUILD_SHA
+ENV BUILD_TIME=$BUILD_TIME
+
 CMD ["node", "server.js"]
