@@ -1,20 +1,20 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type FormShot = { src: string; cap: string; sub: string };
 
 /**
- * Real forms we built, one at a time.
+ * Real forms we built, several at a time.
  *
- * A grid was wrong for these: they are phone-shaped screenshots of five
- * different clients' branding, and side by side they read as a swatch book
- * rather than as five finished products. One at a time gives each its own
- * frame, and the caption says what to notice before the eye lands on it.
+ * A rail that scrolls rather than one slide swapped for another: with five of
+ * them, seeing three at once says "we have built a lot of these" in a way that
+ * one ever can, and the ones off the edge are what tell you to keep going.
  *
- * A crossfade rather than a sliding track: every slide sits in the same box, so
- * there is no direction arithmetic to get backwards in RTL, and the images are
- * all in the DOM from the start — a click never waits on a download.
+ * Native overflow scrolling rather than a transformed track, because this page
+ * is right-to-left and every hand-rolled track gets the sign of its own
+ * arithmetic backwards there. The browser already knows which way the rail
+ * runs; `scrollIntoView` and a measured `scrollBy` ask it instead of guessing.
  */
 export function FormCarousel({
   items,
@@ -27,16 +27,50 @@ export function FormCarousel({
   next: string;
   hint: string;
 }) {
-  const [idx, setIdx] = useState(0);
-  const touchX = useRef<number | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  /** How much of the rail is on screen, and how far along it we are. Several
+   *  cards are visible at once, which is why this is a position rather than a
+   *  row of per-card dots: with three of five showing, "the current one" is not
+   *  a question the rail can answer honestly. */
+  const [shown, setShown] = useState(1);
+  const [progress, setProgress] = useState(0);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
-  // Cyclic: an arrow that can dead-end invites a click that does nothing.
-  const go = useCallback(
-    (step: number) => setIdx((i) => (i + step + items.length) % items.length),
-    [items.length]
-  );
+  const measure = useCallback(() => {
+    const el = rail.current;
+    if (!el) return;
+    // scrollLeft counts down from zero on a right-to-left rail in some engines
+    // and up from zero in others; its distance from the start is the same
+    // number either way.
+    const travelled = Math.abs(el.scrollLeft);
+    const total = el.scrollWidth - el.clientWidth;
+    setShown(total > 0 ? el.clientWidth / el.scrollWidth : 1);
+    setProgress(total > 0 ? Math.min(1, travelled / total) : 0);
+    // A pixel of slack: sub-pixel layout means the ends rarely land exactly.
+    setAtStart(travelled <= 1);
+    setAtEnd(travelled >= total - 1);
+  }, []);
 
-  const shot = items[idx];
+  useEffect(() => {
+    measure();
+    const el = rail.current;
+    if (!el) return;
+    const onResize = () => measure();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [measure]);
+
+  /** A page is most of a screenful, so a click always leaves one card of
+   *  context rather than jumping to a wholly new set. */
+  const page = useCallback((dir: 1 | -1) => {
+    const el = rail.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const step = el.clientWidth * 0.8 * dir * (rtl ? -1 : 1);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: step, behavior: still ? "auto" : "smooth" });
+  }, []);
 
   return (
     <div
@@ -45,68 +79,57 @@ export function FormCarousel({
       aria-roledescription="carousel"
       onKeyDown={(e) => {
         // The page reads right to left, so the left arrow moves forward.
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(1); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); go(-1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); page(1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); page(-1); }
       }}
     >
-      {/* Caption above the shot, the same way round as the CRM gallery. */}
-      <div className="fcar-cap">
-        <span className="shot-c">{shot.cap}</span>
-        <span className="shot-s">{shot.sub}</span>
-      </div>
-
-      <div
-        className="fcar-stage"
-        onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          const from = touchX.current;
-          touchX.current = null;
-          if (from === null) return;
-          const dx = e.changedTouches[0].clientX - from;
-          // Ignore a tap or a vertical scroll that wobbled sideways.
-          if (Math.abs(dx) < 40) return;
-          go(dx > 0 ? -1 : 1);
-        }}
-      >
-        {/* The frame comes first in the source so that at phone width, where the
-            arrows drop underneath it, no reordering is needed. On wider screens
-            `order` puts the previous arrow back on the reading edge. */}
-        <div className="fcar-frame">
-          {items.map((it, i) => (
-            <img
-              key={it.src}
-              className={`fcar-img${i === idx ? " on" : ""}`}
-              src={it.src}
-              alt={it.cap}
-              aria-hidden={i === idx ? undefined : true}
-              /* The first is what the visitor sees; the rest can wait for idle,
-                 but they are still fetched, so a click is instant. */
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
+      <div className="fcar-stage">
+        <div className="fcar-rail" ref={rail} onScroll={measure} tabIndex={0}>
+          {items.map((it) => (
+            <figure className="fcar-card" key={it.src}>
+              {/* Caption above, the same way round as the CRM gallery. */}
+              <figcaption>
+                <span className="shot-c">{it.cap}</span>
+                <span className="shot-s">{it.sub}</span>
+              </figcaption>
+              <img src={it.src} alt={it.cap} loading="lazy" decoding="async" />
+            </figure>
           ))}
         </div>
 
-        <button type="button" className="fcar-nav is-prev" onClick={() => go(-1)} aria-label={prev}>
+        {/* Over the rail's edges on a wide screen, under it on a narrow one. */}
+        <button
+          type="button"
+          className="fcar-nav is-prev"
+          onClick={() => page(-1)}
+          aria-label={prev}
+          disabled={atStart}
+        >
           <Chevron dir="prev" />
         </button>
-        <button type="button" className="fcar-nav is-next" onClick={() => go(1)} aria-label={next}>
+        <button
+          type="button"
+          className="fcar-nav is-next"
+          onClick={() => page(1)}
+          aria-label={next}
+          disabled={atEnd}
+        >
           <Chevron dir="next" />
         </button>
       </div>
 
       <div className="fcar-foot">
-        <div className="fcar-dots">
-          {items.map((it, i) => (
-            <button
-              type="button"
-              key={it.src}
-              className={`fcar-dot${i === idx ? " on" : ""}`}
-              onClick={() => setIdx(i)}
-              aria-label={it.cap}
-              aria-current={i === idx || undefined}
-            />
-          ))}
+        {/* Where we are along the rail. The thumb is as wide a share of the
+            track as the rail is of its own contents, so it also says how much
+            is left — which a row of dots cannot. */}
+        <div className="fcar-bar" aria-hidden="true">
+          <span
+            className="fcar-bar-thumb"
+            style={{
+              width: `${Math.max(12, shown * 100)}%`,
+              insetInlineStart: `${progress * (100 - Math.max(12, shown * 100))}%`,
+            }}
+          />
         </div>
         <span className="fcar-hint">{hint}</span>
       </div>

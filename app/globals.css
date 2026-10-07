@@ -361,48 +361,61 @@ footer img.logo{height:28px;opacity:.9}
 .shot-s{font-family:var(--sans);font-size:12.5px;line-height:1.65;color:var(--tx3)}
 @media(max-width:720px){.shotgrid{grid-template-columns:1fr}}
 
-/* real forms we built, one at a time */
-/* Centred rather than full-bleed: these are phone-shaped, and a screenshot that
-   narrow stranded against a 1160px column reads as an afterthought. */
-.fcar{max-width:620px;margin:2px auto 0}
-.fcar-cap{display:flex;flex-direction:column;gap:4px;min-height:64px;margin-bottom:14px;
- text-align:center;align-items:center}
-.fcar-stage{display:flex;align-items:center;justify-content:center;gap:14px}
-/* Source order is frame, prev, next — see the component. */
-.fcar-nav.is-prev{order:-1}
-/* The frame is the fixed thing, not the image: the five screenshots are close in
-   shape but not identical, and a stage that resized on every click would shove
-   the dots and the next section up and down the page. 9/16 is the middle of
-   what they are, so the letterboxing is a few pixels either way. */
-.fcar-frame{position:relative;flex:none;height:clamp(420px,56vh,580px);aspect-ratio:9/16;
- border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card2);
- box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
-.fcar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
- opacity:0;transition:opacity .28s ease}
-.fcar-img.on{opacity:1}
-.fcar-nav{flex:none;width:42px;height:42px;border-radius:999px;cursor:pointer;
- display:grid;place-items:center;background:var(--card2);color:var(--tx2);
- border:1px solid var(--line);transition:border-color .2s,color .2s,background .2s}
-.fcar-nav:hover{border-color:var(--line2);color:var(--tx);background:var(--card)}
+/* real forms we built — a rail, several at a time */
+.fcar{position:relative;margin-top:2px}
+.fcar-stage{position:relative}
+/* The rail scrolls natively: the browser gets right-to-left right, and swipe,
+   trackpad and keyboard all work without a line of code. The scrollbar is
+   hidden because the arrows and the dots already say there is more. */
+.fcar-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+ scroll-padding-inline:4px;padding:4px;margin:-4px;
+ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
+.fcar-rail::-webkit-scrollbar{display:none}
+.fcar-rail:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:18px}
+/* Three across on a wide screen, two on a tablet, one on a phone — and always a
+   sliver of the next one, which is what says the rail keeps going. */
+.fcar-card{flex:0 0 clamp(230px,30%,300px);scroll-snap-align:center;margin:0;
+ display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;
+ overflow:hidden;background:var(--card2);transition:border-color .2s,transform .2s}
+.fcar-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.fcar-card figcaption{padding:13px 15px;display:flex;flex-direction:column;gap:3px;
+ border-bottom:1px solid var(--line);flex:none;min-height:96px}
+/* A fixed window onto each form rather than its whole height: the screenshots
+   are phone-shaped, and at full length three of them side by side run off the
+   bottom of the screen. Cropped from the bottom, so every card shows the part
+   that identifies it — the client's own logo and the first fields. */
+.fcar-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
+/* Floating over the rail's edges, so three cards get the full column width. */
+.fcar-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+ width:42px;height:42px;border-radius:999px;cursor:pointer;display:grid;place-items:center;
+ background:rgba(23,23,23,.92);backdrop-filter:blur(8px);color:var(--tx2);
+ border:1px solid var(--line2);transition:border-color .2s,color .2s,opacity .2s;
+ box-shadow:0 10px 26px -14px rgba(0,0,0,.9)}
+.fcar-nav:hover:not(:disabled){border-color:var(--tx3);color:var(--tx)}
+.fcar-nav:disabled{opacity:0;pointer-events:none}
 .fcar-nav:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.fcar-foot{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;
+/* Physical sides, because the arrows point at the rail's actual edges. */
+.fcar-nav.is-prev{inset-inline-start:auto;inset-inline-end:-6px}
+.fcar-nav.is-next{inset-inline-start:-6px;inset-inline-end:auto}
+.fcar-foot{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;
  flex-wrap:wrap}
-.fcar-dots{display:flex;gap:7px}
-.fcar-dot{width:8px;height:8px;padding:0;border-radius:999px;cursor:pointer;
- background:var(--line2);border:0;transition:background .2s,transform .2s}
-.fcar-dot:hover{transform:scale(1.25)}
-.fcar-dot.on{background:var(--green)}
-.fcar-dot:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+/* How far along the rail we are, and how much of it is on screen at once. */
+.fcar-bar{position:relative;width:min(220px,40%);height:4px;border-radius:999px;
+ background:var(--line2);overflow:hidden}
+.fcar-bar-thumb{position:absolute;top:0;height:100%;border-radius:999px;
+ background:var(--green);transition:inset-inline-start .18s ease,width .18s ease}
 .fcar-hint{font-family:var(--sans);font-size:12px;color:var(--tx3)}
-@media(max-width:560px){
- /* No room for arrows beside the shot here — swipe and the dots carry it too. Dropping out of flex entirely puts
-    the frame on its own line and the two arrows, centred, on the next one —
-    which is what the source order already says. */
- .fcar-stage{display:block;text-align:center}
- .fcar-frame{height:auto;width:min(100%,340px);margin-inline:auto}
- .fcar-nav{display:inline-grid;margin:14px 7px 0}
+@media(max-width:720px){
+ .fcar-card{flex-basis:clamp(220px,62%,280px)}
+ .fcar-card figcaption{min-height:0}
+ /* No room to float the arrows over a card this narrow, so they drop below the
+    rail. They are inline-level, so the stage's text-align centres them. */
+ .fcar-stage{text-align:center}
+ .fcar-nav{position:static;transform:none;opacity:1;display:inline-grid;margin:14px 5px 0}
+ .fcar-nav:disabled{opacity:.3;pointer-events:none}
+ .fcar-foot{margin-top:12px}
 }
-@media(prefers-reduced-motion:reduce){.fcar-img{transition:none}}
+@media(prefers-reduced-motion:reduce){.fcar-card{transition:none}}
 
 /* real client build showcase */
 .svcvideo{display:block;width:100%;aspect-ratio:16/9;background:#000;
@@ -487,6 +500,56 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .cookiebar-link{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .cookiebar-btns{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.cookiebar-btns{width:100%}.cookiebar-btns .pill{flex:1}}
+
+/* ── a little colour on the booking page ──────────────────────────────────────
+   Everywhere else the site is monochrome with one green accent. That reads as
+   confident on a page you scroll past and as cold on the one page where someone
+   is asked to hand over their phone number: grey fields on black, nothing in it
+   that feels like a person.
+   So: pastel, which means soft and chalky, not bright. Flat fills, no gradients
+   and no glows — a gradient or a radial wash on a dark page reads as light
+   coming from somewhere, which is shine, the opposite of what pastel is. These
+   are three muted, desaturated surfaces a few shades up from the card, matte
+   enough that nothing on this page looks lit. Scoped to .bookpage. */
+
+/* Chalky, low-saturation, and only a little lighter than the card they sit on. */
+:root{
+  --p-sage:#222A20;      /* the calendar side */
+  --p-sage-line:#36412F;
+  --p-clay:#2A2321;      /* the details side */
+  --p-clay-line:#3E332F;
+  --p-dusk:#262334;      /* the time chips */
+  --p-dusk-line:#3A3550;
+}
+
+.bookpage .card{background:#191918;border-color:#2A2A27}
+
+/* A bookable day should look inviting before it is chosen, not identical to a
+   day that is already gone. */
+.bookpage .cal-day.free{background:var(--p-sage);border-color:var(--p-sage-line)}
+.bookpage .cal-day.free:hover{background:#2A3427;border-color:#4A5940}
+/* The day and time you picked keep the brand green — the one strong mark on the
+   page, and the muted surfaces are what let it read as a mark. `.on` sits on
+   `.free`, so it has to out-rank it here. */
+.bookpage .cal-day.free.on,
+.bookpage .cal-day.on{background:var(--green);border-color:var(--green);color:#0a0d07;font-weight:700}
+
+.bookpage .chiprow .chip{background:var(--p-dusk);border-color:var(--p-dusk-line);color:var(--tx2)}
+.bookpage .chiprow .chip:hover{background:#2F2B41;border-color:#4B4468;color:var(--tx)}
+.bookpage .chiprow .chip.on{background:var(--green);border-color:var(--green);color:#0a0d07}
+/* The meeting's existing time, shown but not pickable. */
+.bookpage .chiprow .chip.current{background:transparent;border-color:var(--tx4);border-style:dashed;
+ color:var(--tx3)}
+
+/* One colour each, so the two columns read as two deliberate surfaces rather
+   than one dark panel repeated: sage where you pick a time, clay where you give
+   your details. */
+.bookpage .bookstep{background:var(--p-sage);border-color:var(--p-sage-line)}
+.bookpage .fld input,.bookpage .fld textarea{background:var(--p-clay);border-color:var(--p-clay-line)}
+.bookpage .booksummary{background:var(--p-clay);border-color:var(--p-clay-line)}
+
+/* A field in focus should look answered-to. A border, not a halo. */
+.bookpage .fld input:focus,.bookpage .fld textarea:focus{border-color:#6E7F60}
 
 /* booking page — the calendar beside the details, not above a long scroll */
 .booklayout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(280px,1fr);gap:22px;align-items:start}
