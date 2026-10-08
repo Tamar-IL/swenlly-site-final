@@ -501,55 +501,69 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .cookiebar-btns{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.cookiebar-btns{width:100%}.cookiebar-btns .pill{flex:1}}
 
-/* ── a little colour on the booking page ──────────────────────────────────────
-   Everywhere else the site is monochrome with one green accent. That reads as
-   confident on a page you scroll past and as cold on the one page where someone
-   is asked to hand over their phone number: grey fields on black, nothing in it
-   that feels like a person.
-   So: pastel, which means soft and chalky, not bright. Flat fills, no gradients
-   and no glows — a gradient or a radial wash on a dark page reads as light
-   coming from somewhere, which is shine, the opposite of what pastel is. These
-   are three muted, desaturated surfaces a few shades up from the card, matte
-   enough that nothing on this page looks lit. Scoped to .bookpage. */
-
-/* Chalky, low-saturation, and only a little lighter than the card they sit on. */
+/* ── pink on the booking page ─────────────────────────────────────────────────
+   The rest of the site is monochrome with one green accent, which reads as cold
+   on the one page where someone is asked to hand over a phone number. Here the
+   accent is a soft pink instead, and the fields sit on a surface tinted the
+   same way.
+   Flat fills only — no gradients, no glows, no halos. On a dark page a gradient
+   reads as light falling on something, which is shine, and shine is not what
+   pastel means. Scoped to .bookpage, so nothing else on the site changes. */
 :root{
-  --p-sage:#222A20;      /* the calendar side */
-  --p-sage-line:#36412F;
-  --p-clay:#2A2321;      /* the details side */
-  --p-clay-line:#3E332F;
-  --p-dusk:#262334;      /* the time chips */
-  --p-dusk-line:#3A3550;
+  --bp-pink:#F0B4C6;        /* the chosen day, time and subject */
+  --bp-pink-ink:#2B1017;    /* text on it — dark, because the pink is light */
+  --bp-rose:#241B1E;        /* the surface a field sits on */
+  --bp-rose-2:#2E2226;      /* the same, under the cursor */
+  --bp-rose-line:#3D2B31;
+  --bp-rose-line-2:#5A3F48;
 }
 
-.bookpage .card{background:#191918;border-color:#2A2A27}
+/* The fields, in soft rose rather than the same grey as the page. */
+.bookpage .fld input,.bookpage .fld textarea{
+  background:var(--bp-rose);border-color:var(--bp-rose-line);
+}
+.bookpage .fld input:hover,.bookpage .fld textarea:hover{border-color:var(--bp-rose-line-2)}
+/* A border when focused, not a halo. */
+.bookpage .fld input:focus,.bookpage .fld textarea:focus{border-color:#C98EA3}
+.bookpage .booksummary{background:var(--bp-rose);border-color:var(--bp-rose-line)}
 
-/* A bookable day should look inviting before it is chosen, not identical to a
-   day that is already gone. */
-.bookpage .cal-day.free{background:var(--p-sage);border-color:var(--p-sage-line)}
-.bookpage .cal-day.free:hover{background:#2A3427;border-color:#4A5940}
-/* The day and time you picked keep the brand green — the one strong mark on the
-   page, and the muted surfaces are what let it read as a mark. `.on` sits on
-   `.free`, so it has to out-rank it here. */
+/* A bookable day should look different from one that is already gone. */
+.bookpage .cal-day.free{background:var(--bp-rose);border-color:var(--bp-rose-line)}
+.bookpage .cal-day.free:hover{background:var(--bp-rose-2);border-color:var(--bp-pink)}
+/* Pink, where the rest of the site would be green: the day and the time you
+   picked. `.on` sits on `.free`, so it has to out-rank it here. */
 .bookpage .cal-day.free.on,
-.bookpage .cal-day.on{background:var(--green);border-color:var(--green);color:#0a0d07;font-weight:700}
+.bookpage .cal-day.on{background:var(--bp-pink);border-color:var(--bp-pink);
+ color:var(--bp-pink-ink);font-weight:700}
+.bookpage .cal-dot{background:var(--bp-pink)}
+.bookpage .cal-day.on .cal-dot{background:var(--bp-pink-ink);opacity:.55}
 
-.bookpage .chiprow .chip{background:var(--p-dusk);border-color:var(--p-dusk-line);color:var(--tx2)}
-.bookpage .chiprow .chip:hover{background:#2F2B41;border-color:#4B4468;color:var(--tx)}
-.bookpage .chiprow .chip.on{background:var(--green);border-color:var(--green);color:#0a0d07}
+.bookpage .chiprow .chip{background:var(--bp-rose);border-color:var(--bp-rose-line);color:var(--tx2)}
+.bookpage .chiprow .chip:hover{background:var(--bp-rose-2);border-color:var(--bp-rose-line-2);color:var(--tx)}
+.bookpage .chiprow .chip.on{background:var(--bp-pink);border-color:var(--bp-pink);
+ color:var(--bp-pink-ink);font-weight:700}
 /* The meeting's existing time, shown but not pickable. */
 .bookpage .chiprow .chip.current{background:transparent;border-color:var(--tx4);border-style:dashed;
  color:var(--tx3)}
 
-/* One colour each, so the two columns read as two deliberate surfaces rather
-   than one dark panel repeated: sage where you pick a time, clay where you give
-   your details. */
-.bookpage .bookstep{background:var(--p-sage);border-color:var(--p-sage-line)}
-.bookpage .fld input,.bookpage .fld textarea{background:var(--p-clay);border-color:var(--p-clay-line)}
-.bookpage .booksummary{background:var(--p-clay);border-color:var(--p-clay-line)}
+/* The page's own accents follow: the eyebrow dot and the success line. The dot
+   lives in `.eyebrow`, not in a `.chip` — both carry one, and only this page's
+   turns pink. */
+.bookpage .eyebrow .d,.bookpage .chip .d{background:var(--bp-pink)}
+.bookpage .formstatus.ok{color:var(--bp-pink)}
+.bookpage .newsconsent input{accent-color:var(--bp-pink)}
 
-/* A field in focus should look answered-to. A border, not a halo. */
-.bookpage .fld input:focus,.bookpage .fld textarea:focus{border-color:#6E7F60}
+/* what the meeting is about — radios wearing the chip's clothes */
+.catfield{border:0;padding:0;margin:0;min-width:0}
+.catfield legend{padding:0;font-size:13px;color:var(--tx2);font-family:var(--sans);margin-bottom:8px}
+.catchip{cursor:pointer}
+/* The input stays in the accessibility tree and keeps the keyboard behaviour of
+   a real radio group; only its default appearance goes. */
+.catchip input{position:absolute;opacity:0;width:0;height:0}
+.catchip .chip{cursor:pointer}
+.catchip input:checked + .chip{background:var(--bp-pink);border-color:var(--bp-pink);
+ color:var(--bp-pink-ink);font-weight:700}
+.catchip input:focus-visible + .chip{outline:2px solid var(--bp-pink);outline-offset:2px}
 
 /* booking page — the calendar beside the details, not above a long scroll */
 .booklayout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(280px,1fr);gap:22px;align-items:start}

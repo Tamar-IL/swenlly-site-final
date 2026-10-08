@@ -30,6 +30,7 @@ export type BookingRequest = {
   email: string;
   business: string;
   field?: string;
+  category?: string;
   topic: string;
   locale: string;
   source: "site" | "agent";
@@ -102,6 +103,7 @@ export async function createBooking(req: BookingRequest): Promise<BookingResult>
       email: req.email,
       business: req.business,
       field: req.field || "",
+      category: req.category || "",
       topic: req.topic,
       locale: req.locale,
       source: req.source,

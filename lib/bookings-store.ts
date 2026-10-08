@@ -30,6 +30,8 @@ export type Booking = {
   email: string;
   business: string;
   field?: string;
+  /** What the meeting is about, picked from a short list on the form. */
+  category?: string;
   topic: string;
   locale: string;
   source: "site" | "agent";

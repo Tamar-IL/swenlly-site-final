@@ -11,7 +11,7 @@ export const WINDOWS: { from: [number, number]; to: [number, number] }[] = [
   { from: [20, 0], to: [23, 0] },
 ];
 /** How long a meeting itself runs. */
-export const SLOT_MINUTES = 30;
+export const SLOT_MINUTES = 60;
 /** Quiet time after every meeting. Nothing may start inside it, so starts sit
  *  on a SLOT_MINUTES + BREAK_MINUTES grid from the top of each window. */
 export const BREAK_MINUTES = 15;

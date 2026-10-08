@@ -42,6 +42,11 @@ export const bookingSchema = z.object({
     .min(1, "נא למלא את שם העסק")
     .max(160, "שם העסק ארוך מדי"),
   field: z.string().trim().max(120, "התחום ארוך מדי").optional().or(z.literal("")),
+  // The form asks for one of a fixed list and will not submit without it. Here
+  // it stays optional and free-form on purpose: the agent books through this
+  // same schema from a conversation, where the subject comes out in sentences
+  // rather than as a chip, and a booking is worth more than a tidy field.
+  category: z.string().trim().max(60, "הנושא ארוך מדי").optional().or(z.literal("")),
   topic: z
     .string({ required_error: "נא לכתוב על מה נדבר" })
     .trim()
