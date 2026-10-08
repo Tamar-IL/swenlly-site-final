@@ -3,7 +3,7 @@
 import type { Booking } from "./bookings-store";
 import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
-import { formatSlot } from "./time";
+import { TZ, formatSlot } from "./time";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -73,13 +73,15 @@ const MUTED = "#8C8178";
 const TEXT = "#2A2320";
 /* The site's own accent, Peaceful Peach, and the ink that stays readable on it. */
 const PEACH = "#FFDDCD";
-const PEACH_EDGE = "#F2C4AC";
+const PEACH_EDGE = "#F6D5C2";
+/* The card the date sits in — lighter than the buttons, so it reads as paper. */
+const PEACH_SOFT = "#FFF2EA";
 const PEACH_INK = "#4A2616";
 
 /* Segoe UI first: it is what Outlook and Windows Mail render Hebrew in anyway,
    and asking for it by name stops those clients falling back to something
    narrower. Tahoma is the old Windows Hebrew face, Arial the last resort. */
-const FONT = "'Segoe UI','Segoe UI Hebrew',Tahoma,Arial,sans-serif";
+const FONT = "'Segoe UI','Segoe UI Hebrew',-apple-system,'Helvetica Neue',Tahoma,Arial,sans-serif";
 
 /* Absolute — an email has no origin to resolve a relative path against. The ink
    wordmark rather than the white one: there is no dark band behind it any more,
@@ -170,6 +172,52 @@ function link(label: string, url: string): string {
   </tr>`;
 }
 
+/** The meeting, as a person would say it: "יום שני, 12 באוקטובר" and "13:30",
+ *  not "12.10.2026, 13:30 (שעון ישראל)". */
+function when(b: Booking): { day: string; time: string } {
+  const d = new Date(b.slotISO);
+  return {
+    day: new Intl.DateTimeFormat("he-IL", {
+      timeZone: TZ, weekday: "long", day: "numeric", month: "long",
+    }).format(d),
+    time: new Intl.DateTimeFormat("he-IL", {
+      timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false,
+    }).format(d),
+  };
+}
+
+/**
+ * What the client actually needs: when, how long, and where.
+ *
+ * Deliberately not the `details` table below. Reading somebody their own form
+ * back to them in label/value rows is what makes a confirmation feel like a
+ * receipt from a system — they typed it a minute ago, they know what they said.
+ * One peach card with the date large in it says the same thing warmly, and the
+ * rest of the message can be sentences.
+ */
+function whenCard(b: Booking): string {
+  const w = when(b);
+  const where = b.meetLink ? "Google Meet" : "נשלח קישור לפני המועד";
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 2px">
+    <tr><td align="center" style="background:${PEACH_SOFT};border:1px solid ${PEACH_EDGE};border-radius:18px;padding:26px 20px">
+      <div style="font-family:${FONT};font-size:17px;color:${PEACH_INK};font-weight:600;line-height:1.5">${esc(w.day)}</div>
+      <div style="font-family:${FONT};font-size:40px;color:${PEACH_INK};font-weight:700;line-height:1.25;letter-spacing:-.5px;direction:ltr">${esc(w.time)}</div>
+      <div style="font-family:${FONT};font-size:13.5px;color:${PEACH_INK};opacity:.75;line-height:1.6">${SLOT_MINUTES} דקות · ${esc(where)}</div>
+    </td></tr>
+  </table>`;
+}
+
+/** A plain paragraph in the body's voice. */
+function p(text: string, muted = false): string {
+  return `<p style="margin:18px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.9;color:${muted ? "#6B5F56" : TEXT}">${text}</p>`;
+}
+
+/** How every message to a client ends. A name at the bottom is most of what
+ *  separates a note from a notification. */
+function signoff(): string {
+  return `<p style="margin:24px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.9;color:${TEXT}">נתראה,<br><span style="font-weight:600">צוות סוונלי</span></p>`;
+}
+
 function details(b: Booking): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border-top:1px solid ${LINE};border-bottom:1px solid ${LINE};margin:4px 0 2px">` + [
     row("מועד", b.slotLabel),
@@ -223,23 +271,28 @@ function icsAttachment(b: Booking) {
 
 /** Confirmation to the client, with the meeting as a calendar invite. */
 export function sendBookingConfirmation(b: Booking): Promise<boolean> {
+  const w = when(b);
   return send({
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `הפגישה נקבעה · ${b.slotLabel}`,
+    subject: `נקבע! נתראה ב${w.day} ב־${w.time}`,
     html: shell(
-      "הפגישה נקבעה 🎉",
-      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, קבענו. אלה הפרטים:</p>
-       ${details(b)}
-       ${b.meetLink ? buttonRow(button("הצטרפות לשיחה", b.meetLink)) : ""}
-       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">${
+      `נקבע! נתראה ב${w.day}`,
+      `${p(`היי ${esc(b.name)}, שמחנו לקבל את הפנייה — שמרנו לך מקום ביומן.`)}
+       <div style="height:18px"></div>
+       ${whenCard(b)}
+       ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+       ${p(
          b.meetLink
-           ? "השיחה היא בגוגל מיט — אפשר להצטרף מהקישור שלמעלה, והוא מחכה גם בהזמנה המצורפת ליומן."
-           : "נשלח את קישור השיחה לפני המועד."
-       } נשלח תזכורת שעה לפני.</p>
-       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">צריך לשנות מועד או לבטל? אפשר לעשות את זה לבד, כאן:</p>
-       ${manageButtons(b)}`
+           ? "הקישור לשיחה כאן למעלה, והוא מחכה גם בהזמנה שצירפנו ליומן — אפשר פשוט ללחוץ כשיגיע הזמן. נשלח תזכורת שעה לפני, שלא תצטרכי לזכור."
+           : "נשלח את קישור השיחה לפני המועד, ותזכורת שעה לפני — שלא תצטרכי לזכור.",
+         true
+       )}
+       ${p("ואם משהו ישתנה — אפשר להזיז או לבטל בלחיצה, בלי להתכתב איתנו:", true)}
+       ${manageButtons(b)}
+       ${signoff()}`,
+      `${w.day}, ${w.time} · ${SLOT_MINUTES} דקות`
     ),
     attachments: [icsAttachment(b)],
   });
@@ -278,43 +331,62 @@ export function sendBookingBrief(
   });
 }
 
-/** The hour-before reminder. Same body, different address and opening line. */
+/** The hour-before reminder. The client gets a nudge; we get the brief again,
+ *  because by then we have forgotten who this is. */
 export function sendReminder(b: Booking, to: "client" | "owner"): Promise<boolean> {
-  const opening =
-    to === "client"
-      ? `היי ${esc(b.name)}, מזכירים — הפגישה שלנו מתחילה בעוד כשעה.`
-      : `תזכורת: פגישה עם ${esc(b.business || b.name)} בעוד כשעה.`;
+  const w = when(b);
+  const forClient = to === "client";
   return send({
     from: FROM,
-    to: to === "client" ? b.email : NOTIFY,
-    reply_to: to === "client" ? REPLY_TO : b.email || REPLY_TO,
-    subject: `תזכורת · פגישה בעוד שעה · ${esc(b.slotLabel)}`,
-    html: shell(
-      "תזכורת לפגישה",
-      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">${opening}</p>${details(b)}${
-        to === "client" ? manageButtons(b) : link("ניהול הפגישה", manageUrl(b))
-      }`
-    ),
+    to: forClient ? b.email : NOTIFY,
+    reply_to: forClient ? REPLY_TO : b.email || REPLY_TO,
+    subject: forClient
+      ? `נתראה עוד שעה · ${w.time}`
+      : `תזכורת · ${esc(b.business || b.name)} בעוד שעה · ${esc(b.slotLabel)}`,
+    html: forClient
+      ? shell(
+          "נתראה עוד שעה",
+          `${p(`היי ${esc(b.name)}, רק מזכירים — אנחנו נפגשים בעוד כשעה.`)}
+           <div style="height:18px"></div>
+           ${whenCard(b)}
+           ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+           ${p("אם צץ משהו ברגע האחרון, אפשר להזיז את הפגישה גם עכשיו:", true)}
+           ${manageButtons(b)}
+           ${signoff()}`,
+          `${w.day}, ${w.time}`
+        )
+      : shell(
+          "פגישה בעוד שעה",
+          `${p(`פגישה עם ${esc(b.business || b.name)} בעוד כשעה.`)}${details(b)}${link("ניהול הפגישה", manageUrl(b))}`
+        ),
   });
 }
 
-/** Both sides, after a meeting was moved. Carries the old time so nobody has to
- *  dig through their inbox to work out what changed. */
 export async function sendRescheduled(b: Booking): Promise<boolean> {
-  const was = b.movedFrom ? `<p style="margin:10px 0 0;font-size:13px;color:${MUTED}">היה: ${esc(b.movedFrom)}</p>` : "";
+  const was = b.movedFrom
+    ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">במקום ${esc(b.movedFrom)}</p>`
+    : "";
   const client = send({
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `המועד עודכן · ${b.slotLabel}`,
+    subject: `הזזנו — נתראה ב${when(b).day} ב־${when(b).time}`,
     html: shell(
-      "המועד עודכן",
-      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, הזזנו את הפגישה. אלה הפרטים החדשים:</p>
-       ${details(b)}${was}
-       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">${
-         b.meetLink ? "קישור השיחה לא השתנה — אותו קישור עובד גם במועד החדש." : ""
-       }</p>
-       ${manageButtons(b)}`
+      `הזזנו! נתראה ב${when(b).day}`,
+      `${p(`היי ${esc(b.name)}, שינינו את המועד. זה החדש:`)}
+       <div style="height:18px"></div>
+       ${whenCard(b)}${was}
+       ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+       ${p(
+         b.meetLink
+           ? "קישור השיחה לא השתנה — אותו קישור עובד גם במועד החדש, והתזכורת תגיע שעה לפני."
+           : "התזכורת תגיע שעה לפני המועד החדש.",
+         true
+       )}
+       ${p("אם צריך לשנות שוב — בבקשה, בלי להתכתב:", true)}
+       ${manageButtons(b)}
+       ${signoff()}`,
+      `${when(b).day}, ${when(b).time}`
     ),
     attachments: [icsAttachment(b)],
   });
@@ -338,9 +410,11 @@ export async function sendCancelled(b: Booking): Promise<boolean> {
     reply_to: REPLY_TO,
     subject: `הפגישה בוטלה · ${b.slotLabel}`,
     html: shell(
-      "הפגישה בוטלה",
-      `<p style="margin:0 0 14px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה קבועה ל־${esc(b.slotLabel)}. לא נשלח יותר תזכורות.</p>
-       <p style="margin-top:16px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">בכל שלב אפשר לקבוע מחדש: <a href="${esc(SITE)}/${b.locale === "en" ? "en" : "he"}/booking" style="color:${GREEN_INK}">${esc(SITE.replace(/^https?:\/\//, ""))}/booking</a></p>`
+      "ביטלנו",
+      `${p(`היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה ב${esc(when(b).day)} ב־${esc(when(b).time)}. לא נשלח יותר תזכורות.`)}
+       ${p("אם תרצי לקבוע מועד אחר, אנחנו כאן — בלי שום לחץ:", true)}
+       ${buttonRow(button("לקבוע מועד חדש", `${SITE}/${b.locale === "en" ? "en" : "he"}/booking`))}
+       ${signoff()}`
     ),
   });
   const owner = send({

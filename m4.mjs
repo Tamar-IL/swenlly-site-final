@@ -1,0 +1,16 @@
+import { writeFileSync } from "node:fs";
+const DIR="/tmp/claude-0/-home-user-swenlly-site-final/12ca1813-8531-5d72-a960-b2569378256d/scratchpad/";
+const PORT=9411, URL_="http://127.0.0.1:3211/he/mailprev";
+const tab=await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(URL_)}`,{method:"PUT"})).json();
+const ws=new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);
+let id=0; const w=new Map();
+ws.onmessage=e=>{const m=JSON.parse(e.data); if(m.id&&w.has(m.id)){w.get(m.id)(m);w.delete(m.id);}};
+const send=(m,p={})=>new Promise(res=>{const i=++id;w.set(i,res);ws.send(JSON.stringify({id:i,method:m,params:p}));});
+await send("Page.enable");
+await send("Page.navigate",{url:URL_}); await new Promise(r=>setTimeout(r,6500));
+const js=async e=>(await send("Runtime.evaluate",{expression:e,returnByValue:true}))?.result?.result?.value;
+const html=await js(`[...document.querySelectorAll('div[dir=rtl][style*=background]')].map(d=>d.outerHTML).join('')`);
+writeFileSync(DIR+"emails.html","<!doctype html><meta charset=utf-8><body style='margin:0'>"+html+"</body>");
+console.log("bytes:", html.length);
+console.log("tables of label/value left in the client mail:", await js(`document.querySelectorAll('td[style*="white-space:nowrap"]').length`));
+ws.close(); process.exit(0);
