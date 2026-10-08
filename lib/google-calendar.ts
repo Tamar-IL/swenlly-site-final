@@ -1,4 +1,5 @@
-// Google Calendar, for the one thing we need from it: a Meet link per meeting.
+// Google Calendar, for two things: a Meet link per meeting, and Tamar's own
+// busy time, so that blocking an hour in her calendar keeps it off the site.
 //
 // Authentication is an OAuth refresh token for the account whose calendar the
 // meetings belong to. That is deliberate — a service account can only mint Meet
@@ -10,7 +11,7 @@
 // booking still goes through and the emails simply carry no link.
 
 import { SLOT_MINUTES } from "./availability";
-import { TZ } from "./time";
+import { TZ, fromWall } from "./time";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const API = "https://www.googleapis.com/calendar/v3";
@@ -210,4 +211,144 @@ export async function deleteEvent(eventId: string): Promise<void> {
   } catch (err) {
     console.error("[google] event delete error", err);
   }
+}
+
+
+// ── Busy time ───────────────────────────────────────────────────────────────
+//
+// The way to make an hour unbookable is to be busy in Google Calendar — the
+// calendar Tamar already lives in, on her phone and her laptop, rather than a
+// second place she would have to remember. Anything on the connected calendar
+// that Google shows as busy keeps the overlapping slots off the site, and off
+// what the agent offers, within a couple of minutes.
+//
+// Read with events.list rather than the free/busy endpoint, because the refresh
+// token was minted for `calendar.events` and free/busy wants a wider scope.
+// Using what the token already allows means nobody has to sign in to Google
+// again for this to work.
+
+export type Busy = { start: number; end: number };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Long enough that a page of visitors costs one Google call, short enough that
+ *  "I just blocked tomorrow morning" shows up before anyone books it. */
+const BUSY_TTL_MS = 2 * 60 * 1000;
+
+let busyCache: { at: number; from: number; to: number; list: Busy[] } | null = null;
+let busyHealth: { ok: boolean | null; checkedAt: string | null; blocks: number; error?: string } = {
+  ok: null,
+  checkedAt: null,
+  blocks: 0,
+};
+
+/** For /api/health: is the calendar actually being read, and what came back. */
+export function busyStatus() {
+  return { connected: googleCalendarConfigured(), ...busyHealth };
+}
+
+type GEvent = {
+  status?: string;
+  transparency?: string;
+  start?: { dateTime?: string; date?: string };
+  end?: { dateTime?: string; date?: string };
+  attendees?: { self?: boolean; responseStatus?: string }[];
+};
+
+/** "2026-10-12" as midnight in Israel, which is what an all-day event means. */
+function israelMidnight(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return fromWall(y, m, d, 0, 0).getTime();
+}
+
+function toBusy(ev: GEvent): Busy | null {
+  if (ev.status === "cancelled") return null;
+  // "Show as: Free". Google defaults all-day events to this, which is why a
+  // birthday or a reminder on the calendar does not close the whole day.
+  if (ev.transparency === "transparent") return null;
+  // An invitation she declined is not time she is spending.
+  if (ev.attendees?.some((a) => a.self && a.responseStatus === "declined")) return null;
+
+  const start = ev.start?.dateTime ? Date.parse(ev.start.dateTime)
+    : ev.start?.date ? israelMidnight(ev.start.date) : NaN;
+  const end = ev.end?.dateTime ? Date.parse(ev.end.dateTime)
+    : ev.end?.date ? israelMidnight(ev.end.date) : NaN;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+  return { start, end };
+}
+
+/**
+ * Busy intervals on the connected calendar between `from` and `to`.
+ *
+ * Never throws and never blocks a booking on Google's account: with no
+ * credentials it returns nothing, and if Google fails it returns the last list
+ * it had (or nothing). Failing open is the right way round here — the store
+ * still stops two clients taking the same slot; this only adds Tamar's own
+ * appointments on top.
+ */
+export async function busyTimes(from: Date, to: Date): Promise<Busy[]> {
+  const cfg = config();
+  if (!cfg) return [];
+  const now = Date.now();
+  if (
+    busyCache &&
+    now - busyCache.at < BUSY_TTL_MS &&
+    from.getTime() >= busyCache.from &&
+    to.getTime() <= busyCache.to
+  ) {
+    return busyCache.list;
+  }
+
+  // One wide fetch, so every availability request for the next two minutes is
+  // served from memory whatever window it asks about.
+  const winFrom = new Date(Math.min(from.getTime(), now) - DAY_MS);
+  const winTo = new Date(Math.max(to.getTime(), now + 16 * DAY_MS) + 2 * DAY_MS);
+
+  const token = await accessToken();
+  if (!token) {
+    busyHealth = { ...busyHealth, ok: false, error: "no access token — see the [google] log line" };
+    return busyCache?.list ?? [];
+  }
+
+  try {
+    const list: Busy[] = [];
+    let pageToken: string | undefined;
+    // A cap on pages, not on events: a calendar with more than 2,000 events in
+    // three weeks is a bug somewhere, and this should not loop on it forever.
+    for (let page = 0; page < 8; page++) {
+      const q = new URLSearchParams({
+        timeMin: winFrom.toISOString(),
+        timeMax: winTo.toISOString(),
+        singleEvents: "true",
+        orderBy: "startTime",
+        maxResults: "250",
+        fields: "items(status,transparency,start,end,attendees(self,responseStatus)),nextPageToken",
+      });
+      if (pageToken) q.set("pageToken", pageToken);
+      const res = await fetch(
+        `${API}/calendars/${encodeURIComponent(cfg.calendarId)}/events?${q}`,
+        { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+      );
+      if (!res.ok) throw new Error(`events.list ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const data = (await res.json()) as { items?: GEvent[]; nextPageToken?: string };
+      for (const ev of data.items ?? []) {
+        const b = toBusy(ev);
+        if (b) list.push(b);
+      }
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+    }
+    busyCache = { at: now, from: winFrom.getTime(), to: winTo.getTime(), list };
+    busyHealth = { ok: true, checkedAt: new Date(now).toISOString(), blocks: list.length };
+    return list;
+  } catch (err) {
+    console.error("[google] reading busy time failed", err);
+    busyHealth = { ...busyHealth, ok: false, error: String(err).slice(0, 200) };
+    return busyCache?.list ?? [];
+  }
+}
+
+/** Does a meeting starting at `startMs` overlap any of these? */
+export function overlapsBusy(startMs: number, busy: Busy[]): boolean {
+  const endMs = startMs + SLOT_MINUTES * 60_000;
+  return busy.some((b) => b.start < endMs && b.end > startMs);
 }

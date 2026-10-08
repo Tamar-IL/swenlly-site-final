@@ -32,7 +32,7 @@ export type Day = { day: string; label: string; slots: Slot[] };
 
 export type Unavailable = {
   ok: false;
-  reason: "too-soon" | "too-far" | "outside-hours" | "taken" | "blocked" | "day-full" | "invalid";
+  reason: "too-soon" | "too-far" | "outside-hours" | "taken" | "blocked" | "busy" | "day-full" | "invalid";
   message: string;
 };
 export type SlotCheck = { ok: true } | Unavailable;
@@ -62,6 +62,17 @@ function blockedMessage(block: BlockedDay, locale: string): string {
   if (block.reason === "shabbat") return "אנחנו לא קובעים פגישות בשבת.";
   if (block.reason === "yomtov") return `אנחנו לא קובעים פגישות ב${block.label || "חג"}.`;
   return "אנחנו לא קובעים פגישות בערב שבת או ערב חג.";
+}
+
+/**
+ * Tamar's own busy time from Google Calendar. Imported lazily: the calendar
+ * module reads the slot length from this one, so a static import back would
+ * make the two load each other.
+ */
+async function busyBetween(from: Date, to: Date) {
+  const { busyTimes, overlapsBusy } = await import("./google-calendar");
+  const busy = await busyTimes(from, to);
+  return (startMs: number) => overlapsBusy(startMs, busy);
 }
 
 /** Every slot start of a given Israel calendar day, ignoring all other rules. */
@@ -119,6 +130,8 @@ export async function availableDays(
   );
   // One pass over the store for the whole horizon, rather than a count per day.
   const perDay = await countsByDay(startOfDay(now), latestStart(now), dayKey, excludeId);
+  // And one look at Tamar's calendar for the same stretch.
+  const isBusy = await busyBetween(first, last);
   const days: Day[] = [];
 
   for (let i = 0; i <= HORIZON_DAYS; i++) {
@@ -128,6 +141,7 @@ export async function availableDays(
     const slots = slotsOfDay(date)
       .filter((s) => s.getTime() >= first.getTime() && s.getTime() <= last.getTime())
       .filter((s) => !taken.some((t) => clashes(t, s.getTime())))
+      .filter((s) => !isBusy(s.getTime()))
       .map((s) => ({ iso: s.toISOString(), time: hhmm(s) }));
     if (slots.length) days.push({ day: dayKey(date), label: formatDayLabel(date, locale), slots });
   }
@@ -186,6 +200,18 @@ export async function checkSlot(
   }
   const block = await dayBlock(slot, now, HORIZON_DAYS);
   if (block) return { ok: false, reason: "blocked", message: blockedMessage(block, locale) };
+
+  const isBusy = await busyBetween(slot, new Date(slot.getTime() + SLOT_MINUTES * 60_000));
+  if (isBusy(slot.getTime())) {
+    return {
+      ok: false,
+      reason: "busy",
+      message:
+        locale === "en"
+          ? "That time is no longer available. Please pick another from the calendar."
+          : "המועד הזה כבר לא פנוי. אפשר לבחור מועד אחר מהיומן.",
+    };
+  }
 
   const day = startOfDay(slot);
   const perDay = await countsByDay(day, addDays(day, 1), dayKey, excludeId);

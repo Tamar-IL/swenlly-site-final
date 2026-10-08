@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureReminderLoop } from "@/lib/reminders";
 import { hebcalStatus } from "@/lib/hebcal";
+import { busyStatus } from "@/lib/google-calendar";
 import { ensureTranscriptLoop, transcriptStatus } from "@/lib/agent-transcripts";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,9 @@ export function GET() {
     // Shabbat is being blocked and every chag is bookable. Nothing else shows
     // this — the site looks perfectly healthy while it happens.
     holidays: hebcalStatus(),
+    // Hours blocked in Google Calendar. ok:false means the calendar is not being
+    // read and blocked hours are NOT being hidden — the error says why.
+    calendarBlocking: busyStatus(),
     agent: {
       provider: usingOpenAI ? "openai" : "anthropic",
       keyPresent: usingOpenAI
