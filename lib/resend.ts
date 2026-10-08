@@ -3,7 +3,7 @@
 import type { Booking } from "./bookings-store";
 import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
-import { formatSlot } from "./time";
+import { TZ, formatSlot, fromWall } from "./time";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -58,88 +58,210 @@ export function notifyLead(f: { name: string; phone: string; email?: string; mes
 // ── Booking emails ───────────────────────────────────────────────────────────
 
 
-/* The brand palette, as the emails can use it. The site is dark, but a fully
-   dark email is a gamble: Gmail inverts it, Outlook drops background colours,
-   and it prints badly. A dark header band over a light card carries the brand
-   and still renders everywhere. */
-const INK = "#141414";
-const GREEN = "#94C93D";
-const GREEN_INK = "#3f5a17";
-const PAPER = "#ffffff";
-const WASH = "#f4f4f1";
-const LINE = "#e6e6e2";
-const MUTED = "#8a8a84";
-const TEXT = "#1f1f1f";
+/* The palette, taken from the newsletter Tamar already sends, so a booking
+   confirmation looks like it came from the same place as everything else:
+   near-white paper inside a soft blue-grey border, a deep navy for headings,
+   links and buttons, and the pale green panel the body sits in. */
+const NAVY = "#2b3a55";
+const PAPER = "#fdfdfd";
+const EDGE = "#d9e4ec";
+const PANEL = "#f1f8e9";
+const PANEL_EDGE = "#dcefd4";
+const TEXT = "#2c2c2c";
+const MUTED = "#666666";
+const LINE = PANEL_EDGE;
+const INK = NAVY;
+const GREEN_INK = NAVY;
+/* Only the agent-transcript email still needs a neutral surface, for the side of
+   the conversation that is not the visitor's. */
+const WASH = "#F3F4F2";
 
-/* Absolute — an email has no origin to resolve a relative path against. A PNG
-   copy of the site's own wordmark: Outlook still will not render the webp the
-   site uses, and the AI variant is a product mark, not the company one. */
-const LOGO = `${SITE}/brand/swenlly-wordmark-white-email.png`;
+/* The newsletter's own stack, with the Hebrew fallbacks kept behind it: Segoe UI
+   does not exist on an iPhone, and without them Hebrew there lands on Arial. */
+const FONT = "'Segoe UI','Segoe UI Hebrew',-apple-system,'Helvetica Neue',Tahoma,Arial,sans-serif";
+
+/* Absolute — an email has no origin to resolve a relative path against. The ink
+   wordmark rather than the white one: there is no dark band behind it any more,
+   and white letters on warm paper are no letters at all. */
+const LOGO = `${SITE}/brand/swenlly-wordmark-ink-email.png`;
 
 /**
- * The wrapper every email shares: dark masthead with the wordmark, a green
- * hairline, the content on white, and a quiet footer.
+ * The wrapper every email shares, built to the newsletter's own layout: logo and
+ * title centred at the top, the message in the pale green panel, and a centred
+ * footer that answers questions, offers the list and signs off.
  *
- * Tables rather than flex or grid, because Outlook renders neither.
+ * Tables rather than flex or grid, because Outlook renders neither — the
+ * newsletter gets away with plain divs, but a max-width div is not honoured in
+ * older Outlook and these have to land everywhere.
  * `preheader` is the grey line inboxes show next to the subject; without one
  * they scrape the first words of the body, which here would be a date.
  */
 function shell(title: string, body: string, preheader = ""): string {
-  return `<div dir="rtl" style="margin:0;padding:0;background:${WASH}">
+  return `<div dir="rtl" style="margin:0;padding:0;background:#ffffff">
   ${
     preheader
       ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>`
       : ""
   }
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${WASH};padding:24px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;padding:24px 12px">
     <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${PAPER};border:1px solid ${LINE};border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:${PAPER};border:1px solid ${EDGE};border-radius:14px;font-family:${FONT};color:${TEXT};box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+        <tr><td style="padding:30px">
 
-        <tr><td style="background:${INK};padding:22px 26px" align="right">
-          <img src="${LOGO}" alt="swenlly" width="132" height="30"
-               style="display:block;width:132px;height:auto;border:0;outline:none;text-decoration:none">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr><td align="center" style="padding-bottom:10px">
+              <img src="${LOGO}" alt="swenlly" width="230" height="64"
+                   style="display:block;width:230px;height:auto;border:0;outline:none;text-decoration:none">
+            </td></tr>
+            <tr><td align="center" style="padding-bottom:15px">
+              <h2 style="color:${NAVY};margin:0;font-size:26px;line-height:1.25;font-family:${FONT};font-weight:600">${esc(title)}</h2>
+            </td></tr>
+          </table>
+
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PANEL};border:1px solid ${PANEL_EDGE};border-radius:12px">
+            <tr><td style="padding:26px;font-size:14px;line-height:1.8;font-family:${FONT};color:${TEXT};text-align:right">
+              ${body}
+            </td></tr>
+          </table>
+
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:30px">
+            <tr><td align="center" style="font-size:14px;color:${MUTED};font-family:${FONT}">
+              <p style="margin:0 0 10px">אם יש לך שאלות אפשר להשיב למייל הזה ואענה בשמחה.</p>
+              <p style="margin:0 0 14px">
+                <a href="${SITE}/he#newsletter" style="color:${NAVY};text-decoration:none;font-weight:bold">הצטרפות לקבלת טיפים ומתנות מסוונלי</a>
+              </p>
+              <strong style="color:${NAVY}">Swenlly Automation</strong><br>
+              <a href="${SITE}" dir="ltr" style="color:${MUTED};font-size:12.5px;unicode-bidi:isolate;direction:ltr;display:inline-block">${SITE.replace(/^https?:\/\//, "")}</a>
+            </td></tr>
+          </table>
+
         </td></tr>
-        <tr><td style="height:3px;background:${GREEN};font-size:0;line-height:0">&nbsp;</td></tr>
-
-        <tr><td style="padding:26px">
-          <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:${TEXT};font-weight:bold">${esc(title)}</h1>
-          ${body}
-        </td></tr>
-
-        <tr><td style="padding:18px 26px;background:${WASH};border-top:1px solid ${LINE}">
-          <p style="margin:0;font-size:12px;line-height:1.7;color:${MUTED}">
-            סוונלי אוטומציות · <a href="${SITE}" style="color:${MUTED}">${SITE.replace(/^https?:\/\//, "")}</a><br>
-            מערכות חכמות, סוכני AI ואוטומציות לעסקים.
-          </p>
-        </td></tr>
-
       </table>
     </td></tr>
   </table>
 </div>`;
 }
 
-/** A filled button. `<a>` styled as one — email clients do not run buttons. */
+/** A button. `<a>` styled as one — email clients do not run buttons. The
+ *  newsletter's: navy fill, white text, eight-pixel corners. */
 function button(label: string, href: string, kind: "solid" | "ghost" = "solid"): string {
   const style =
     kind === "solid"
-      ? `background:${INK};color:#ffffff;border:1px solid ${INK}`
-      : `background:${PAPER};color:${TEXT};border:1px solid ${LINE}`;
-  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:14px;font-weight:bold;padding:12px 20px;border-radius:999px;font-family:Arial,Helvetica,sans-serif">${esc(label)}</a>`;
+      ? `background:${NAVY};color:#ffffff;border:1px solid ${NAVY}`
+      : `background:#ffffff;color:${NAVY};border:1px solid ${EDGE}`;
+  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:15px;padding:14px 28px;border-radius:8px;font-family:${FONT}">${esc(label)}</a>`;
+}
+
+/** A button on its own centred line, which is where every call to action in
+ *  these emails belongs. */
+function buttonRow(inner: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:22px">
+    <tr><td align="center">${inner}</td></tr>
+  </table>`;
 }
 
 function row(label: string, value: string): string {
   return `<tr>
-    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top">${esc(label)}</td>
-    <td style="padding:7px 0 7px 14px;font-size:14.5px;color:${TEXT};vertical-align:top">${esc(value)}</td>
+    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top;font-family:${FONT}">${esc(label)}</td>
+    <td style="padding:7px 0 7px 14px;font-size:14.5px;color:${TEXT};vertical-align:top;font-family:${FONT}">${esc(value)}</td>
   </tr>`;
 }
 
 function link(label: string, url: string): string {
   return `<tr>
-    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top">${esc(label)}</td>
-    <td style="padding:7px 0 7px 14px;font-size:14px;vertical-align:top"><a href="${esc(url)}" style="color:${GREEN_INK};word-break:break-all">${esc(url)}</a></td>
+    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top;font-family:${FONT}">${esc(label)}</td>
+    <td style="padding:7px 0 7px 14px;font-size:14px;vertical-align:top;font-family:${FONT}"><a href="${esc(url)}" style="color:${GREEN_INK};word-break:break-all">${esc(url)}</a></td>
   </tr>`;
+}
+
+/** The meeting, as a person would say it: "יום שני, 12 באוקטובר" and "13:30",
+ *  not "12.10.2026, 13:30 (שעון ישראל)". */
+function when(b: Booking): { day: string; time: string } {
+  const d = new Date(b.slotISO);
+  return {
+    day: new Intl.DateTimeFormat("he-IL", {
+      timeZone: TZ, weekday: "long", day: "numeric", month: "long",
+    }).format(d),
+    time: new Intl.DateTimeFormat("he-IL", {
+      timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false,
+    }).format(d),
+  };
+}
+
+/**
+ * The previous time of a moved meeting is stored as the printed label it had
+ * ("יום ראשון, 11.10.2026, 11:00 (שעון ישראל)"), not as an instant. Read it back
+ * into the same spoken form as everything else in the message; anything that
+ * does not parse is shown as it was rather than dropped.
+ */
+function spokenLabel(label: string): string {
+  const m = label.match(/(\d{1,2})\.(\d{1,2})\.(\d{4}),?\s*(\d{1,2}):(\d{2})/);
+  if (!m) return label;
+  const [, d, mo, y, h, mi] = m.map(Number) as unknown as number[];
+  const at = fromWall(y, mo, d, h, mi);
+  const w = when({ slotISO: at.toISOString() } as Booking);
+  return `${w.day}, ${w.time}`;
+}
+
+/**
+ * When, how long, and where — at the size everything else is.
+ *
+ * Between a label/value table that reads as a receipt and a date set 40px tall
+ * that shouts, this is the quiet version: the same three facts on three lines,
+ * hairlines above and below, nothing enlarged and nothing filled in.
+ */
+function whenCard(b: Booking): string {
+  const w = when(b);
+  const where = b.meetLink ? "Google Meet" : "נשלח קישור לפני המועד";
+  const line = (label: string, value: string) => `<tr>
+    <td style="padding:9px 0;font-family:${FONT};font-size:14px;color:${MUTED};white-space:nowrap;width:62px;vertical-align:top">${esc(label)}</td>
+    <td style="padding:9px 0;font-family:${FONT};font-size:14px;color:${TEXT};vertical-align:top;font-weight:600">${esc(value)}</td>
+  </tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border-top:1px solid ${LINE};border-bottom:1px solid ${LINE};margin:20px 0 0">
+    ${line("מועד", `${w.day}, ${w.time}`)}
+    ${line("משך", `${SLOT_MINUTES} דקות`)}
+    ${line("איפה", where)}
+    ${b.category ? line("נושא", b.category) : ""}
+  </table>`;
+}
+
+/**
+ * A bold line and the sentence under it — the newsletter's own way of breaking
+ * up a message ("שאלה: … / תשובה: …"), so a longer email still reads in short
+ * pieces rather than as one block.
+ */
+function section(title: string, text: string): string {
+  return `<p style="margin:22px 0 0;font-family:${FONT};font-size:14px;line-height:1.8;color:${TEXT}"><strong style="color:${NAVY}">${title}</strong><br>${text}</p>`;
+}
+
+/**
+ * Google Calendar's own add-an-event link. The .ics attachment already does
+ * this for Outlook and Apple Mail; Gmail on a phone shows an attachment as a
+ * file to download rather than a button, so this is the one-tap version there.
+ */
+function googleCalendarUrl(b: Booking): string {
+  const start = new Date(b.slotISO);
+  const end = new Date(start.getTime() + SLOT_MINUTES * 60_000);
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "שיחה עם סוונלי",
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: b.meetLink ? `קישור לשיחה: ${b.meetLink}` : "קישור לשיחה יישלח לפני המועד.",
+    location: b.meetLink || "Google Meet",
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+/** A plain paragraph in the body's voice. */
+function p(text: string, muted = false): string {
+  return `<p style="margin:18px 0 0;font-family:${FONT};font-size:14px;line-height:1.8;color:${muted ? MUTED : TEXT}">${text}</p>`;
+}
+
+/** How every message to a client ends. A name at the bottom is most of what
+ *  separates a note from a notification. */
+function signoff(): string {
+  return `<p style="margin:24px 0 0;font-family:${FONT};font-size:14px;line-height:1.8;color:${TEXT}">נתראה,<br><span style="font-weight:600">סוונלי</span></p>`;
 }
 
 function details(b: Booking): string {
@@ -164,13 +286,15 @@ export function manageUrl(b: Booking): string {
 
 function manageButtons(b: Booking): string {
   const url = manageUrl(b);
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px">
-    <tr>
-      <td style="padding-inline-end:10px">${button("שינוי מועד", `${url}&a=move`)}</td>
-      <td>${button("ביטול הפגישה", `${url}&a=cancel`, "ghost")}</td>
-    </tr>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:18px">
+    <tr><td align="center">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="padding-inline-end:10px">${button("שינוי מועד", `${url}&a=move`)}</td>
+        <td>${button("ביטול הפגישה", `${url}&a=cancel`, "ghost")}</td>
+      </tr></table>
+    </td></tr>
   </table>
-  <p style="margin-top:10px;font-size:12px;color:${MUTED}">הקישורים אישיים — עדיף לא להעביר אותם הלאה.</p>`;
+  <p style="margin:12px 0 0;font-size:12px;color:${MUTED};font-family:${FONT};text-align:center">הקישורים אישיים, עדיף לא להעביר אותם הלאה.</p>`;
 }
 
 function icsAttachment(b: Booking) {
@@ -193,23 +317,39 @@ function icsAttachment(b: Booking) {
 
 /** Confirmation to the client, with the meeting as a calendar invite. */
 export function sendBookingConfirmation(b: Booking): Promise<boolean> {
+  const w = when(b);
+  // Neutral Hebrew throughout: these go to clients, not to Tamar, and a client
+  // is as likely to be a man as a woman. Infinitives and "אפשר" instead of
+  // second-person verbs, which in Hebrew have to pick a gender.
   return send({
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `הפגישה נקבעה · ${b.slotLabel}`,
+    subject: `השיחה נקבעה · ${w.day}, ${w.time}`,
     html: shell(
-      "הפגישה נקבעה 🎉",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, קבענו. אלה הפרטים:</p>
-       ${details(b)}
-       ${b.meetLink ? `<div style="margin-top:20px">${button("הצטרפות לשיחה", b.meetLink)}</div>` : ""}
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">${
-         b.meetLink
-           ? "השיחה היא בגוגל מיט — אפשר להצטרף מהקישור שלמעלה, והוא מחכה גם בהזמנה המצורפת ליומן."
-           : "נשלח את קישור השיחה לפני המועד."
-       } נשלח תזכורת שעה לפני.</p>
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">צריך לשנות מועד או לבטל? אפשר לעשות את זה לבד, כאן:</p>
-       ${manageButtons(b)}`
+      "השיחה נקבעה",
+      `${p(`היי ${esc(b.name)}, שמחנו לקבל את הפנייה, שמרנו לך מקום ביומן.`)}
+       ${whenCard(b)}
+       ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+       <p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">
+         <a href="${esc(googleCalendarUrl(b))}" style="color:${NAVY}">הוספה ליומן גוגל</a>
+         · ההזמנה ליומן מצורפת גם למייל הזה
+       </p>
+       ${section(
+         "מה יקרה בשיחה?",
+         "נכיר את העסק, נבין איפה הולך הכי הרבה זמן, ונצא עם כיוון ברור מאיפה כדאי להתחיל. בלי מצגות ובלי התחייבות."
+       )}
+       ${section(
+         "איך כדאי להתכונן?",
+         "לא צריך להכין שום דבר טכני. מספיק לחשוב על משימה אחת שחוזרת על עצמה כל יום ולוקחת יותר מדי זמן. משם בדרך כלל מתחילים."
+       )}
+       ${section(
+         "ואם משהו ישתנה?",
+         "אפשר להזיז או לבטל בלחיצה, בלי להתכתב איתנו. נשלח גם תזכורת שעה לפני, כך שאין צורך לזכור."
+       )}
+       ${manageButtons(b)}
+       ${signoff()}`,
+      `${w.day}, ${w.time} · ${SLOT_MINUTES} דקות`
     ),
     attachments: [icsAttachment(b)],
   });
@@ -248,43 +388,63 @@ export function sendBookingBrief(
   });
 }
 
-/** The hour-before reminder. Same body, different address and opening line. */
+/** The hour-before reminder. The client gets a nudge; we get the brief again,
+ *  because by then we have forgotten who this is. */
 export function sendReminder(b: Booking, to: "client" | "owner"): Promise<boolean> {
-  const opening =
-    to === "client"
-      ? `היי ${esc(b.name)}, מזכירים — הפגישה שלנו מתחילה בעוד כשעה.`
-      : `תזכורת: פגישה עם ${esc(b.business || b.name)} בעוד כשעה.`;
+  const w = when(b);
+  const forClient = to === "client";
   return send({
     from: FROM,
-    to: to === "client" ? b.email : NOTIFY,
-    reply_to: to === "client" ? REPLY_TO : b.email || REPLY_TO,
-    subject: `תזכורת · פגישה בעוד שעה · ${esc(b.slotLabel)}`,
-    html: shell(
-      "תזכורת לפגישה",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">${opening}</p>${details(b)}${
-        to === "client" ? manageButtons(b) : link("ניהול הפגישה", manageUrl(b))
-      }`
-    ),
+    to: forClient ? b.email : NOTIFY,
+    reply_to: forClient ? REPLY_TO : b.email || REPLY_TO,
+    subject: forClient
+      ? `תזכורת · השיחה שלנו בעוד שעה, ${w.time}`
+      : `תזכורת · ${esc(b.business || b.name)} בעוד שעה · ${esc(b.slotLabel)}`,
+    html: forClient
+      ? shell(
+          "תזכורת לשיחה",
+          `${p(`היי ${esc(b.name)}, רק מזכירים, אנחנו נפגשים בעוד כשעה.`)}
+           <div style="height:18px"></div>
+           ${whenCard(b)}
+           ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+           ${p("כדאי להיכנס דקה או שתיים לפני, כדי לוודא שהמצלמה והמיקרופון עובדים.", true)}
+           ${p("אם צץ משהו ברגע האחרון, אפשר להזיז את הפגישה גם עכשיו:", true)}
+           ${manageButtons(b)}
+           ${signoff()}`,
+          `${w.day}, ${w.time}`
+        )
+      : shell(
+          "פגישה בעוד שעה",
+          `${p(`פגישה עם ${esc(b.business || b.name)} בעוד כשעה.`)}${details(b)}${link("ניהול הפגישה", manageUrl(b))}`
+        ),
   });
 }
 
-/** Both sides, after a meeting was moved. Carries the old time so nobody has to
- *  dig through their inbox to work out what changed. */
 export async function sendRescheduled(b: Booking): Promise<boolean> {
-  const was = b.movedFrom ? `<p style="margin:10px 0 0;font-size:13px;color:${MUTED}">היה: ${esc(b.movedFrom)}</p>` : "";
+  const was = b.movedFrom
+    ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">במקום ${esc(spokenLabel(b.movedFrom))}</p>`
+    : "";
   const client = send({
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `המועד עודכן · ${b.slotLabel}`,
+    subject: `המועד עודכן · ${when(b).day}, ${when(b).time}`,
     html: shell(
       "המועד עודכן",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, הזזנו את הפגישה. אלה הפרטים החדשים:</p>
-       ${details(b)}${was}
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">${
-         b.meetLink ? "קישור השיחה לא השתנה — אותו קישור עובד גם במועד החדש." : ""
-       }</p>
-       ${manageButtons(b)}`
+      `${p(`היי ${esc(b.name)}, שינינו את המועד. זה החדש:`)}
+       <div style="height:18px"></div>
+       ${whenCard(b)}${was}
+       ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+       ${p(
+         b.meetLink
+           ? "קישור השיחה לא השתנה, אותו קישור עובד גם במועד החדש, והתזכורת תגיע שעה לפני."
+           : "התזכורת תגיע שעה לפני המועד החדש.",
+         true
+       )}
+       ${p("אם צריך לשנות שוב, בבקשה, בלי להתכתב:", true)}
+       ${manageButtons(b)}
+       ${signoff()}`,
+      `${when(b).day}, ${when(b).time}`
     ),
     attachments: [icsAttachment(b)],
   });
@@ -306,11 +466,13 @@ export async function sendCancelled(b: Booking): Promise<boolean> {
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `הפגישה בוטלה · ${b.slotLabel}`,
+    subject: `השיחה בוטלה · ${when(b).day}, ${when(b).time}`,
     html: shell(
-      "הפגישה בוטלה",
-      `<p style="margin:0 0 14px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה קבועה ל־${esc(b.slotLabel)}. לא נשלח יותר תזכורות.</p>
-       <p style="margin-top:16px;font-size:14px;line-height:1.7;color:#4a4a45">בכל שלב אפשר לקבוע מחדש: <a href="${esc(SITE)}/${b.locale === "en" ? "en" : "he"}/booking" style="color:${GREEN_INK}">${esc(SITE.replace(/^https?:\/\//, ""))}/booking</a></p>`
+      "השיחה בוטלה",
+      `${p(`היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה ב${esc(when(b).day)} ב־${esc(when(b).time)}. לא נשלח יותר תזכורות.`)}
+       ${p("כשיתאים לקבוע מועד אחר, אנחנו כאן, בלי שום לחץ:", true)}
+       ${buttonRow(button("לקבוע מועד חדש", `${SITE}/${b.locale === "en" ? "en" : "he"}/booking`))}
+       ${signoff()}`
     ),
   });
   const owner = send({

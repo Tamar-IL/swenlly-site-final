@@ -143,7 +143,8 @@ export default async function HomePage({
 
       {/* Keeping in touch is not a step in booking a call, so it does not sit
           in the same box as the one that books it. */}
-      <div className="keepintouch reveal">
+      {/* Anchored so the booking emails can link straight at it. */}
+      <div className="keepintouch reveal" id="newsletter">
         <div>
           <div className="kt-t lat">{h.news.t}</div>
           <p className="kt-s">{h.news.s}</p>

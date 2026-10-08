@@ -31,3 +31,7 @@ next-env.d.ts
 
 # build artifact of scripts/upload.sh
 /swenlly-deploy.tar.gz
+
+# stray CDP/render scratch scripts: these belong in the scratchpad, never here
+/*.mjs
+/*.png
