@@ -11,10 +11,13 @@ export const WINDOWS: { from: [number, number]; to: [number, number] }[] = [
   { from: [20, 0], to: [23, 0] },
 ];
 /** How long a meeting itself runs. */
-export const SLOT_MINUTES = 60;
+export const SLOT_MINUTES = 30;
 /** Quiet time after every meeting. Nothing may start inside it, so starts sit
- *  on a SLOT_MINUTES + BREAK_MINUTES grid from the top of each window. */
-export const BREAK_MINUTES = 15;
+ *  on a SLOT_MINUTES + BREAK_MINUTES grid from the top of each window. The gap
+ *  is the generous part, not the meeting: half an hour of call, three quarters
+ *  of an hour to write it up and breathe, which puts the starts an hour and a
+ *  quarter apart — 11:00, 12:15, 13:30 and so on. */
+export const BREAK_MINUTES = 45;
 /** Distance between two consecutive starts. */
 export const STEP_MINUTES = SLOT_MINUTES + BREAK_MINUTES;
 /** A meeting must be at least this far from the moment it is booked. */

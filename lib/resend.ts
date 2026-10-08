@@ -58,27 +58,41 @@ export function notifyLead(f: { name: string; phone: string; email?: string; mes
 // ── Booking emails ───────────────────────────────────────────────────────────
 
 
-/* The brand palette, as the emails can use it. The site is dark, but a fully
-   dark email is a gamble: Gmail inverts it, Outlook drops background colours,
-   and it prints badly. A dark header band over a light card carries the brand
-   and still renders everywhere. */
-const INK = "#141414";
+/* The brand palette, as the emails can use it. These are read by a person who
+   has just agreed to meet a stranger, so the whole thing is warm paper and soft
+   peach rather than the site's black — a dark masthead made every one of them
+   look like it came from a system rather than from us. */
+const INK = "#1A1A1A";
 const GREEN = "#94C93D";
 const GREEN_INK = "#3f5a17";
 const PAPER = "#ffffff";
-const WASH = "#f4f4f1";
-const LINE = "#e6e6e2";
-const MUTED = "#8a8a84";
-const TEXT = "#1f1f1f";
+/* The page behind the card: warm, not grey. */
+const WASH = "#FBF5F0";
+const LINE = "#F0E4DB";
+const MUTED = "#8C8178";
+const TEXT = "#2A2320";
+/* The site's own accent, Peaceful Peach, and the ink that stays readable on it. */
+const PEACH = "#FFDDCD";
+const PEACH_EDGE = "#F2C4AC";
+const PEACH_INK = "#4A2616";
 
-/* Absolute — an email has no origin to resolve a relative path against. A PNG
-   copy of the site's own wordmark: Outlook still will not render the webp the
-   site uses, and the AI variant is a product mark, not the company one. */
-const LOGO = `${SITE}/brand/swenlly-wordmark-white-email.png`;
+/* Segoe UI first: it is what Outlook and Windows Mail render Hebrew in anyway,
+   and asking for it by name stops those clients falling back to something
+   narrower. Tahoma is the old Windows Hebrew face, Arial the last resort. */
+const FONT = "'Segoe UI','Segoe UI Hebrew',Tahoma,Arial,sans-serif";
+
+/* Absolute — an email has no origin to resolve a relative path against. The ink
+   wordmark rather than the white one: there is no dark band behind it any more,
+   and white letters on warm paper are no letters at all. */
+const LOGO = `${SITE}/brand/swenlly-wordmark-ink-email.png`;
 
 /**
- * The wrapper every email shares: dark masthead with the wordmark, a green
- * hairline, the content on white, and a quiet footer.
+ * The wrapper every email shares: the wordmark on warm paper, a peach hairline,
+ * the content, and a quiet footer.
+ *
+ * No dark masthead. A black band at the top of every message is what made these
+ * read as notifications from a machine; on warm paper the same information
+ * reads as a note from a person.
  *
  * Tables rather than flex or grid, because Outlook renders neither.
  * `preheader` is the grey line inboxes show next to the subject; without one
@@ -91,23 +105,27 @@ function shell(title: string, body: string, preheader = ""): string {
       ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>`
       : ""
   }
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${WASH};padding:24px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${WASH};padding:30px 12px">
     <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${PAPER};border:1px solid ${LINE};border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${PAPER};border:1px solid ${LINE};border-radius:20px;overflow:hidden;font-family:${FONT}">
 
-        <tr><td style="background:${INK};padding:22px 26px" align="right">
-          <img src="${LOGO}" alt="swenlly" width="132" height="30"
-               style="display:block;width:132px;height:auto;border:0;outline:none;text-decoration:none">
+        <tr><td align="center" style="padding:30px 26px 0">
+          <img src="${LOGO}" alt="swenlly" width="124" height="35"
+               style="display:block;width:124px;height:auto;border:0;outline:none;text-decoration:none">
         </td></tr>
-        <tr><td style="height:3px;background:${GREEN};font-size:0;line-height:0">&nbsp;</td></tr>
+        <tr><td align="center" style="padding:20px 26px 0">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="54"><tr>
+            <td style="height:3px;background:${PEACH};border-radius:999px;font-size:0;line-height:0">&nbsp;</td>
+          </tr></table>
+        </td></tr>
 
-        <tr><td style="padding:26px">
-          <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:${TEXT};font-weight:bold">${esc(title)}</h1>
+        <tr><td style="padding:22px 30px 30px">
+          <h1 style="margin:0 0 18px;font-size:22px;line-height:1.35;color:${TEXT};font-weight:600;font-family:${FONT};text-align:center">${esc(title)}</h1>
           ${body}
         </td></tr>
 
-        <tr><td style="padding:18px 26px;background:${WASH};border-top:1px solid ${LINE}">
-          <p style="margin:0;font-size:12px;line-height:1.7;color:${MUTED}">
+        <tr><td align="center" style="padding:20px 26px;background:${WASH};border-top:1px solid ${LINE}">
+          <p style="margin:0;font-size:12.5px;line-height:1.8;color:${MUTED};font-family:${FONT}">
             סוונלי אוטומציות · <a href="${SITE}" style="color:${MUTED}">${SITE.replace(/^https?:\/\//, "")}</a><br>
             מערכות חכמות, סוכני AI ואוטומציות לעסקים.
           </p>
@@ -119,26 +137,36 @@ function shell(title: string, body: string, preheader = ""): string {
 </div>`;
 }
 
-/** A filled button. `<a>` styled as one — email clients do not run buttons. */
+/** A filled button. `<a>` styled as one — email clients do not run buttons.
+ *  Peach rather than black: it is the same accent the booking page uses, and a
+ *  black pill was the other half of what made these look automated. */
 function button(label: string, href: string, kind: "solid" | "ghost" = "solid"): string {
   const style =
     kind === "solid"
-      ? `background:${INK};color:#ffffff;border:1px solid ${INK}`
+      ? `background:${PEACH};color:${PEACH_INK};border:1px solid ${PEACH_EDGE}`
       : `background:${PAPER};color:${TEXT};border:1px solid ${LINE}`;
-  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:14px;font-weight:bold;padding:12px 20px;border-radius:999px;font-family:Arial,Helvetica,sans-serif">${esc(label)}</a>`;
+  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:14.5px;font-weight:600;padding:13px 24px;border-radius:999px;font-family:${FONT}">${esc(label)}</a>`;
+}
+
+/** A button on its own centred line, which is where every call to action in
+ *  these emails belongs. */
+function buttonRow(inner: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:22px">
+    <tr><td align="center">${inner}</td></tr>
+  </table>`;
 }
 
 function row(label: string, value: string): string {
   return `<tr>
-    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top">${esc(label)}</td>
-    <td style="padding:7px 0 7px 14px;font-size:14.5px;color:${TEXT};vertical-align:top">${esc(value)}</td>
+    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top;font-family:${FONT}">${esc(label)}</td>
+    <td style="padding:7px 0 7px 14px;font-size:14.5px;color:${TEXT};vertical-align:top;font-family:${FONT}">${esc(value)}</td>
   </tr>`;
 }
 
 function link(label: string, url: string): string {
   return `<tr>
-    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top">${esc(label)}</td>
-    <td style="padding:7px 0 7px 14px;font-size:14px;vertical-align:top"><a href="${esc(url)}" style="color:${GREEN_INK};word-break:break-all">${esc(url)}</a></td>
+    <td style="padding:7px 0;font-size:13px;color:${MUTED};white-space:nowrap;vertical-align:top;font-family:${FONT}">${esc(label)}</td>
+    <td style="padding:7px 0 7px 14px;font-size:14px;vertical-align:top;font-family:${FONT}"><a href="${esc(url)}" style="color:${GREEN_INK};word-break:break-all">${esc(url)}</a></td>
   </tr>`;
 }
 
@@ -164,13 +192,15 @@ export function manageUrl(b: Booking): string {
 
 function manageButtons(b: Booking): string {
   const url = manageUrl(b);
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px">
-    <tr>
-      <td style="padding-inline-end:10px">${button("שינוי מועד", `${url}&a=move`)}</td>
-      <td>${button("ביטול הפגישה", `${url}&a=cancel`, "ghost")}</td>
-    </tr>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:18px">
+    <tr><td align="center">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="padding-inline-end:10px">${button("שינוי מועד", `${url}&a=move`)}</td>
+        <td>${button("ביטול הפגישה", `${url}&a=cancel`, "ghost")}</td>
+      </tr></table>
+    </td></tr>
   </table>
-  <p style="margin-top:10px;font-size:12px;color:${MUTED}">הקישורים אישיים — עדיף לא להעביר אותם הלאה.</p>`;
+  <p style="margin:12px 0 0;font-size:12px;color:${MUTED};font-family:${FONT};text-align:center">הקישורים אישיים — עדיף לא להעביר אותם הלאה.</p>`;
 }
 
 function icsAttachment(b: Booking) {
@@ -200,15 +230,15 @@ export function sendBookingConfirmation(b: Booking): Promise<boolean> {
     subject: `הפגישה נקבעה · ${b.slotLabel}`,
     html: shell(
       "הפגישה נקבעה 🎉",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, קבענו. אלה הפרטים:</p>
+      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, קבענו. אלה הפרטים:</p>
        ${details(b)}
-       ${b.meetLink ? `<div style="margin-top:20px">${button("הצטרפות לשיחה", b.meetLink)}</div>` : ""}
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">${
+       ${b.meetLink ? buttonRow(button("הצטרפות לשיחה", b.meetLink)) : ""}
+       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">${
          b.meetLink
            ? "השיחה היא בגוגל מיט — אפשר להצטרף מהקישור שלמעלה, והוא מחכה גם בהזמנה המצורפת ליומן."
            : "נשלח את קישור השיחה לפני המועד."
        } נשלח תזכורת שעה לפני.</p>
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">צריך לשנות מועד או לבטל? אפשר לעשות את זה לבד, כאן:</p>
+       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">צריך לשנות מועד או לבטל? אפשר לעשות את זה לבד, כאן:</p>
        ${manageButtons(b)}`
     ),
     attachments: [icsAttachment(b)],
@@ -261,7 +291,7 @@ export function sendReminder(b: Booking, to: "client" | "owner"): Promise<boolea
     subject: `תזכורת · פגישה בעוד שעה · ${esc(b.slotLabel)}`,
     html: shell(
       "תזכורת לפגישה",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">${opening}</p>${details(b)}${
+      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">${opening}</p>${details(b)}${
         to === "client" ? manageButtons(b) : link("ניהול הפגישה", manageUrl(b))
       }`
     ),
@@ -279,9 +309,9 @@ export async function sendRescheduled(b: Booking): Promise<boolean> {
     subject: `המועד עודכן · ${b.slotLabel}`,
     html: shell(
       "המועד עודכן",
-      `<p style="margin:0 0 18px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, הזזנו את הפגישה. אלה הפרטים החדשים:</p>
+      `<p style="margin:0 0 18px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, הזזנו את הפגישה. אלה הפרטים החדשים:</p>
        ${details(b)}${was}
-       <p style="margin-top:18px;font-size:14px;line-height:1.7;color:#4a4a45">${
+       <p style="margin-top:18px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">${
          b.meetLink ? "קישור השיחה לא השתנה — אותו קישור עובד גם במועד החדש." : ""
        }</p>
        ${manageButtons(b)}`
@@ -309,8 +339,8 @@ export async function sendCancelled(b: Booking): Promise<boolean> {
     subject: `הפגישה בוטלה · ${b.slotLabel}`,
     html: shell(
       "הפגישה בוטלה",
-      `<p style="margin:0 0 14px;font-size:14.5px;line-height:1.7;color:${TEXT}">היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה קבועה ל־${esc(b.slotLabel)}. לא נשלח יותר תזכורות.</p>
-       <p style="margin-top:16px;font-size:14px;line-height:1.7;color:#4a4a45">בכל שלב אפשר לקבוע מחדש: <a href="${esc(SITE)}/${b.locale === "en" ? "en" : "he"}/booking" style="color:${GREEN_INK}">${esc(SITE.replace(/^https?:\/\//, ""))}/booking</a></p>`
+      `<p style="margin:0 0 14px;font-size:15px;line-height:1.85;color:${TEXT};font-family:${FONT}">היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה קבועה ל־${esc(b.slotLabel)}. לא נשלח יותר תזכורות.</p>
+       <p style="margin-top:16px;font-size:14.5px;line-height:1.85;color:#5A4E46;font-family:${FONT}">בכל שלב אפשר לקבוע מחדש: <a href="${esc(SITE)}/${b.locale === "en" ? "en" : "he"}/booking" style="color:${GREEN_INK}">${esc(SITE.replace(/^https?:\/\//, ""))}/booking</a></p>`
     ),
   });
   const owner = send({
