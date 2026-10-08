@@ -131,7 +131,7 @@ function shell(title: string, body: string, preheader = ""): string {
                 <a href="${SITE}/he#newsletter" style="color:${NAVY};text-decoration:none;font-weight:bold">הצטרפות לקבלת טיפים ומתנות מסוונלי</a>
               </p>
               <strong style="color:${NAVY}">Swenlly Automation</strong><br>
-              <a href="${SITE}/he" dir="ltr" style="color:${MUTED};font-size:12.5px;unicode-bidi:isolate;direction:ltr;display:inline-block">${SITE.replace(/^https?:\/\//, "")}/he</a>
+              <a href="${SITE}" dir="ltr" style="color:${MUTED};font-size:12.5px;unicode-bidi:isolate;direction:ltr;display:inline-block">${SITE.replace(/^https?:\/\//, "")}</a>
             </td></tr>
           </table>
 
