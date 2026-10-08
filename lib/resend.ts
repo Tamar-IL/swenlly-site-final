@@ -3,7 +3,7 @@
 import type { Booking } from "./bookings-store";
 import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
-import { TZ, formatSlot } from "./time";
+import { TZ, formatSlot, fromWall } from "./time";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -110,8 +110,8 @@ function shell(title: string, body: string, preheader = ""): string {
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
             <tr><td align="center" style="padding-bottom:10px">
-              <img src="${LOGO}" alt="swenlly" width="200" height="56"
-                   style="display:block;width:200px;height:auto;border:0;outline:none;text-decoration:none">
+              <img src="${LOGO}" alt="swenlly" width="230" height="64"
+                   style="display:block;width:230px;height:auto;border:0;outline:none;text-decoration:none">
             </td></tr>
             <tr><td align="center" style="padding-bottom:15px">
               <h2 style="color:${NAVY};margin:0;font-size:26px;line-height:1.25;font-family:${FONT};font-weight:600">${esc(title)}</h2>
@@ -189,6 +189,21 @@ function when(b: Booking): { day: string; time: string } {
 }
 
 /**
+ * The previous time of a moved meeting is stored as the printed label it had
+ * ("יום ראשון, 11.10.2026, 11:00 (שעון ישראל)"), not as an instant. Read it back
+ * into the same spoken form as everything else in the message; anything that
+ * does not parse is shown as it was rather than dropped.
+ */
+function spokenLabel(label: string): string {
+  const m = label.match(/(\d{1,2})\.(\d{1,2})\.(\d{4}),?\s*(\d{1,2}):(\d{2})/);
+  if (!m) return label;
+  const [, d, mo, y, h, mi] = m.map(Number) as unknown as number[];
+  const at = fromWall(y, mo, d, h, mi);
+  const w = when({ slotISO: at.toISOString() } as Booking);
+  return `${w.day}, ${w.time}`;
+}
+
+/**
  * When, how long, and where — at the size everything else is.
  *
  * Between a label/value table that reads as a receipt and a date set 40px tall
@@ -206,7 +221,36 @@ function whenCard(b: Booking): string {
     ${line("מועד", `${w.day}, ${w.time}`)}
     ${line("משך", `${SLOT_MINUTES} דקות`)}
     ${line("איפה", where)}
+    ${b.category ? line("נושא", b.category) : ""}
   </table>`;
+}
+
+/**
+ * A bold line and the sentence under it — the newsletter's own way of breaking
+ * up a message ("שאלה: … / תשובה: …"), so a longer email still reads in short
+ * pieces rather than as one block.
+ */
+function section(title: string, text: string): string {
+  return `<p style="margin:22px 0 0;font-family:${FONT};font-size:14px;line-height:1.8;color:${TEXT}"><strong style="color:${NAVY}">${title}</strong><br>${text}</p>`;
+}
+
+/**
+ * Google Calendar's own add-an-event link. The .ics attachment already does
+ * this for Outlook and Apple Mail; Gmail on a phone shows an attachment as a
+ * file to download rather than a button, so this is the one-tap version there.
+ */
+function googleCalendarUrl(b: Booking): string {
+  const start = new Date(b.slotISO);
+  const end = new Date(start.getTime() + SLOT_MINUTES * 60_000);
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "שיחה עם סוונלי",
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: b.meetLink ? `קישור לשיחה: ${b.meetLink}` : "קישור לשיחה יישלח לפני המועד.",
+    location: b.meetLink || "Google Meet",
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
 /** A plain paragraph in the body's voice. */
@@ -274,6 +318,9 @@ function icsAttachment(b: Booking) {
 /** Confirmation to the client, with the meeting as a calendar invite. */
 export function sendBookingConfirmation(b: Booking): Promise<boolean> {
   const w = when(b);
+  // Neutral Hebrew throughout: these go to clients, not to Tamar, and a client
+  // is as likely to be a man as a woman. Infinitives and "אפשר" instead of
+  // second-person verbs, which in Hebrew have to pick a gender.
   return send({
     from: FROM,
     to: b.email,
@@ -282,16 +329,24 @@ export function sendBookingConfirmation(b: Booking): Promise<boolean> {
     html: shell(
       "השיחה נקבעה",
       `${p(`היי ${esc(b.name)}, שמחנו לקבל את הפנייה, שמרנו לך מקום ביומן.`)}
-       <div style="height:18px"></div>
        ${whenCard(b)}
        ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
-       ${p(
-         b.meetLink
-           ? "הקישור לשיחה כאן למעלה, והוא מחכה גם בהזמנה שצירפנו ליומן, אפשר פשוט ללחוץ כשיגיע הזמן. נשלח תזכורת שעה לפני, שלא תצטרכי לזכור."
-           : "נשלח את קישור השיחה לפני המועד, ותזכורת שעה לפני, שלא תצטרכי לזכור.",
-         true
+       <p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">
+         <a href="${esc(googleCalendarUrl(b))}" style="color:${NAVY}">הוספה ליומן גוגל</a>
+         · ההזמנה ליומן מצורפת גם למייל הזה
+       </p>
+       ${section(
+         "מה יקרה בשיחה?",
+         "נכיר את העסק, נבין איפה הולך הכי הרבה זמן, ונצא עם כיוון ברור מאיפה כדאי להתחיל. בלי מצגות ובלי התחייבות."
        )}
-       ${p("ואם משהו ישתנה, אפשר להזיז או לבטל בלחיצה, בלי להתכתב איתנו:", true)}
+       ${section(
+         "איך כדאי להתכונן?",
+         "לא צריך להכין שום דבר טכני. מספיק לחשוב על משימה אחת שחוזרת על עצמה כל יום ולוקחת יותר מדי זמן. משם בדרך כלל מתחילים."
+       )}
+       ${section(
+         "ואם משהו ישתנה?",
+         "אפשר להזיז או לבטל בלחיצה, בלי להתכתב איתנו. נשלח גם תזכורת שעה לפני, כך שאין צורך לזכור."
+       )}
        ${manageButtons(b)}
        ${signoff()}`,
       `${w.day}, ${w.time} · ${SLOT_MINUTES} דקות`
@@ -352,6 +407,7 @@ export function sendReminder(b: Booking, to: "client" | "owner"): Promise<boolea
            <div style="height:18px"></div>
            ${whenCard(b)}
            ${b.meetLink ? buttonRow(button("להצטרף לשיחה", b.meetLink)) : ""}
+           ${p("כדאי להיכנס דקה או שתיים לפני, כדי לוודא שהמצלמה והמיקרופון עובדים.", true)}
            ${p("אם צץ משהו ברגע האחרון, אפשר להזיז את הפגישה גם עכשיו:", true)}
            ${manageButtons(b)}
            ${signoff()}`,
@@ -366,7 +422,7 @@ export function sendReminder(b: Booking, to: "client" | "owner"): Promise<boolea
 
 export async function sendRescheduled(b: Booking): Promise<boolean> {
   const was = b.movedFrom
-    ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">במקום ${esc(b.movedFrom)}</p>`
+    ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:13px;color:${MUTED};text-align:center">במקום ${esc(spokenLabel(b.movedFrom))}</p>`
     : "";
   const client = send({
     from: FROM,
@@ -410,11 +466,11 @@ export async function sendCancelled(b: Booking): Promise<boolean> {
     from: FROM,
     to: b.email,
     reply_to: REPLY_TO,
-    subject: `הפגישה בוטלה · ${b.slotLabel}`,
+    subject: `השיחה בוטלה · ${when(b).day}, ${when(b).time}`,
     html: shell(
       "השיחה בוטלה",
       `${p(`היי ${esc(b.name)}, ביטלנו את הפגישה שהייתה ב${esc(when(b).day)} ב־${esc(when(b).time)}. לא נשלח יותר תזכורות.`)}
-       ${p("אם תרצי לקבוע מועד אחר, אנחנו כאן, בלי שום לחץ:", true)}
+       ${p("כשיתאים לקבוע מועד אחר, אנחנו כאן, בלי שום לחץ:", true)}
        ${buttonRow(button("לקבוע מועד חדש", `${SITE}/${b.locale === "en" ? "en" : "he"}/booking`))}
        ${signoff()}`
     ),
