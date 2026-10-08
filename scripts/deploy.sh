@@ -31,6 +31,14 @@ if [ "${DEPLOY_REEXEC:-0}" != "1" ]; then
     done
     git pull --ff-only
   fi
+  # `git pull` with no argument follows the CURRENT branch's upstream. A server
+  # checkout sitting on anything but main pulls happily, brings nothing new, and
+  # every deploy after that rebuilds the same code and reports success.
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  echo "==> On branch $branch, at $(git rev-parse --short HEAD)"
+  if [ "$branch" != "main" ]; then
+    echo "::warning::The server checkout is on '$branch', not main. Releases merged to main will not appear here."
+  fi
   DEPLOY_REEXEC=1 exec bash "$0" "$@"
 fi
 
@@ -81,5 +89,51 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
+# ── Did it actually reach anyone? ────────────────────────────────────────────
+#
+# A deploy that reports success while the site keeps serving the old build is
+# the failure this script has no business allowing, and from outside it is
+# invisible: the workflow is green, the merge is on main, and the page is months
+# old. Two checks, because they fail for different reasons and the cure differs.
+#
+# `::error::` and `::warning::` are GitHub workflow commands. The runner turns
+# them into annotations on the deploy run, so the reason is readable from the run
+# itself rather than only from the log.
+
+echo "==> Checking the container serves $BUILD_SHA"
+in_container="$(docker exec swenlly-web node -e "
+  fetch('http://127.0.0.1:3000/api/health')
+    .then((r) => r.json())
+    .then((j) => console.log((j.build && j.build.commit) || ''))
+    .catch(() => console.log(''))
+" 2>/dev/null | tr -d '\r')"
+
+if [ "$in_container" != "$BUILD_SHA" ]; then
+  # The running image is not what this commit should have produced: the pull
+  # brought nothing, the build reused a stale image, or the container was never
+  # replaced. Whatever the cause, the site is on older code — fail the deploy.
+  echo "::error::The container reports build '$in_container' but this deploy built $BUILD_SHA. The site is serving older code."
+  exit 1
+fi
+echo "    container: $in_container"
+
+# What a visitor actually gets, which is a different question: the image can be
+# perfect and still sit behind a CDN or a proxy serving its own older copy.
+SITE_URL="$(sed -n 's/^SITE_URL=["'\'']*\([^"'\'']*\).*/\1/p' .env 2>/dev/null | head -1)"
+SITE_URL="${SITE_URL:-https://swenlly.com}"
+
+echo "==> Checking $SITE_URL serves it too"
+in_public="$(curl -fsS --max-time 20 "$SITE_URL/api/health" 2>/dev/null |
+  sed -n 's/.*"commit":"\([^"]*\)".*/\1/p')"
+
+if [ -z "$in_public" ]; then
+  echo "::warning::Could not reach $SITE_URL/api/health from the server, so what visitors get is unverified."
+elif [ "$in_public" != "$BUILD_SHA" ]; then
+  # Not a build problem: the check above already proved the image is right.
+  echo "::error::$SITE_URL still serves build '$in_public' while the container serves $BUILD_SHA. Something in front of it is holding an older copy — check Caddy's upstream, and purge the CDN cache if there is one."
+else
+  echo "    public:    $in_public"
+fi
+
 docker image prune -f >/dev/null
-echo "Deployed."
+echo "Deployed $BUILD_SHA."

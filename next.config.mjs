@@ -37,6 +37,34 @@ const nextConfig = {
         source: "/:path*.(png|jpg|jpeg|webp|avif|svg|ico)",
         headers: cache("public, max-age=604800, stale-while-revalidate=86400"),
       },
+
+      // Pages. Next's own default for a prerendered page is
+      // `s-maxage=31536000` — a YEAR, with nothing telling a cache to come back
+      // and check. That is harmless on its own, because a browser ignores
+      // s-maxage, and quietly catastrophic behind anything shared: a CDN or a
+      // caching reverse proxy serves whatever HTML it first saw until the year
+      // is out, so every deploy after the first is invisible to visitors while
+      // the container, the build and the deploy are all perfectly correct.
+      //
+      // These pages are a few kB and they change on every release, so the right
+      // trade is to let caches hold them but make them ask first. The ETag
+      // turns the check into a 304, so it costs a round trip and no bytes.
+      //
+      // Scoped to the locale segments and /soon, which is every page there is;
+      // /_next/static and the asset rules above keep their long lives, because
+      // their filenames change when their contents do.
+      {
+        source: "/:locale(he|en)",
+        headers: cache("public, max-age=0, must-revalidate"),
+      },
+      {
+        source: "/:locale(he|en)/:path*",
+        headers: cache("public, max-age=0, must-revalidate"),
+      },
+      {
+        source: "/soon",
+        headers: cache("public, max-age=0, must-revalidate"),
+      },
     ];
   },
 };

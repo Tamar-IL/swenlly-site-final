@@ -81,6 +81,7 @@ export function BookingForm() {
           slot,
           business: fd.get("business"),
           field: fd.get("field"),
+          category: fd.get("category"),
           topic: fd.get("topic"),
           name: fd.get("name"),
           phone: fd.get("phone"),
@@ -157,14 +158,34 @@ export function BookingForm() {
       </section>
 
       <div className="bookfields">
-        <div className="fld">
-          <label htmlFor="bf-business">{f.business}</label>
-          <input id="bf-business" name="business" required maxLength={160} autoComplete="organization" />
+        {/* The business and what it does are one thought, so they share a line. */}
+        <div className="row2">
+          <div className="fld">
+            <label htmlFor="bf-business">{f.business}</label>
+            <input id="bf-business" name="business" required maxLength={160} autoComplete="organization" />
+          </div>
+          <div className="fld">
+            <label htmlFor="bf-field">{f.field}</label>
+            <input id="bf-field" name="field" maxLength={120} />
+          </div>
         </div>
-        <div className="fld">
-          <label htmlFor="bf-field">{f.field}</label>
-          <input id="bf-field" name="field" maxLength={120} />
-        </div>
+        {/* A short list before the open question: most people know which of the
+            five they are here about, and picking one is quicker than writing a
+            sentence. "נראה בפגישה" is on the list so that not knowing is still
+            an answer rather than a reason to abandon the form. A radio group,
+            so the browser enforces the single required choice for us. */}
+        <fieldset className="fld catfield">
+          <legend>{f.category}</legend>
+          <div className="chiprow">
+            {f.categories.map((c: string) => (
+              <label className="catchip" key={c}>
+                <input type="radio" name="category" value={c} required />
+                <span className="chip">{c}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div className="fld">
           <label htmlFor="bf-topic">{f.topic}</label>
           <textarea id="bf-topic" name="topic" required maxLength={400} placeholder={f.topicPlaceholder} />

@@ -361,48 +361,61 @@ footer img.logo{height:28px;opacity:.9}
 .shot-s{font-family:var(--sans);font-size:12.5px;line-height:1.65;color:var(--tx3)}
 @media(max-width:720px){.shotgrid{grid-template-columns:1fr}}
 
-/* real forms we built, one at a time */
-/* Centred rather than full-bleed: these are phone-shaped, and a screenshot that
-   narrow stranded against a 1160px column reads as an afterthought. */
-.fcar{max-width:620px;margin:2px auto 0}
-.fcar-cap{display:flex;flex-direction:column;gap:4px;min-height:64px;margin-bottom:14px;
- text-align:center;align-items:center}
-.fcar-stage{display:flex;align-items:center;justify-content:center;gap:14px}
-/* Source order is frame, prev, next — see the component. */
-.fcar-nav.is-prev{order:-1}
-/* The frame is the fixed thing, not the image: the five screenshots are close in
-   shape but not identical, and a stage that resized on every click would shove
-   the dots and the next section up and down the page. 9/16 is the middle of
-   what they are, so the letterboxing is a few pixels either way. */
-.fcar-frame{position:relative;flex:none;height:clamp(420px,56vh,580px);aspect-ratio:9/16;
- border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card2);
- box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
-.fcar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
- opacity:0;transition:opacity .28s ease}
-.fcar-img.on{opacity:1}
-.fcar-nav{flex:none;width:42px;height:42px;border-radius:999px;cursor:pointer;
- display:grid;place-items:center;background:var(--card2);color:var(--tx2);
- border:1px solid var(--line);transition:border-color .2s,color .2s,background .2s}
-.fcar-nav:hover{border-color:var(--line2);color:var(--tx);background:var(--card)}
+/* real forms we built — a rail, several at a time */
+.fcar{position:relative;margin-top:2px}
+.fcar-stage{position:relative}
+/* The rail scrolls natively: the browser gets right-to-left right, and swipe,
+   trackpad and keyboard all work without a line of code. The scrollbar is
+   hidden because the arrows and the dots already say there is more. */
+.fcar-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+ scroll-padding-inline:4px;padding:4px;margin:-4px;
+ scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
+.fcar-rail::-webkit-scrollbar{display:none}
+.fcar-rail:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:18px}
+/* Three across on a wide screen, two on a tablet, one on a phone — and always a
+   sliver of the next one, which is what says the rail keeps going. */
+.fcar-card{flex:0 0 clamp(230px,30%,300px);scroll-snap-align:center;margin:0;
+ display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;
+ overflow:hidden;background:var(--card2);transition:border-color .2s,transform .2s}
+.fcar-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.fcar-card figcaption{padding:13px 15px;display:flex;flex-direction:column;gap:3px;
+ border-bottom:1px solid var(--line);flex:none;min-height:96px}
+/* A fixed window onto each form rather than its whole height: the screenshots
+   are phone-shaped, and at full length three of them side by side run off the
+   bottom of the screen. Cropped from the bottom, so every card shows the part
+   that identifies it — the client's own logo and the first fields. */
+.fcar-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
+/* Floating over the rail's edges, so three cards get the full column width. */
+.fcar-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+ width:42px;height:42px;border-radius:999px;cursor:pointer;display:grid;place-items:center;
+ background:rgba(23,23,23,.92);backdrop-filter:blur(8px);color:var(--tx2);
+ border:1px solid var(--line2);transition:border-color .2s,color .2s,opacity .2s;
+ box-shadow:0 10px 26px -14px rgba(0,0,0,.9)}
+.fcar-nav:hover:not(:disabled){border-color:var(--tx3);color:var(--tx)}
+.fcar-nav:disabled{opacity:0;pointer-events:none}
 .fcar-nav:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.fcar-foot{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;
+/* Physical sides, because the arrows point at the rail's actual edges. */
+.fcar-nav.is-prev{inset-inline-start:auto;inset-inline-end:-6px}
+.fcar-nav.is-next{inset-inline-start:-6px;inset-inline-end:auto}
+.fcar-foot{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;
  flex-wrap:wrap}
-.fcar-dots{display:flex;gap:7px}
-.fcar-dot{width:8px;height:8px;padding:0;border-radius:999px;cursor:pointer;
- background:var(--line2);border:0;transition:background .2s,transform .2s}
-.fcar-dot:hover{transform:scale(1.25)}
-.fcar-dot.on{background:var(--green)}
-.fcar-dot:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+/* How far along the rail we are, and how much of it is on screen at once. */
+.fcar-bar{position:relative;width:min(220px,40%);height:4px;border-radius:999px;
+ background:var(--line2);overflow:hidden}
+.fcar-bar-thumb{position:absolute;top:0;height:100%;border-radius:999px;
+ background:var(--green);transition:inset-inline-start .18s ease,width .18s ease}
 .fcar-hint{font-family:var(--sans);font-size:12px;color:var(--tx3)}
-@media(max-width:560px){
- /* No room for arrows beside the shot here — swipe and the dots carry it too. Dropping out of flex entirely puts
-    the frame on its own line and the two arrows, centred, on the next one —
-    which is what the source order already says. */
- .fcar-stage{display:block;text-align:center}
- .fcar-frame{height:auto;width:min(100%,340px);margin-inline:auto}
- .fcar-nav{display:inline-grid;margin:14px 7px 0}
+@media(max-width:720px){
+ .fcar-card{flex-basis:clamp(220px,62%,280px)}
+ .fcar-card figcaption{min-height:0}
+ /* No room to float the arrows over a card this narrow, so they drop below the
+    rail. They are inline-level, so the stage's text-align centres them. */
+ .fcar-stage{text-align:center}
+ .fcar-nav{position:static;transform:none;opacity:1;display:inline-grid;margin:14px 5px 0}
+ .fcar-nav:disabled{opacity:.3;pointer-events:none}
+ .fcar-foot{margin-top:12px}
 }
-@media(prefers-reduced-motion:reduce){.fcar-img{transition:none}}
+@media(prefers-reduced-motion:reduce){.fcar-card{transition:none}}
 
 /* real client build showcase */
 .svcvideo{display:block;width:100%;aspect-ratio:16/9;background:#000;
@@ -487,6 +500,76 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .cookiebar-link{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .cookiebar-btns{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.cookiebar-btns{width:100%}.cookiebar-btns .pill{flex:1}}
+
+/* ── peach on the booking page ───────────────────────────────────────────────
+   The rest of the site is monochrome with one green accent, which reads as cold
+   on the one page where someone is asked to hand over a phone number.
+   The colour goes on what the page SAYS — the field titles and the section
+   headings — and on the one thing you have chosen. The boxes you type into stay
+   as they are everywhere else: tinting those made the form look washed out
+   without making it look warmer.
+   Flat fills only: no gradients, no glows. On a dark page a gradient reads as
+   light falling on something, which is shine, not pastel. Scoped to .bookpage,
+   so nothing else on the site changes. */
+:root{
+  /* Tambour "Peaceful Peach" 0074T, as close as it can be pinned down without
+     their own published value — a soft, warm peach rather than a pink. If the
+     fan deck gives an exact hex, this is the single line to change. */
+  --bp-peach:#FFDDCD;
+  --bp-peach-ink:#2B1810;   /* text on a filled peach — dark, the peach is light */
+  --bp-peach-dim:#C9A594;   /* the same hue, stepped back, for secondary labels */
+}
+
+/* The titles. This is the colour the page is asking for. */
+.bookpage .fld label,
+.bookpage .catfield legend{color:var(--bp-peach);font-weight:600}
+.bookpage .bookstep-t,
+.bookpage .bs-t{color:var(--bp-peach)}
+.bookpage .booksummary dt{color:var(--bp-peach-dim)}
+
+/* The boxes themselves keep the site's own surface — only the focused one
+   picks up the peach, so it is obvious which you are in. */
+.bookpage .fld input:focus,.bookpage .fld textarea:focus{border-color:var(--bp-peach)}
+
+/* Peach where the rest of the site is green: the day, the time and the subject
+   you picked. `.on` sits on `.free`, so it has to out-rank it here. */
+.bookpage .cal-day.free.on,
+.bookpage .cal-day.on{background:var(--bp-peach);border-color:var(--bp-peach);
+ color:var(--bp-peach-ink);font-weight:700}
+.bookpage .cal-day.free:hover{border-color:var(--bp-peach)}
+.bookpage .cal-dot{background:var(--bp-peach)}
+.bookpage .cal-day.on .cal-dot{background:var(--bp-peach-ink);opacity:.55}
+.bookpage .chiprow .chip.on{background:var(--bp-peach);border-color:var(--bp-peach);
+ color:var(--bp-peach-ink);font-weight:700}
+.bookpage .chiprow .chip:hover{border-color:var(--bp-peach);color:var(--tx)}
+/* The meeting's existing time, shown but not pickable. */
+.bookpage .chiprow .chip.current{background:transparent;border-color:var(--tx4);border-style:dashed;
+ color:var(--tx3)}
+
+/* The page's own accents follow: the eyebrow dot and the success line. The dot
+   lives in `.eyebrow`, not in a `.chip` — both carry one, and only this page's
+   turns peach. */
+.bookpage .eyebrow .d,.bookpage .chip .d{background:var(--bp-peach)}
+.bookpage .formstatus.ok{color:var(--bp-peach)}
+.bookpage .consentlink{color:var(--bp-peach)}
+/* The button that finishes the job, in the same peach as everything else you
+   chose on the way down — rather than the white it wears on every other page. */
+.bookpage .pill-w{background:var(--bp-peach);color:var(--bp-peach-ink)}
+.bookpage .pill-w:hover:not(:disabled){background:#FFEAE0}
+.bookpage .pill-w:disabled{background:#6A574E;color:#241A14}
+.bookpage .newsconsent input{accent-color:var(--bp-peach)}
+
+/* what the meeting is about — radios wearing the chip's clothes */
+.catfield{border:0;padding:0;margin:0;min-width:0}
+.catfield legend{padding:0;font-size:13px;font-family:var(--sans);margin-bottom:8px}
+.catchip{cursor:pointer}
+/* The input stays in the accessibility tree and keeps the keyboard behaviour of
+   a real radio group; only its default appearance goes. */
+.catchip input{position:absolute;opacity:0;width:0;height:0}
+.catchip .chip{cursor:pointer}
+.catchip input:checked + .chip{background:var(--bp-peach);border-color:var(--bp-peach);
+ color:var(--bp-peach-ink);font-weight:700}
+.catchip input:focus-visible + .chip{outline:2px solid var(--bp-peach);outline-offset:2px}
 
 /* booking page — the calendar beside the details, not above a long scroll */
 .booklayout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(280px,1fr);gap:22px;align-items:start}
@@ -575,8 +658,12 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .chip-tag{font-size:10.5px;color:var(--tx4);border-inline-start:1px solid var(--line2);padding-inline-start:7px}
 .chosenslot{font-size:13.5px;font-family:var(--sans);color:var(--tx2)}
 .chosenslot b{color:var(--tx)}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:640px){.row3{grid-template-columns:1fr}}
+/* Not three equal columns: a phone number is the shortest thing typed on this
+   form and an email address the longest, so the boxes are sized to what goes
+   in them rather than to each other. */
+.row3{display:grid;grid-template-columns:1.05fr .72fr 1.5fr;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row3,.row2{grid-template-columns:1fr}}
 
 /* contact rows */
 .crow{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}

@@ -149,6 +149,7 @@ function details(b: Booking): string {
     b.meetLink ? link("קישור לפגישה (Google Meet)", b.meetLink) : "",
     row("שם העסק", b.business),
     b.field ? row("תחום", b.field) : "",
+    b.category ? row("במה מדובר", b.category) : "",
     row("נושא השיחה", b.topic),
     row("איש קשר", `${b.name} · ${b.phone} · ${b.email}`),
   ].join("") + `</table>`;

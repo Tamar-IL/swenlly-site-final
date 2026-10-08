@@ -41,6 +41,7 @@ export async function POST(req: Request) {
     email: data.email,
     business: data.business,
     field: data.field || "",
+    category: data.category || "",
     topic: data.topic,
     locale: data.locale,
     source: "site",
