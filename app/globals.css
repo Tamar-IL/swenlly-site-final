@@ -552,6 +552,11 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .bookpage .eyebrow .d,.bookpage .chip .d{background:var(--bp-peach)}
 .bookpage .formstatus.ok{color:var(--bp-peach)}
 .bookpage .consentlink{color:var(--bp-peach)}
+/* The button that finishes the job, in the same peach as everything else you
+   chose on the way down — rather than the white it wears on every other page. */
+.bookpage .pill-w{background:var(--bp-peach);color:var(--bp-peach-ink)}
+.bookpage .pill-w:hover:not(:disabled){background:#FFEAE0}
+.bookpage .pill-w:disabled{background:#6A574E;color:#241A14}
 .bookpage .newsconsent input{accent-color:var(--bp-peach)}
 
 /* what the meeting is about — radios wearing the chip's clothes */
