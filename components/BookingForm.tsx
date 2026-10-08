@@ -158,13 +158,16 @@ export function BookingForm() {
       </section>
 
       <div className="bookfields">
-        <div className="fld">
-          <label htmlFor="bf-business">{f.business}</label>
-          <input id="bf-business" name="business" required maxLength={160} autoComplete="organization" />
-        </div>
-        <div className="fld">
-          <label htmlFor="bf-field">{f.field}</label>
-          <input id="bf-field" name="field" maxLength={120} />
+        {/* The business and what it does are one thought, so they share a line. */}
+        <div className="row2">
+          <div className="fld">
+            <label htmlFor="bf-business">{f.business}</label>
+            <input id="bf-business" name="business" required maxLength={160} autoComplete="organization" />
+          </div>
+          <div className="fld">
+            <label htmlFor="bf-field">{f.field}</label>
+            <input id="bf-field" name="field" maxLength={120} />
+          </div>
         </div>
         {/* A short list before the open question: most people know which of the
             five they are here about, and picking one is quicker than writing a
