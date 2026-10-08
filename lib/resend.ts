@@ -58,25 +58,17 @@ export function notifyLead(f: { name: string; phone: string; email?: string; mes
 // ── Booking emails ───────────────────────────────────────────────────────────
 
 
-/* The brand palette, as the emails can use it. These are read by a person who
-   has just agreed to meet a stranger, so the whole thing is warm paper and soft
-   peach rather than the site's black — a dark masthead made every one of them
-   look like it came from a system rather than from us. */
+/* The palette, such as it is. Minimal means almost no colour: paper, ink, a
+   grey for the quiet half of a line, and a hairline. The green stays only for
+   links, where a colour is doing a job. */
 const INK = "#1A1A1A";
 const GREEN = "#94C93D";
-const GREEN_INK = "#3f5a17";
+const GREEN_INK = "#4A6B1E";
 const PAPER = "#ffffff";
-/* The page behind the card: warm, not grey. */
-const WASH = "#FBF5F0";
-const LINE = "#F0E4DB";
-const MUTED = "#8C8178";
-const TEXT = "#2A2320";
-/* The site's own accent, Peaceful Peach, and the ink that stays readable on it. */
-const PEACH = "#FFDDCD";
-const PEACH_EDGE = "#F6D5C2";
-/* The card the date sits in — lighter than the buttons, so it reads as paper. */
-const PEACH_SOFT = "#FFF2EA";
-const PEACH_INK = "#4A2616";
+const WASH = "#F6F6F5";
+const LINE = "#E8E8E6";
+const MUTED = "#767470";
+const TEXT = "#1F1E1C";
 
 /* Segoe UI first: it is what Outlook and Windows Mail render Hebrew in anyway,
    and asking for it by name stops those clients falling back to something
@@ -109,20 +101,15 @@ function shell(title: string, body: string, preheader = ""): string {
   }
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${WASH};padding:30px 12px">
     <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${PAPER};border:1px solid ${LINE};border-radius:20px;overflow:hidden;font-family:${FONT}">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:${PAPER};border:1px solid ${LINE};border-radius:12px;overflow:hidden;font-family:${FONT}">
 
-        <tr><td align="center" style="padding:30px 26px 0">
-          <img src="${LOGO}" alt="swenlly" width="124" height="35"
-               style="display:block;width:124px;height:auto;border:0;outline:none;text-decoration:none">
-        </td></tr>
-        <tr><td align="center" style="padding:20px 26px 0">
-          <table role="presentation" cellpadding="0" cellspacing="0" width="54"><tr>
-            <td style="height:3px;background:${PEACH};border-radius:999px;font-size:0;line-height:0">&nbsp;</td>
-          </tr></table>
+        <tr><td align="center" style="padding:28px 26px 4px">
+          <img src="${LOGO}" alt="swenlly" width="96" height="27"
+               style="display:block;width:96px;height:auto;border:0;outline:none;text-decoration:none">
         </td></tr>
 
-        <tr><td style="padding:22px 30px 30px">
-          <h1 style="margin:0 0 18px;font-size:22px;line-height:1.35;color:${TEXT};font-weight:600;font-family:${FONT};text-align:center">${esc(title)}</h1>
+        <tr><td style="padding:20px 30px 30px">
+          <h1 style="margin:0;font-size:19px;line-height:1.45;color:${TEXT};font-weight:600;font-family:${FONT}">${esc(title)}</h1>
           ${body}
         </td></tr>
 
@@ -139,15 +126,15 @@ function shell(title: string, body: string, preheader = ""): string {
 </div>`;
 }
 
-/** A filled button. `<a>` styled as one — email clients do not run buttons.
- *  Peach rather than black: it is the same accent the booking page uses, and a
- *  black pill was the other half of what made these look automated. */
+/** A button. `<a>` styled as one — email clients do not run buttons.
+ *  An outline rather than a fill: on a page with no colour in it, a block of
+ *  colour is the only thing anyone would look at, and it is not the point. */
 function button(label: string, href: string, kind: "solid" | "ghost" = "solid"): string {
   const style =
     kind === "solid"
-      ? `background:${PEACH};color:${PEACH_INK};border:1px solid ${PEACH_EDGE}`
-      : `background:${PAPER};color:${TEXT};border:1px solid ${LINE}`;
-  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:14.5px;font-weight:600;padding:13px 24px;border-radius:999px;font-family:${FONT}">${esc(label)}</a>`;
+      ? `background:${PAPER};color:${TEXT};border:1px solid ${INK}`
+      : `background:${PAPER};color:${MUTED};border:1px solid ${LINE}`;
+  return `<a href="${esc(href)}" style="display:inline-block;${style};text-decoration:none;font-size:14.5px;font-weight:500;padding:11px 22px;border-radius:8px;font-family:${FONT}">${esc(label)}</a>`;
 }
 
 /** A button on its own centred line, which is where every call to action in
@@ -187,35 +174,35 @@ function when(b: Booking): { day: string; time: string } {
 }
 
 /**
- * What the client actually needs: when, how long, and where.
+ * When, how long, and where — at the size everything else is.
  *
- * Deliberately not the `details` table below. Reading somebody their own form
- * back to them in label/value rows is what makes a confirmation feel like a
- * receipt from a system — they typed it a minute ago, they know what they said.
- * One peach card with the date large in it says the same thing warmly, and the
- * rest of the message can be sentences.
+ * Between a label/value table that reads as a receipt and a date set 40px tall
+ * that shouts, this is the quiet version: the same three facts on three lines,
+ * hairlines above and below, nothing enlarged and nothing filled in.
  */
 function whenCard(b: Booking): string {
   const w = when(b);
   const where = b.meetLink ? "Google Meet" : "נשלח קישור לפני המועד";
-  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 2px">
-    <tr><td align="center" style="background:${PEACH_SOFT};border:1px solid ${PEACH_EDGE};border-radius:18px;padding:26px 20px">
-      <div style="font-family:${FONT};font-size:17px;color:${PEACH_INK};font-weight:600;line-height:1.5">${esc(w.day)}</div>
-      <div style="font-family:${FONT};font-size:40px;color:${PEACH_INK};font-weight:700;line-height:1.25;letter-spacing:-.5px;direction:ltr">${esc(w.time)}</div>
-      <div style="font-family:${FONT};font-size:13.5px;color:${PEACH_INK};opacity:.75;line-height:1.6">${SLOT_MINUTES} דקות · ${esc(where)}</div>
-    </td></tr>
+  const line = (label: string, value: string) => `<tr>
+    <td style="padding:9px 0;font-family:${FONT};font-size:14px;color:${MUTED};white-space:nowrap;width:62px;vertical-align:top">${esc(label)}</td>
+    <td style="padding:9px 0;font-family:${FONT};font-size:15px;color:${TEXT};vertical-align:top">${esc(value)}</td>
+  </tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;border-top:1px solid ${LINE};border-bottom:1px solid ${LINE};margin:20px 0 0">
+    ${line("מועד", `${w.day}, ${w.time}`)}
+    ${line("משך", `${SLOT_MINUTES} דקות`)}
+    ${line("איפה", where)}
   </table>`;
 }
 
 /** A plain paragraph in the body's voice. */
 function p(text: string, muted = false): string {
-  return `<p style="margin:18px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.9;color:${muted ? "#6B5F56" : TEXT}">${text}</p>`;
+  return `<p style="margin:18px 0 0;font-family:${FONT};font-size:15px;line-height:1.8;color:${muted ? MUTED : TEXT}">${text}</p>`;
 }
 
 /** How every message to a client ends. A name at the bottom is most of what
  *  separates a note from a notification. */
 function signoff(): string {
-  return `<p style="margin:24px 0 0;font-family:${FONT};font-size:15.5px;line-height:1.9;color:${TEXT}">נתראה,<br><span style="font-weight:600">צוות סוונלי</span></p>`;
+  return `<p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.8;color:${TEXT}">נתראה,<br><span style="font-weight:600">צוות סוונלי</span></p>`;
 }
 
 function details(b: Booking): string {
