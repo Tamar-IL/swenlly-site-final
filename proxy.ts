@@ -3,7 +3,7 @@ import { defaultLocale, locales } from "./lib/i18n";
 
 const PUBLIC_FILE = /\.(.*)$/;
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Skip Next internals, API routes, and static files

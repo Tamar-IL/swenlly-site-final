@@ -1,6 +1,6 @@
 # Deploying swenlly.com to the VPS
 
-Docker + nginx + Let's Encrypt. The site needs a real Node runtime (middleware + `/api/*`
+Docker + nginx + Let's Encrypt. The site needs a real Node runtime (proxy + `/api/*`
 routes), so it cannot be a static upload.
 
 Replace `SERVER_IP` and `USER` below with your own.

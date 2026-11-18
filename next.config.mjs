@@ -6,8 +6,8 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  // No "/" -> "/he" redirect here: next.config redirects run BEFORE middleware,
-  // which would bounce the holding page to /he. middleware.ts already sends
+  // No "/" -> "/he" redirect here: next.config redirects run BEFORE the proxy,
+  // which would bounce the holding page to /he. proxy.ts already sends
   // bare paths to the default locale.
 
   // Anything under public/ is served with `Cache-Control: public, max-age=0` by

@@ -63,11 +63,11 @@ let loading: Promise<Map<string, Booking>> | null = null;
 async function readFromDisk(): Promise<Map<string, Booking>> {
   const file = storePath();
   try {
-    const raw = await readFile(file, "utf8");
+    const raw = await readFile(/*turbopackIgnore: true*/ file, "utf8");
     const data = JSON.parse(raw) as FileShape;
     const map = new Map<string, Booking>();
     for (const b of data.bookings || []) if (b?.id) map.set(b.id, b);
-    loadedMtimeMs = (await stat(file)).mtimeMs;
+    loadedMtimeMs = (await stat(/*turbopackIgnore: true*/ file)).mtimeMs;
     return map;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
@@ -86,7 +86,7 @@ async function readFromDisk(): Promise<Map<string, Booking>> {
 async function load(): Promise<Map<string, Booking>> {
   if (cache) {
     try {
-      const m = (await stat(storePath())).mtimeMs;
+      const m = (await stat(/*turbopackIgnore: true*/ storePath())).mtimeMs;
       if (m === loadedMtimeMs) return cache;
     } catch {
       // Gone from under us; fall through and re-read.
@@ -118,15 +118,15 @@ function prune(map: Map<string, Booking>): void {
 async function persist(map: Map<string, Booking>): Promise<void> {
   prune(map);
   const file = storePath();
-  await mkdir(path.dirname(file), { recursive: true });
+  await mkdir(/*turbopackIgnore: true*/ path.dirname(file), { recursive: true });
   const payload: FileShape = { version: 1, bookings: [...map.values()] };
   // Write beside the target and rename: a crash mid-write leaves the previous
   // file intact rather than a half-written one.
   const tmp = `${file}.${process.pid}.tmp`;
-  await writeFile(tmp, JSON.stringify(payload, null, 2), "utf8");
-  await rename(tmp, file);
+  await writeFile(/*turbopackIgnore: true*/ tmp, JSON.stringify(payload, null, 2), "utf8");
+  await rename(/*turbopackIgnore: true*/ tmp, file);
   cache = map;
-  loadedMtimeMs = (await stat(file)).mtimeMs;
+  loadedMtimeMs = (await stat(/*turbopackIgnore: true*/ file)).mtimeMs;
 }
 
 /** Meetings that still occupy their slot. Cancelled ones free it again. */
