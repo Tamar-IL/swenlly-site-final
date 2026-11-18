@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Israeli phone: 0xx-xxxxxxx or +972..., allow spaces/dashes; also allow "-" placeholder for newsletter.
 const phone = z
-  .string({ required_error: "נא למלא מספר טלפון" })
+  .string({ error: (iss) => (iss.input === undefined ? "נא למלא מספר טלפון" : undefined) })
   .trim()
   .min(1, "נא למלא מספר טלפון")
   .max(30, "מספר הטלפון ארוך מדי")
@@ -18,7 +18,7 @@ export const leadSchema = z.object({
   // The visitor ticked the box. A form that only checks this in the browser is
   // checking nothing, so the record is refused here too.
   consent: z.literal(true, {
-    errorMap: () => ({ message: "כדי להמשיך, צריך לסמן את תיבת האישור." }),
+    error: "כדי להמשיך, צריך לסמן את תיבת האישור.",
   }),
   turnstileToken: z.string().optional(),
   hp: z.string().optional(), // honeypot
@@ -26,18 +26,18 @@ export const leadSchema = z.object({
 export type LeadInput = z.infer<typeof leadSchema>;
 
 export const bookingSchema = z.object({
-  name: z.string({ required_error: "נא למלא שם" }).trim().min(1, "נא למלא שם").max(120, "השם ארוך מדי"),
+  name: z.string({ error: (iss) => (iss.input === undefined ? "נא למלא שם" : undefined) }).trim().min(1, "נא למלא שם").max(120, "השם ארוך מדי"),
   phone,
   email: z
-    .string({ required_error: "נא למלא אימייל" })
+    .string({ error: (iss) => (iss.input === undefined ? "נא למלא אימייל" : undefined) })
     .trim()
     .email("אימייל לא תקין")
     .max(160, "האימייל ארוך מדי"),
   // A slot is a UTC instant, not a wall-clock string: the server re-derives the
   // Israel time from it so a visitor in another timezone cannot shift a meeting.
-  slot: z.string({ required_error: "נא לבחור מועד מהיומן" }).trim().datetime({ message: "נא לבחור מועד מהיומן" }),
+  slot: z.string({ error: (iss) => (iss.input === undefined ? "נא לבחור מועד מהיומן" : undefined) }).trim().datetime({ message: "נא לבחור מועד מהיומן" }),
   business: z
-    .string({ required_error: "נא למלא את שם העסק" })
+    .string({ error: (iss) => (iss.input === undefined ? "נא למלא את שם העסק" : undefined) })
     .trim()
     .min(1, "נא למלא את שם העסק")
     .max(160, "שם העסק ארוך מדי"),
@@ -48,13 +48,13 @@ export const bookingSchema = z.object({
   // rather than as a chip, and a booking is worth more than a tidy field.
   category: z.string().trim().max(60, "הנושא ארוך מדי").optional().or(z.literal("")),
   topic: z
-    .string({ required_error: "נא לכתוב על מה נדבר" })
+    .string({ error: (iss) => (iss.input === undefined ? "נא לכתוב על מה נדבר" : undefined) })
     .trim()
     .min(1, "נא לכתוב על מה נדבר")
     .max(400, "הנושא ארוך מדי"),
   locale: z.string().max(10).default("he"),
   consent: z.literal(true, {
-    errorMap: () => ({ message: "כדי להמשיך, צריך לסמן את תיבת האישור." }),
+    error: "כדי להמשיך, צריך לסמן את תיבת האישור.",
   }),
   turnstileToken: z.string().optional(),
   hp: z.string().optional(),
