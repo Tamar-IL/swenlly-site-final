@@ -4,280 +4,135 @@
 <meta charset="utf-8">
 <title>מודעת סקר העסקים הגדול</title>
 <!--
-  Email ad for "סקר העסקים הגדול". Rendered to PNG by render.mjs at 600px wide, 2x.
-  Palette is chosen by ?p=warm | green | light (default warm).
+  Email ad for "סקר העסקים הגדול". Rendered to PNG by render.cjs at 600px wide, 2x.
+  ?p=dark (default) | light. The two leaf scenes are soft-3D renders from 3d/scene.html.
 -->
 <style>
 @font-face{font-family:'Rubik';src:url('../../public/fonts/rubik-hebrew.woff2') format('woff2');font-weight:700;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
 @font-face{font-family:'Rubik';src:url('../../public/fonts/rubik-latin.woff2') format('woff2');font-weight:700;unicode-range:U+0000-007F,U+00B7,U+2013-2014,U+2026,U+2190,U+2192}
 @font-face{font-family:'Assistant';src:url('../../public/fonts/assistant-hebrew.woff2') format('woff2');font-weight:400 700;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+FB1D-FB4F}
 @font-face{font-family:'Assistant';src:url('../../public/fonts/assistant-latin.woff2') format('woff2');font-weight:400 700;unicode-range:U+0000-007F,U+00B7,U+2013-2014,U+2026,U+2190,U+2192}
-@font-face{font-family:'JetBrains Mono';src:url('../../public/fonts/jetbrains-mono-latin.woff2') format('woff2');font-weight:400}
 
-/* ---------- palettes ---------- */
-:root,[data-p=warm]{
-  --bg:#0A0A0A; --panel:#121212; --line:#242424; --line2:#333;
-  --tx:#FAFAFA; --tx2:#B5B5B5; --tx3:#7A7A7A;
-  /* the site's own "Peaceful Peach" (globals.css --bp-peach) */
-  --ac:#FFDDCD; --ac2:#D98E72; --ac-ink:#2B1810; --ac-soft:rgba(255,221,205,.12);
-  --calm1:#FFDDCD; --calm2:#FFDDCD;          /* calm leaf: flat, like the site */
-  --chaos:#24201D;                            /* chaos leaf ground */
-  --btn:#FFDDCD; --btn-tx:#2B1810;
-  --dots:rgba(255,255,255,.10);
-}
-[data-p=green]{
-  --ac:#94C93D; --ac2:#7DB22F; --ac-ink:#132006; --ac-soft:rgba(148,201,61,.12);
-  --calm1:#94C93D; --calm2:#94C93D;
-  --chaos:#1F211D;
-  --btn:#E7E7E7; --btn-tx:#111;
+:root,[data-p=dark]{
+  --bg:#0A0A0A; --tx:#FAFAFA; --tx2:#B3B3B3; --tx3:#757575; --line:#262626;
+  --peach:#FFDDCD; --peach-ink:#2B1810; --coral:#EE8466;
+  --ink-circle:#FAFAFA; --ink-circle-tx:#0A0A0A;
 }
 [data-p=light]{
-  --bg:#F4EFE8; --panel:#FBF8F3; --line:#E4DCD1; --line2:#D6CCBF;
-  --tx:#171412; --tx2:#4D4640; --tx3:#8A8178;
-  --ac:#D9694A; --ac2:#C4573A; --ac-ink:#FFF6F1; --ac-soft:rgba(217,105,74,.10);
-  --calm1:#F6C9B4; --calm2:#F6C9B4;
-  --chaos:#2A2522;
-  --btn:#171412; --btn-tx:#FBF8F3;
-  --dots:rgba(0,0,0,.08);
+  --bg:#F6F3EE; --tx:#111; --tx2:#4A4540; --tx3:#8E877F; --line:#E2DCD3;
+  --ink-circle:#111; --ink-circle-tx:#F6F3EE;
 }
-
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
 body{width:600px;font-family:'Assistant',sans-serif;color:var(--tx2);-webkit-font-smoothing:antialiased}
+.ad{position:relative;width:600px;background:var(--bg);padding:34px 32px 38px;overflow:hidden}
 
-.ad{position:relative;width:600px;overflow:hidden;background:var(--bg);padding:58px 44px 46px}
-/* the site's dot field, faded toward the edges */
-.ad::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:radial-gradient(circle,var(--dots) 1px,transparent 1px);background-size:14px 14px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 40% at 50% 34%,#000 0%,rgba(0,0,0,.4) 55%,transparent 85%)}
-.ad>*{position:relative;z-index:1}
+/* top row */
+.top{display:flex;justify-content:space-between;align-items:center}
+.top img{height:24px;display:block}
+.ribbon{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 20px 0 30px;
+  background:var(--coral);color:#fff;font-family:'Rubik',sans-serif;font-weight:700;font-size:14px;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%);transform:rotate(-3deg)}
+.ribbon::after{content:"";position:absolute;inset:4px 6px 4px 16px;border-top:1px dashed rgba(255,255,255,.55);border-bottom:1px dashed rgba(255,255,255,.55)}
 
-/* ---------- ribbon ---------- */
-.ribbon{position:absolute;top:40px;left:-52px;z-index:5;width:260px;transform:rotate(-38deg);
-  background:var(--ac);color:var(--ac-ink);text-align:center;padding:9px 0 8px;
-  font-family:'Rubik',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.01em;
-  box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
-.ribbon::before,.ribbon::after{content:"";position:absolute;top:3px;bottom:3px;left:0;right:0;
-  border-top:1px dashed rgba(0,0,0,.22);border-bottom:1px dashed rgba(0,0,0,.22);pointer-events:none}
+/* headline: big and tight */
+h1{font-family:'Rubik',sans-serif;font-weight:700;color:var(--tx);font-size:60px;line-height:.98;letter-spacing:-.045em;margin:30px 0 28px}
+h1 .s{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.1;color:var(--tx2);margin-bottom:8px}
+h1 em{font-style:normal;color:var(--peach)}
+[data-p=light] h1 em{color:var(--coral)}
 
-/* ---------- headline ---------- */
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;direction:ltr;
-  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3);margin-bottom:16px}
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ac);display:block}
-h1{font-family:'Rubik',sans-serif;font-weight:700;color:var(--tx);font-size:35px;line-height:1.12;letter-spacing:-.025em;max-width:15ch}
-h1 em{font-style:normal;color:var(--ac)}
+/* the block with the cut-out corner */
+.block{position:relative;background:var(--peach);border-radius:30px;padding:22px 14px 0;height:486px}
+.notch{position:absolute;left:-1px;bottom:-1px;width:178px;height:96px;background:var(--bg);border-top-right-radius:30px;
+  display:flex;align-items:flex-end;gap:10px}
+.notch::before,.notch::after{content:"";position:absolute;width:30px;height:30px;
+  background:radial-gradient(circle at 100% 0,transparent 29.5px,var(--bg) 30.5px)}
+.notch::before{left:0;top:-30px}
+.notch::after{right:-30px;bottom:0}
+.circ{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;flex:none}
+.circ.ink{background:var(--ink-circle);color:var(--ink-circle-tx)}
+.circ.peach{background:var(--peach);color:var(--peach-ink)}
 
-/* ---------- leaves ---------- */
-.scene{display:flex;align-items:center;justify-content:center;gap:22px;margin:34px 0 8px;
-  background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 10px 22px}
-.leafbox{display:flex;flex-direction:column;align-items:center;gap:12px}
-.leaf{width:168px;height:281px;position:relative;
+.leaves{display:flex;justify-content:center;align-items:flex-start;gap:8px}
+.lf.calm{margin-top:-8px}
+.leafwrap{filter:drop-shadow(0 18px 22px rgba(120,60,30,.22))}
+.leaf{width:222px;height:371px;position:relative;
   -webkit-mask:url('leaf.png') center/contain no-repeat;mask:url('leaf.png') center/contain no-repeat}
-.leaf svg{position:absolute;inset:0;width:100%;height:100%}
-/* the fold highlight from the original mark, laid back over each scene */
-.leaf .fold{position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) brightness(1.6);mix-blend-mode:soft-light;opacity:.55}
-.tag{font-family:'JetBrains Mono',monospace;direction:ltr;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
-.tag.on{color:var(--ac)}
-.mid{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ac);margin-top:-20px}
-.mid svg{display:block}
+.leaf img{position:absolute;inset:0;width:100%;height:100%}
+.leaf.chaos{background:#E3D8CD}
+.leaf.calm{background:#FFF1EA}
+.arrow{align-self:center;color:var(--peach-ink);opacity:.55}
 
-/* ---------- copy ---------- */
-.copy{margin-top:30px}
-.p1{font-size:18px;line-height:1.65;color:var(--tx2)}
-.res{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
-.res .q{font-family:'Rubik',sans-serif;font-weight:700;font-size:15px;color:var(--ac);margin-bottom:8px}
-.res .a{font-family:'Rubik',sans-serif;font-weight:700;font-size:25px;line-height:1.3;color:var(--tx);letter-spacing:-.015em}
-.res .a span{display:block;color:var(--tx2);font-size:21px;margin-top:4px}
+/* stats-style split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.split p{font-size:17px;line-height:1.5;color:var(--tx2)}
+.split b{display:block;font-family:'Rubik',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.03em;color:var(--tx);line-height:1;margin-bottom:8px}
 
-.cta{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 24px 22px;text-align:center}
+.res{margin-top:28px}
+.res .q{font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;color:var(--coral)}
+.res .a{font-family:'Rubik',sans-serif;font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.04em;color:var(--tx);margin-top:8px}
+.res .a em{font-style:normal;display:block;color:var(--peach);margin-top:6px}
+[data-p=light] .res .a em{color:var(--coral)}
+
+.cta{margin-top:34px}
 .cta .ask{font-family:'Rubik',sans-serif;font-weight:700;font-size:19px;color:var(--tx)}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 0;height:54px;width:100%;
-  border-radius:999px;background:var(--btn);color:var(--btn-tx);font-family:'Assistant',sans-serif;font-weight:700;font-size:17px}
-.gift{margin-top:12px;font-size:15px;color:var(--tx3)}
-.foot{display:flex;justify-content:center;margin-top:28px;opacity:.75}
-.foot img{height:22px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;height:64px;
+  padding:0 26px 0 8px;border-radius:999px;background:var(--peach);color:var(--peach-ink);
+  font-family:'Assistant',sans-serif;font-weight:700;font-size:17.5px}
+.btn .go{width:48px;height:48px;border-radius:50%;background:var(--ink-circle);color:var(--ink-circle-tx);display:grid;place-items:center}
+[data-p=dark] .btn .go{background:#0A0A0A;color:var(--peach)}
+.gift{margin-top:12px;font-size:15.5px;color:var(--tx3);text-align:center}
 </style>
 </head>
 <body>
-<script>
-  var p=new URLSearchParams(location.search).get('p')||'warm';
-  document.documentElement.setAttribute('data-p',p);
-</script>
+<script>document.documentElement.setAttribute('data-p',new URLSearchParams(location.search).get('p')||'dark');</script>
 
 <div class="ad" id="ad">
-  <div class="ribbon">סקר העסקים הגדול</div>
+  <div class="top">
+    <img class="wm" alt="swenlly">
+    <span class="ribbon">סקר העסקים הגדול</span>
+  </div>
 
-  <div class="eyebrow"><i></i>swenlly automations</div>
-  <h1>מאות בעלי עסקים כבר עובדים <em>הרבה פחות קשה</em></h1>
+  <h1><span class="s">מאות בעלי עסקים כבר עובדים</span>הרבה פחות <em>קשה</em></h1>
 
-  <!-- RTL reading order: the chaos leaf sits on the right (first), the calm leaf on the left (after). -->
-  <div class="scene">
-    <div class="leafbox">
-      <div class="leaf">
-        <svg viewBox="0 0 262 438" preserveAspectRatio="none" aria-hidden="true">
-          <rect width="262" height="438" fill="var(--chaos)"/>
-          <!-- back stack -->
-          <g transform="rotate(-14 140 120)">
-            <rect x="70" y="30" width="120" height="150" rx="4" fill="#D9D3C8"/>
-          </g>
-          <g transform="rotate(9 150 130)">
-            <rect x="92" y="44" width="118" height="148" rx="4" fill="#ECE7DD"/>
-            <rect x="106" y="64" width="62" height="7" rx="3" fill="#B7AFA2"/>
-            <rect x="106" y="82" width="88" height="4" rx="2" fill="#CFC8BB"/>
-            <rect x="106" y="94" width="80" height="4" rx="2" fill="#CFC8BB"/>
-            <rect x="106" y="106" width="86" height="4" rx="2" fill="#CFC8BB"/>
-            <rect x="106" y="118" width="58" height="4" rx="2" fill="#CFC8BB"/>
-            <rect x="106" y="146" width="40" height="16" rx="3" fill="none" stroke="#D2584A" stroke-width="2"/>
-          </g>
-          <!-- invoice, front -->
-          <g transform="rotate(-6 110 175)">
-            <rect x="34" y="110" width="124" height="158" rx="4" fill="#FAF7F1"/>
-            <text x="146" y="134" font-family="Rubik" font-weight="700" font-size="13" fill="#3B3632" text-anchor="end">חשבונית</text>
-            <rect x="48" y="146" width="98" height="4" rx="2" fill="#D6D0C5"/>
-            <rect x="48" y="158" width="86" height="4" rx="2" fill="#D6D0C5"/>
-            <rect x="48" y="170" width="94" height="4" rx="2" fill="#D6D0C5"/>
-            <line x1="48" y1="192" x2="146" y2="192" stroke="#D6D0C5" stroke-width="1"/>
-            <rect x="48" y="202" width="40" height="5" rx="2" fill="#B7AFA2"/>
-            <rect x="112" y="200" width="34" height="9" rx="2" fill="#B7AFA2"/>
-            <!-- red stamp -->
-            <g transform="rotate(-18 96 238)">
-              <rect x="64" y="226" width="68" height="24" rx="4" fill="none" stroke="#D2584A" stroke-width="2.2"/>
-              <text x="98" y="243" font-family="Rubik" font-weight="700" font-size="12" fill="#D2584A" text-anchor="middle">לא שולם</text>
-            </g>
-          </g>
-          <!-- sticky notes -->
-          <g transform="rotate(12 205 70)">
-            <rect x="176" y="40" width="58" height="56" rx="2" fill="#F5D66E"/>
-            <text x="226" y="62" font-family="Assistant" font-weight="700" font-size="11.5" fill="#5A4A12" text-anchor="end">דחוף!!</text>
-            <path d="M186 74 q8 -4 16 0 t16 0 t10 0" stroke="#8C7426" stroke-width="1.6" fill="none"/>
-            <path d="M186 84 q8 -4 16 0 t14 0" stroke="#8C7426" stroke-width="1.6" fill="none"/>
-          </g>
-          <g transform="rotate(-8 64 372)">
-            <rect x="34" y="344" width="62" height="56" rx="2" fill="#F3B0BD"/>
-            <text x="88" y="366" font-family="Assistant" font-weight="700" font-size="11" fill="#5E2531" text-anchor="end">לחזור</text>
-            <text x="88" y="380" font-family="Assistant" font-weight="700" font-size="11" fill="#5E2531" text-anchor="end">ללקוחה</text>
-          </g>
-          <!-- receipt strip -->
-          <g transform="rotate(22 200 250)">
-            <path d="M182 196 h40 v92 l-5 6 -5 -6 -5 6 -5 -6 -5 6 -5 -6 -5 6 -5 -6 z" fill="#F1EDE4"/>
-            <rect x="188" y="208" width="26" height="3" rx="1.5" fill="#BDB5A8"/>
-            <rect x="188" y="218" width="20" height="3" rx="1.5" fill="#BDB5A8"/>
-            <rect x="188" y="228" width="24" height="3" rx="1.5" fill="#BDB5A8"/>
-            <rect x="188" y="238" width="16" height="3" rx="1.5" fill="#BDB5A8"/>
-            <rect x="188" y="256" width="26" height="5" rx="2" fill="#9E968A"/>
-          </g>
-          <!-- envelope -->
-          <g transform="rotate(-20 60 70)">
-            <rect x="28" y="50" width="70" height="46" rx="3" fill="#E3DDD2"/>
-            <path d="M28 52 l35 26 l35 -26" fill="none" stroke="#B7AFA2" stroke-width="2"/>
-          </g>
-          <!-- notification badges -->
-          <circle cx="98" cy="54" r="13" fill="#D2584A"/>
-          <text x="98" y="59" font-family="Rubik" font-weight="700" font-size="12" fill="#fff" text-anchor="middle">23</text>
-          <circle cx="210" cy="172" r="11" fill="#D2584A"/>
-          <text x="210" y="177" font-family="Rubik" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">!</text>
-          <!-- paperclip -->
-          <path d="M150 104 v-26 a8 8 0 0 1 16 0 v34 a5 5 0 0 1 -10 0 v-28" fill="none" stroke="#8D9298" stroke-width="2.4" stroke-linecap="round" transform="rotate(14 158 95)"/>
-          <!-- coffee ring -->
-          <circle cx="186" cy="304" r="16" fill="none" stroke="#7A5B40" stroke-width="3" opacity=".5"/>
-          <!-- frantic scribble -->
-          <path d="M120 300 c10 -14 22 6 32 -6 s16 10 26 -2 s12 8 20 0" stroke="#D2584A" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>
-          <!-- clock -->
-          <g transform="translate(136 330)">
-            <circle r="17" fill="#ECE7DD"/>
-            <circle r="17" fill="none" stroke="#B7AFA2" stroke-width="2"/>
-            <line x1="0" y1="0" x2="0" y2="-10" stroke="#3B3632" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="0" y1="0" x2="8" y2="5" stroke="#D2584A" stroke-width="2.2" stroke-linecap="round"/>
-          </g>
-        </svg>
-        <img class="fold" src="leaf.png" alt="">
-      </div>
-      <span class="tag">before</span>
+  <div class="block">
+    <div class="leaves">
+      <div class="lf"><div class="leafwrap"><div class="leaf chaos"><img src="3d/chaos.png" alt=""></div></div></div>
+      <svg class="arrow" width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 7H3M8 2L3 7l5 5"/></svg>
+      <div class="lf calm"><div class="leafwrap"><div class="leaf calm"><img src="3d/calm.png" alt=""></div></div></div>
     </div>
-
-    <div class="mid" aria-hidden="true">
-      <svg width="46" height="16" viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M44 8H3M9 2L3 8l6 6"/>
-      </svg>
-    </div>
-
-    <div class="leafbox">
-      <div class="leaf">
-        <svg viewBox="0 0 262 438" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="var(--calm1)"/>
-              <stop offset="1" stop-color="var(--calm2)"/>
-            </linearGradient>
-          </defs>
-          <rect width="262" height="438" fill="url(#cg)"/>
-          <!-- soft sun -->
-          <circle cx="198" cy="54" r="26" fill="#fff" opacity=".28"/>
-          <!-- laptop -->
-          <g transform="translate(148 150) scale(.86) translate(-135 -150)">
-            <rect x="52" y="92" width="166" height="108" rx="9" fill="#1B1B1B"/>
-            <rect x="59" y="99" width="152" height="94" rx="4" fill="#FAFAFA"/>
-            <!-- window chrome -->
-            <circle cx="203" cy="107" r="2.4" fill="#D9D9D9"/>
-            <circle cx="195" cy="107" r="2.4" fill="#D9D9D9"/>
-            <circle cx="187" cy="107" r="2.4" fill="#D9D9D9"/>
-            <!-- tidy task rows: everything done -->
-            <g>
-              <circle cx="196" cy="126" r="6" fill="var(--ac2)"/>
-              <path d="M193 126 l2.2 2.2 l4 -4.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="122" y="123.5" width="64" height="5" rx="2.5" fill="#CFCFCF"/>
-              <circle cx="196" cy="146" r="6" fill="var(--ac2)"/>
-              <path d="M193 146 l2.2 2.2 l4 -4.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="132" y="143.5" width="54" height="5" rx="2.5" fill="#CFCFCF"/>
-              <circle cx="196" cy="166" r="6" fill="var(--ac2)"/>
-              <path d="M193 166 l2.2 2.2 l4 -4.4" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="116" y="163.5" width="70" height="5" rx="2.5" fill="#CFCFCF"/>
-            </g>
-            <!-- calm little chart -->
-            <rect x="70" y="150" width="8" height="26" rx="2" fill="#E2E2E2"/>
-            <rect x="82" y="142" width="8" height="34" rx="2" fill="#E2E2E2"/>
-            <rect x="94" y="132" width="8" height="44" rx="2" fill="var(--ac2)"/>
-            <rect x="70" y="120" width="32" height="4" rx="2" fill="#E2E2E2"/>
-            <!-- base -->
-            <path d="M36 200 h198 l-8 10 a6 6 0 0 1 -5 2.5 h-172 a6 6 0 0 1 -5 -2.5 z" fill="#2A2A2A"/>
-            <rect x="118" y="200" width="34" height="4" rx="2" fill="#3A3A3A"/>
-          </g>
-          <!-- mug with steam -->
-          <g transform="translate(172 232)">
-            <rect x="0" y="10" width="26" height="28" rx="5" fill="#FAFAFA"/>
-            <path d="M26 16 a8 8 0 0 1 0 16" fill="none" stroke="#FAFAFA" stroke-width="4"/>
-            <path d="M8 6 c-3 -5 3 -7 0 -12 M17 6 c-3 -5 3 -7 0 -12" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>
-          </g>
-          <!-- small plant in the curl -->
-          <g transform="translate(70 330)">
-            <path d="M-12 30 h24 l-3 22 h-18 z" fill="#1B1B1B"/>
-            <path d="M0 30 C -2 14 -16 10 -20 2 C -6 2 0 14 0 30" fill="#2F6B3A"/>
-            <path d="M0 30 C 2 12 14 6 18 -4 C 4 -2 0 12 0 30" fill="#3E8A4A"/>
-            <path d="M0 30 C 0 18 -4 8 0 -6 C 4 8 0 18 0 30" fill="#4FA05A"/>
-          </g>
-        </svg>
-        <img class="fold" src="leaf.png" alt="">
-      </div>
-      <span class="tag on">after</span>
+    <div class="notch">
+      <span class="circ ink">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M7 8v9h9"/></svg>
+      </span>
+      <span class="circ peach">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-5.5-3.5-5-1 .3 1.3 2.6 1 5 1zM12 8c1.5-3.5 5.5-3.5 5-1-.3 1.3-2.6 1-5 1z"/></svg>
+      </span>
     </div>
   </div>
 
-  <div class="copy">
-    <p class="p1">בלי לטבוע בתפעול, בניירת ובמשימות השוטפות.<br>ובלי שימוש בכלים מסובכים.</p>
+  <div class="split">
+    <p><b>בלי לטבוע</b>בתפעול, בניירת ובמשימות השוטפות.</p>
+    <p><b>ובלי</b>שימוש בכלים מסובכים.</p>
+  </div>
 
-    <div class="res">
-      <p class="q">והתוצאה?</p>
-      <p class="a">לעשות רק מה שבאמת אוהבים לעשות.<span>כל השאר קורה לבד.</span></p>
-    </div>
+  <div class="res">
+    <p class="q">והתוצאה?</p>
+    <p class="a">לעשות רק מה שבאמת אוהבים לעשות.<em>כל השאר קורה לבד.</em></p>
+  </div>
 
-    <div class="cta">
-      <p class="ask">רוצה לראות איך זה נראה אצלך?</p>
-      <div class="btn">לחצי כדי לבחור מה יורד ממך כבר השבוע
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      </div>
-      <p class="gift">ואפשר גם לקבל את זה במתנה :)</p>
+  <div class="cta">
+    <p class="ask">רוצה לראות איך זה נראה אצלך?</p>
+    <div class="btn">
+      <span>לחצי כדי לבחור מה יורד ממך כבר השבוע</span>
+      <span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
     </div>
+    <p class="gift">ואפשר גם לקבל את זה במתנה :)</p>
   </div>
 </div>
+<script>
+  var dark=document.documentElement.getAttribute('data-p')!=='light';
+  document.querySelector('.wm').src='../../public/brand/swenlly-wordmark-'+(dark?'white':'ink')+'-email.png';
+</script>
 </body>
 </html>

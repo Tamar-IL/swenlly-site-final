@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const qs = new URLSearchParams(location.search);
+const SCENE = qs.get("scene") || "calm";
+const W = +qs.get("w") || 1048, H = +qs.get("h") || 1752;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const aspect = W / H, viewH = +qs.get("vh") || 13;
+const cam = new THREE.OrthographicCamera(-viewH * aspect / 2, viewH * aspect / 2, viewH / 2, -viewH / 2, 0.1, 100);
+cam.position.set(9, 11, 13);
+cam.lookAt(0, 0, 0);
+const ox = +qs.get("ox") || 0, oy = +qs.get("oy") || 0;   // framing nudge, screen units
+cam.left -= ox; cam.right -= ox; cam.top -= oy; cam.bottom -= oy; cam.updateProjectionMatrix();
+
+// ground point under a given spot of the frame (fx, fy in 0..1 from top-left)
+const groundAt = (fx, fy) => { cam.updateMatrixWorld(); const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(fx * 2 - 1, 1 - fy * 2), cam);
+  const p = new THREE.Vector3(); rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p); return p; };
+// soft studio light: sky fill + one key casting a blurred shadow
+scene.add(new THREE.HemisphereLight(0xffffff, 0xf3d9cc, 1.9));
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(-6, 14, 8);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 14; key.shadow.blurSamples = 24;
+key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffe7dc, 0.7); rim.position.set(8, 4, -6); scene.add(rim);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const clay = (c, r = 0.62) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 });
+function mesh(geo, mat, p = [0, 0, 0], r = [0, 0, 0], s) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(...p); m.rotation.set(...r); if (s) m.scale.set(...s);
+  m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+}
+const rbox = (w, h, d, rad = 0.06, seg = 4) => new RoundedBoxGeometry(w, h, d, seg, rad);
+function canvasTex(w, h, draw) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+
+const C = {
+  paper: 0xF7F3EC, paper2: 0xEDE5D8, paper3: 0xE3D9C9,
+  coral: 0xEE8466, peach: 0xFFC7AE, yellow: 0xF6D36A, pink: 0xF4A7B6,
+  red: 0xE4523B, graphite: 0x34343A, silver: 0xE4E1DC, sage: 0x8CB884, leaf: 0x5E9F5C, cream: 0xFFF8F1,
+};
+
+// a sheet of paper with printed lines, lying in the X/Z plane
+const lineTex = canvasTex(256, 340, (g, w, h) => {
+  g.fillStyle = "#F7F3EC"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#CFC6B8"; rr(g, 28, 30, 110, 16, 8);
+  g.fillStyle = "#E0D8CB";
+  for (let i = 0; i < 9; i++) rr(g, 28, 72 + i * 24, 140 + ((i * 37) % 60), 9, 4.5);
+});
+const stampTex = canvasTex(256, 340, (g, w, h) => {
+  g.fillStyle = "#F7F3EC"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#CFC6B8"; rr(g, 28, 30, 90, 16, 8);
+  g.fillStyle = "#E0D8CB";
+  for (let i = 0; i < 6; i++) rr(g, 28, 72 + i * 24, 150 + ((i * 29) % 50), 9, 4.5);
+  g.save(); g.translate(150, 270); g.rotate(-0.25);
+  g.strokeStyle = "#E4523B"; g.lineWidth = 7; g.beginPath(); g.roundRect(-70, -26, 140, 52, 10); g.stroke();
+  g.fillStyle = "#E4523B"; rr(g, -48, -6, 96, 12, 6);
+  g.restore();
+});
+function sheet(p, r, tex = lineTex, s = 1) {
+  const mats = [clay(C.paper2), clay(C.paper2), new THREE.MeshStandardMaterial({ map: tex, roughness: .7 }), clay(C.paper3), clay(C.paper2), clay(C.paper2)];
+  return mesh(rbox(2.3 * s, 0.05, 3.05 * s, 0.02, 2), mats, p, r);
+}
+function sticky(p, r, color) { return mesh(rbox(1.05, 0.06, 1.05, 0.02, 2), clay(color, .7), p, r); }
+function badge(p, txt) {
+  const g = new THREE.Group(); g.position.set(...p); scene.add(g);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.42, 48, 32), clay(C.red, .45)); s.castShadow = true; g.add(s);
+  if (txt) {
+    const t = canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#fff"; c.font = "bold 72px Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, w / 2, h / 2 + 4); });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(.62, .62, 1); g.add(sp);
+  }
+  return g;
+}
+function clock(p, r) {
+  const g = new THREE.Group(); g.position.set(...p); g.rotation.set(...r); scene.add(g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.5, 64), clay(C.coral, .5)); body.rotation.x = Math.PI / 2; body.castShadow = true; g.add(body);
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.52, 64), clay(C.cream, .6)); face.rotation.x = Math.PI / 2; face.position.z = 0.02; g.add(face);
+  for (const x of [-0.55, 0.55]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), clay(C.coral, .5)); b.position.set(x, 0.85, 0); b.rotation.z = -x * 0.8; b.castShadow = true; g.add(b); }
+  const hand = (len, a, c) => { const h = new THREE.Mesh(rbox(0.08, len, 0.04, 0.02, 2), clay(c)); h.position.set(Math.sin(a) * len / 2, Math.cos(a) * len / 2, 0.3); h.rotation.z = -a; g.add(h); };
+  hand(0.5, 0.2, C.graphite); hand(0.62, 2.1, C.red);
+  for (const x of [-0.5, 0.5]) { const l = new THREE.Mesh(rbox(0.12, 0.35, 0.12, 0.05), clay(C.graphite)); l.position.set(x, -0.95, 0); l.rotation.z = x * 0.6; g.add(l); }
+  return g;
+}
+function mug(p, color, tipped) {
+  const g = new THREE.Group(); g.position.set(...p); scene.add(g);
+  const pts = []; for (let i = 0; i <= 10; i++) pts.push(new THREE.Vector2(0.55 + (i === 0 ? -0.05 : 0), i * 0.11));
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.5, 1.1, 48, 1, false), clay(color, .45)); body.castShadow = true; body.position.y = 0.55; g.add(body);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.02, 48), clay(0x7A4E36, .3)); top.position.y = 1.08; g.add(top);
+  const h = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 16, 32), clay(color, .45)); h.position.set(0.6, 0.58, 0); h.castShadow = true; g.add(h);
+  if (tipped) g.rotation.set(0, 0.5, Math.PI / 2.2);
+  return g;
+}
+
+if (SCENE === "chaos") {
+  // the pile
+  sheet([0.2, 0.05, 0.4], [0, 0.3, 0]);
+  sheet([-0.4, 0.12, -0.2], [0, -0.35, 0], stampTex);
+  sheet([0.6, 0.19, -0.6], [0, 0.6, 0]);
+  sheet([-0.1, 0.26, 0.6], [0.05, -0.15, 0.03], stampTex);
+  mesh(rbox(2.5, 0.14, 3.2, 0.05), clay(C.coral, .6), [0.3, 0.38, -0.1], [0.03, 0.9, -0.04]);  // folder
+  sheet([0.1, 0.5, 0.2], [0.04, 0.2, 0.02]);
+  sheet([-0.3, 0.6, -0.3], [-0.03, -0.55, 0.05], stampTex);
+  // binder on its side
+  mesh(rbox(0.7, 2.6, 2.1, 0.08), clay(0x9FB7D6, .6), [-2.2, 1.3, -1.6], [0, 0.3, 0.12]);
+  mesh(rbox(0.72, 0.35, 1.2, 0.05), clay(C.cream), [-2.05, 1.6, -1.6], [0, 0.3, 0.12]);
+  // flying papers, filling the bulb of the leaf
+  sheet([1.4, 4.2, -0.8], [0.9, 0.4, 0.5], lineTex, .85);
+  sheet([-1.1, 5.6, 0.2], [-0.6, -0.7, 0.9], stampTex, .8);
+  sheet([1.9, 6.8, -2.6], [1.2, 1.1, -0.4], lineTex, .75);
+  sheet([-0.2, 7.9, -1.9], [0.4, -0.2, -1.1], lineTex, .7);
+  sticky([2.6, 3.0, 1.2], [0.5, 0.3, 0.9], C.yellow);
+  sticky([-1.9, 3.6, 1.6], [-0.4, 0.6, -0.6], C.pink);
+  sticky([0.7, 5.3, 1.4], [1.1, -0.3, 0.2], C.yellow);
+  sticky([1.3, 1.0, 1.6], [0, 0.4, 0], C.pink);
+  sticky([-1.4, 0.75, 1.2], [0, -0.5, 0], C.yellow);
+  // envelopes
+  const env = (p, r) => { const g = mesh(rbox(1.7, 0.1, 1.15, 0.04), clay(C.paper), p, r);
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.6, 3), clay(C.paper3)); f.rotation.set(-Math.PI / 2, 0, Math.PI); f.scale.set(1, 1, 0.08); f.position.set(0, 0.06, -0.25); g.add(f); return g; };
+  env([2.2, 2.0, -2.2], [0.5, -0.6, 0.3]);
+  env([-0.9, 6.9, 1.0], [-0.8, 0.4, 0.6]);
+  // notification badges
+  badge([1.9, 5.2, 0.2], "23"); badge([0.6, 2.9, -0.6], "!"); badge([0.4, 8.6, -0.6], "9");
+  clock([2.4, 1.05, 1.9], [-0.15, -0.35, 0.18]);
+  const LP = groundAt(0.3, 0.84);
+  mug([LP.x + 0.4, 0.45, LP.z - 0.3], 0xF6F1EA, true);
+  // spilled coffee
+  mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.02, 48), clay(0x8A5A3C, .25), [LP.x - 0.6, 0.01, LP.z + 0.4], [0, 0, 0], [1.2, 1, .7]);
+} else {
+  // desk mat
+  mesh(rbox(6.2, 0.12, 4.0, 0.06), clay(0xFFE9DE, .8), [0, 0.06, 0.2]);
+  // laptop
+  const lap = new THREE.Group(); lap.position.set(0, 0.12, 0); lap.rotation.y = -0.12; scene.add(lap);
+  const base = new THREE.Mesh(rbox(4.0, 0.16, 2.7, 0.08), clay(C.graphite, .45)); base.position.y = 0.08; base.castShadow = true; base.receiveShadow = true; lap.add(base);
+  const kb = new THREE.Mesh(rbox(3.4, 0.02, 1.2, 0.01), clay(0x26262B, .6)); kb.position.set(0, 0.17, -0.35); lap.add(kb);
+  const tp = new THREE.Mesh(rbox(1.2, 0.02, 0.7, 0.01), clay(0x2C2C31, .5)); tp.position.set(0, 0.17, 0.75); lap.add(tp);
+  const hinge = new THREE.Group(); hinge.position.set(0, 0.16, -1.33); hinge.rotation.x = -0.28; lap.add(hinge);
+  const lid = new THREE.Mesh(rbox(4.0, 2.75, 0.12, 0.08), clay(C.graphite, .45)); lid.position.set(0, 1.375, 0); lid.castShadow = true; hinge.add(lid);
+  const ui = canvasTex(1000, 640, (g, w, h) => {
+    g.fillStyle = "#FBFAF8"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#E9E6E1"; [930, 900, 870].forEach(x => { g.beginPath(); g.arc(x, 34, 9, 0, 7); g.fill(); });
+    g.fillStyle = "#EEEAE5"; rr(g, 40, 70, 300, 520, 22);
+    g.fillStyle = "#D9D3CB"; rr(g, 70, 110, 140, 16, 8);
+    const bars = [150, 220, 190, 300, 360]; bars.forEach((b, i) => { g.fillStyle = i === 4 ? "#EE8466" : "#D9D3CB"; rr(g, 80 + i * 48, 540 - b, 30, b, 8); });
+    for (let i = 0; i < 4; i++) {
+      const y = 110 + i * 118;
+      g.fillStyle = "#F3F0EC"; rr(g, 380, y, 580, 88, 20);
+      g.fillStyle = "#EE8466"; g.beginPath(); g.arc(910, y + 44, 24, 0, 7); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 7; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(898, y + 45); g.lineTo(907, y + 54); g.lineTo(923, y + 35); g.stroke();
+      g.fillStyle = "#D6D0C8"; rr(g, 560 - i * 40, y + 36, 290 + i * 40, 16, 8);
+    }
+  });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.37), new THREE.MeshBasicMaterial({ map: ui, toneMapped: false }));
+  screen.position.set(0, 1.375, 0.065); hinge.add(screen);
+  // mug with steam
+  const m = mug([2.2, 0.0, 2.6], 0xFFFFFF, false); m.rotation.y = -2.2;
+  const steam = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .75, roughness: 1 });
+  for (const [x, ph] of [[2.05, 0], [2.4, 1.2]]) {
+    const pts = []; for (let i = 0; i <= 20; i++) pts.push(new THREE.Vector3(x + Math.sin(i / 3 + ph) * 0.12, 1.35 + i * 0.06, 2.6));
+    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.05, 8), steam); scene.add(t);
+  }
+  // plant
+  const PP = groundAt(+qs.get('px') || 0.3, +qs.get('py') || 0.86);
+  const pot = mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.9, 48), clay(C.cream, .5), [PP.x, 0.45, PP.z]);
+  { const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 48), clay(0x7A5A44, .9)); soil.position.set(PP.x, 0.88, PP.z); scene.add(soil); }
+  const leafMat = clay(C.leaf, .55);
+  [[0, 1.9, 0, 0, 0, 0.1], [-0.35, 1.6, 0.1, 0, 0, 0.7], [0.38, 1.65, -0.05, 0, 0, -0.65], [0.1, 1.55, 0.35, 0.6, 0, -0.2], [-0.1, 1.5, -0.35, -0.6, 0, 0.2]]
+    .forEach(([x, y, z, rx, ry, rz]) => mesh(new THREE.SphereGeometry(0.3, 32, 16), leafMat, [PP.x + x, y - 0.12, PP.z + z], [rx, ry, rz], [0.55, 1.5, 0.3]));
+  // a neat closed folder and a single tidy sheet
+  mesh(rbox(1.5, 0.1, 1.9, 0.04), clay(C.coral, .6), [2.3, 0.17, -1.0], [0, 0.25, 0]);
+  mesh(rbox(1.5, 0.05, 1.9, 0.02), clay(C.paper), [2.3, 0.25, -1.0], [0, 0.25, 0]);
+  // floating "done" bubble and a soft sun, high in the bulb
+  const done = new THREE.Group(); done.position.set(-1.6, 4.6, -1.8); scene.add(done);
+  const disc = new THREE.Mesh(new THREE.SphereGeometry(0.85, 64, 32), clay(0xFFFFFF, .45)); disc.scale.set(1, 1, 0.45); disc.castShadow = true; done.add(disc);
+  const ck = canvasTex(256, 256, (g, w, h) => { g.strokeStyle = "#EE8466"; g.lineWidth = 30; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(70, 132); g.lineTo(112, 174); g.lineTo(190, 88); g.stroke(); });
+  const ckp = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: ck, transparent: true, toneMapped: false }));
+  ckp.position.z = 0.4; done.add(ckp); done.lookAt(cam.position.clone().add(done.position));
+  done.lookAt(done.position.clone().add(cam.position.clone().normalize()));
+  const s2 = mesh(new THREE.SphereGeometry(0.42, 48, 32), clay(0xFFD2BF, .5), [1.8, 6.2, -2.4]);
+  const s3 = mesh(new THREE.SphereGeometry(0.25, 48, 32), clay(0xFFFFFF, .5), [-2.6, 6.6, 0.6]);
+}
+
+renderer.render(scene, cam);
+window.__done = true;
+</script>
+</body></html>
