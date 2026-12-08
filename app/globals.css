@@ -737,13 +737,14 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 /* CLIENT LOGOS — endless strip on the home page, above "how it works" */
 .clogos{margin:56px 0 8px}
 .clogos-t{text-align:center;font-size:13.5px;color:var(--tx3);margin-bottom:18px}
-.clogos-view{overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.clogos-track{display:flex;gap:14px;width:max-content;animation:clogos-run 60s linear infinite}
+.clogos-view{overflow:hidden;padding:6px 0;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.clogos-track{display:flex;gap:48px;width:max-content;animation:clogos-run 50s linear infinite}
+.clogos-track.rev{animation-direction:reverse}
 .clogos-view:hover .clogos-track{animation-play-state:paused}
-.clogo{flex:none;width:150px;height:84px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px 16px}
-.clogo img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
-@keyframes clogos-run{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 7px))}}
-@media(max-width:640px){.clogo{width:116px;height:66px;padding:10px 12px}}
+.clogo{flex:none;height:64px;display:flex;align-items:center;justify-content:center}
+.clogo img{max-height:100%;max-width:170px;width:auto;height:auto;object-fit:contain}
+@keyframes clogos-run{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 24px))}}
+@media(max-width:640px){.clogo{height:46px}.clogo img{max-width:120px}.clogos-track{gap:32px}}
 @media(prefers-reduced-motion:reduce){.clogos-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}.clogo[aria-hidden]{display:none}}
 
 /* SYSTEM VIDEOS — phone-shaped screen recordings, three to a row */

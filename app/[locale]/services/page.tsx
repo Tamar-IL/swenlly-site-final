@@ -96,6 +96,7 @@ export default async function ServicesPage({
                     <figure className="sysvid" key={v.src}>
                       <video
                         src={v.src}
+                        poster={v.poster || undefined}
                         controls
                         playsInline
                         muted
