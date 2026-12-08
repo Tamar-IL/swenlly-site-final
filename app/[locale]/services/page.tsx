@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { isLocale, Locale } from "@/lib/i18n";
 import { getContent } from "@/lib/content";
 import { PageIntro, CtaBlock } from "@/components/sections/Bits";
@@ -29,6 +31,12 @@ export default async function ServicesPage({
     return i === -1 ? ORDER.length : i;
   };
   const items = [...s.items].sort((a, b) => rank(a.id) - rank(b.id));
+
+  /* phone-shaped recordings of systems we built — a slot only shows once its
+     video file is actually in public/, so an entry can be listed ahead of the upload */
+  const sysVideos = s.systemVideos.items.filter((v) =>
+    existsSync(path.join(process.cwd(), "public", v.src))
+  );
 
   return (
     <div className="wrap">
@@ -77,6 +85,27 @@ export default async function ServicesPage({
                   loop
                   preload="none"
                 />
+              </div>
+            )}
+
+            {item.id === "systems" && sysVideos.length > 0 && (
+              <div className="svcwhat">
+                <div className="svclabel">{s.systemVideos.label}</div>
+                <div className="sysvids">
+                  {sysVideos.map((v) => (
+                    <figure className="sysvid" key={v.src}>
+                      <video
+                        src={v.src}
+                        controls
+                        playsInline
+                        muted
+                        loop
+                        preload="metadata"
+                      />
+                      <figcaption>{v.cap}</figcaption>
+                    </figure>
+                  ))}
+                </div>
               </div>
             )}
 

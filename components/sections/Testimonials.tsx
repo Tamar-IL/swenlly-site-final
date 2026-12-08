@@ -14,7 +14,8 @@ type Item = {
      phrase stops matching it simply stops being bold, and the text still reads
      exactly as the client wrote it. */
   emphasis?: string[];
-  img: StaticImageData;
+  /* no photo supplied — the first letter of the name stands in for it */
+  img?: StaticImageData;
   name: string;
   role: string;
   stars: number;
@@ -61,6 +62,14 @@ const ITEMS: Item[] = [
     quote:
       "תודה על הבוט המדהים, עושה את העבודה ומחמם לידים מקסים. תהליך הבנייה נעשה עם המון שיתוף ושירות אדיב ומושלם, שימת לב לפרטים וראש גדול.",
   },
+  {
+    name: "הדסה דויטשר",
+    role: "",
+    stars: 5,
+    emphasis: ["כל מה שאת נוגעת בו- פשוט עובד", "והושעת אותי ברמות עם האוטומציה של הגישה"],
+    quote:
+      "תמר האלופה! האמת היא שחיכיתי לרגע לשפוך עליך את כל המחמאות... את פשוט מטורפת, מקצועיות שהיא ליגה. ידי זהב. כל מה שאת נוגעת בו- פשוט עובד 🤩 ומה שהכי הזוי- שזה שאת מבינה בכל כך הרבה דברים, פשוט לא סותר את האנושיות שלך, חוויה לעבוד איתך, פשוט כיף! והושעת אותי ברמות עם האוטומציה של הגישה, פשוט מטורףףףףףףףףףףףףף! יש לי עוד מלא מה לכתוב המשך יבוא אם אזכור...",
+  },
 ];
 
 /** Splits the quote around each phrase and wraps the matches in <strong>.
@@ -93,11 +102,15 @@ export function Testimonials() {
       <div className="tcgrid">
         {visible.map((t) => (
           <div className="card tc hoverable" key={t.name}>
-            <div className={t.logo ? "avatar logo" : "avatar"}>
-              <Image src={t.img} alt={t.name} width={68} height={68} />
+            <div className={t.logo ? "avatar logo" : t.img ? "avatar" : "avatar initial"}>
+              {t.img ? (
+                <Image src={t.img} alt={t.name} width={68} height={68} />
+              ) : (
+                <span aria-hidden="true">{t.name.charAt(0)}</span>
+              )}
             </div>
             <div className="n">{t.name}</div>
-            <div className="r">{t.role}</div>
+            {t.role && <div className="r">{t.role}</div>}
             <blockquote>{emphasise(t.quote, t.emphasis)}</blockquote>
             <div className="stars" aria-label={`${t.stars} כוכבים`}>
               {"★".repeat(t.stars)}

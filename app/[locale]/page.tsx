@@ -7,6 +7,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { JsonLd } from "@/components/JsonLd";
 import { HeroDotsCard } from "@/components/HeroDotsCard";
 import { ArrowIcon } from "@/components/sections/Bits";
+import { ClientLogos } from "@/components/sections/ClientLogos";
 
 export default async function HomePage({
   params,
@@ -82,6 +83,9 @@ export default async function HomePage({
           <SystemsBuiltCard content={c} />
         </div>
       </div>
+
+      {/* CLIENTS — businesses we have built for */}
+      <ClientLogos title={h.clients.t} />
 
       {/* HOW */}
       <div className="slab" id="how">
