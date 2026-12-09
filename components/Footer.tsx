@@ -55,7 +55,6 @@ export function Footer({ locale, content }: { locale: Locale; content: Content }
 
         <div className="fb">
           <span>{content.footer.rights}</span>
-          <span className="lat mono">{content.footer.lat}</span>
         </div>
       </div>
     </footer>

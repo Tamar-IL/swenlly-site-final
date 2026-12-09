@@ -1,8 +1,6 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { isLocale, Locale } from "@/lib/i18n";
 import { getContent } from "@/lib/content";
-import { PageIntro, CtaBlock } from "@/components/sections/Bits";
+import { PageIntro, CtaBlock, ArrowIcon } from "@/components/sections/Bits";
 import { ServiceMock } from "@/components/ui/ProductUI";
 import { JsonLd } from "@/components/JsonLd";
 import { FormCarousel } from "@/components/FormCarousel";
@@ -32,11 +30,10 @@ export default async function ServicesPage({
   };
   const items = [...s.items].sort((a, b) => rank(a.id) - rank(b.id));
 
-  /* phone-shaped recordings of systems we built — a slot only shows once its
-     video file is actually in public/, so an entry can be listed ahead of the upload */
-  const sysVideos = s.systemVideos.items.filter((v) =>
-    existsSync(path.join(process.cwd(), "public", v.src))
-  );
+  /* phone-shaped recordings of systems we built. The files live in
+     public/media, which is mounted into the container at runtime rather than
+     built into the image — so list only videos that are on the server. */
+  const sysVideos = s.systemVideos.items;
 
   return (
     <div className="wrap">
@@ -85,6 +82,10 @@ export default async function ServicesPage({
                   loop
                   preload="none"
                 />
+                <a className="svclink" href={s.portfolioVideo.url} target="_blank" rel="noopener noreferrer">
+                  {s.portfolioVideo.link}
+                  <ArrowIcon />
+                </a>
               </div>
             )}
 
@@ -103,7 +104,13 @@ export default async function ServicesPage({
                         loop
                         preload="metadata"
                       />
-                      <figcaption>{v.cap}</figcaption>
+                      <figcaption>
+                        {v.cap}
+                        <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
+                          {s.systemVideos.link}
+                          <ArrowIcon />
+                        </a>
+                      </figcaption>
                     </figure>
                   ))}
                 </div>
