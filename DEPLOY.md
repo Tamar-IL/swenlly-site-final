@@ -579,8 +579,8 @@ ssh-keyscan -H SERVER_IP           # -> paste into DEPLOY_KNOWN_HOSTS
 Without `DEPLOY_KNOWN_HOSTS` the workflow accepts whatever host key it is offered on the
 first connection, which is a chance for a man-in-the-middle. Setting it pins the server.
 
-The server pulls from a private repo, so its git credentials must already be stored
-(`git -C ~/swenlly pull` should succeed with no prompt). If it asks for a password, store
-a PAT once with `git config --global credential.helper store` and pull manually.
+The repo is private, but the server needs no GitHub login of its own: each run lends it
+the workflow's read-only token for the pull, and the token expires when the run ends.
+A manual `./scripts/deploy.sh` on the server still needs its own credentials.
 
 Run it by hand from the **Actions** tab -> *Deploy to production* -> *Run workflow*.

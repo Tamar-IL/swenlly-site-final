@@ -11,6 +11,12 @@ concurrency:
   group: production-deploy
   cancel-in-progress: false
 
+# The run's own GitHub token is lent to the server for the pull (see below), so
+# the server needs no stored GitHub password. Read-only, and it expires when
+# the run ends.
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -23,6 +29,7 @@ jobs:
           SSH_USER: ${{ secrets.DEPLOY_USER }}
           SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           for v in SSH_KEY SSH_HOST SSH_USER; do
@@ -44,7 +51,18 @@ jobs:
           fi
           chmod 600 ~/.ssh/known_hosts
 
-          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" \
+          # The repo is private and the server keeps no GitHub login, so a bare
+          # `git pull` there fails ("could not read Username"). Hand it this run's
+          # token as an auth header instead. It travels on stdin, never in the
+          # command line, so it does not show in the server's process list, and
+          # it lives only in the environment of this one deploy.
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          printf '%s\n' "$AUTH" | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" \
               -o IdentitiesOnly=yes -o BatchMode=yes \
               "$SSH_USER@$SSH_HOST" \
-              'set -euo pipefail; cd ~/swenlly && ./scripts/deploy.sh'
+              'set -euo pipefail
+               IFS= read -r auth
+               export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1
+               export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+               export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+               cd ~/swenlly && ./scripts/deploy.sh </dev/null'
