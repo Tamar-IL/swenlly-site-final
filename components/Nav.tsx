@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Content } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
+import { ArrowIcon } from "@/components/sections/Bits";
 
 export function Nav({ locale, content }: { locale: Locale; content: Content }) {
   const pathname = usePathname();
@@ -21,7 +22,7 @@ export function Nav({ locale, content }: { locale: Locale; content: Content }) {
     <header className="nav">
       <div className="nav-in">
         <Link className="mark" href={base} aria-label="swenlly">
-          <img src="/brand/swenlly-wordmark-white.webp" alt="סוונלי" className="nav-logo" />
+          <img src="/brand/swenlly-logo-ai-white.webp" alt="swenlly.AI" className="nav-logo" />
         </Link>
         <nav className="nlinks">
           {links.map((l) => (
@@ -31,8 +32,9 @@ export function Nav({ locale, content }: { locale: Locale; content: Content }) {
           ))}
         </nav>
         <div className="nav-r">
-          <Link className="pill pill-nav" href={`${base}/booking`}>
+          <Link className="pill pill-link" href={`${base}/booking`}>
             {content.nav.cta}
+            <ArrowIcon />
           </Link>
         </div>
       </div>

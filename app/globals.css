@@ -213,6 +213,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .tc .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .tc .avatar.logo{background:#fff}
 .tc .avatar.logo img{object-fit:contain;padding:9px}
+.tc .avatar.initial{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 34%,var(--green),#2f4a12);color:#fff;font-size:28px;font-weight:700;font-family:var(--disp)}
 .tc .n{color:var(--tx);font-weight:700;font-size:15px;font-family:var(--sans);line-height:1.3}
 .tc .r{color:var(--tx3);font-size:12px;font-family:var(--sans);margin-top:5px}
 .tc blockquote{margin:16px 0 22px;font-size:14px;line-height:1.75;color:var(--tx2);font-family:var(--sans)}
@@ -732,3 +733,30 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
   .soon-lead{margin-bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){.soon-dot{animation:none}}
+
+/* CLIENT LOGOS — endless strip on the home page, above "how it works" */
+.clogos{margin:56px 0 8px}
+.clogos-t{text-align:center;font-size:13.5px;color:var(--tx3);margin-bottom:18px}
+.clogos-view{overflow:hidden;padding:6px 0;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.clogos-track{display:flex;gap:48px;width:max-content;animation:clogos-run 50s linear infinite}
+.clogos-track.rev{animation-direction:reverse}
+.clogos-view:hover .clogos-track{animation-play-state:paused}
+.clogo{flex:none;height:64px;display:flex;align-items:center;justify-content:center}
+.clogo img{max-height:100%;max-width:170px;width:auto;height:auto;object-fit:contain}
+@keyframes clogos-run{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 24px))}}
+@media(max-width:640px){.clogo{height:46px}.clogo img{max-width:120px}.clogos-track{gap:32px}}
+@media(prefers-reduced-motion:reduce){.clogos-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}.clogo[aria-hidden]{display:none}}
+
+/* SYSTEM VIDEOS — phone-shaped screen recordings, three to a row */
+.sysvids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:780px;margin-inline:auto}
+.sysvid{margin:0;display:flex;flex-direction:column;gap:10px}
+.sysvid video{width:100%;aspect-ratio:9/19.5;object-fit:cover;background:#000;border-radius:22px;border:6px solid #1d1d1d;box-shadow:0 0 0 1px var(--line2),0 18px 40px -22px rgba(0,0,0,.7)}
+.sysvid figcaption{text-align:center;font-size:13.5px;font-weight:600;color:var(--tx)}
+@media(max-width:640px){.sysvids{gap:8px}.sysvid video{border-width:3px;border-radius:14px}.sysvid figcaption{font-size:11.5px}}
+
+/* nav booking link — text with an arrow, no filled background */
+.pill-link{background:transparent;color:var(--tx);border:none;padding:0 4px}
+.pill-link:hover{background:transparent;color:#fff}
+.pill-link:hover .ico-arrow{transform:translateX(-3px)}
+[dir=ltr] .pill-link:hover .ico-arrow{transform:scaleX(-1) translateX(-3px)}
+.ico-arrow{transition:transform .2s}
