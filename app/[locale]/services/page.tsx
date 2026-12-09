@@ -1,6 +1,6 @@
 import { isLocale, Locale } from "@/lib/i18n";
 import { getContent } from "@/lib/content";
-import { PageIntro, CtaBlock } from "@/components/sections/Bits";
+import { PageIntro, CtaBlock, ArrowIcon } from "@/components/sections/Bits";
 import { ServiceMock } from "@/components/ui/ProductUI";
 import { JsonLd } from "@/components/JsonLd";
 import { FormCarousel } from "@/components/FormCarousel";
@@ -82,6 +82,10 @@ export default async function ServicesPage({
                   loop
                   preload="none"
                 />
+                <a className="svclink" href={s.portfolioVideo.url} target="_blank" rel="noopener noreferrer">
+                  {s.portfolioVideo.link}
+                  <ArrowIcon />
+                </a>
               </div>
             )}
 
@@ -100,7 +104,13 @@ export default async function ServicesPage({
                         loop
                         preload="metadata"
                       />
-                      <figcaption>{v.cap}</figcaption>
+                      <figcaption>
+                        {v.cap}
+                        <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
+                          {s.systemVideos.link}
+                          <ArrowIcon />
+                        </a>
+                      </figcaption>
                     </figure>
                   ))}
                 </div>

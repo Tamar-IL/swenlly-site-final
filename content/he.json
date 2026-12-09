@@ -165,10 +165,13 @@
         { "src": "/portfolio/form-contact.webp", "cap": "יצירת קשר, בלי רעש", "sub": "שם, טלפון עם קידומת בינלאומית, אימייל ושאלה אחת על איך הגיעו אלינו." }
       ]
     },
+    "portfolioVideo": { "url": "https://orders.ayala-events.com/", "link": "לצפייה במערכת" },
     "systemVideos": {
       "label": "עוד מערכות שפיתחנו",
+      "link": "לצפייה באתר",
       "items": [
-        { "src": "/media/systems/system-1.mp4", "poster": "/media/systems/system-1.jpg", "cap": "מלכותא" }
+        { "src": "/media/systems/system-1.mp4", "poster": "/media/systems/system-1.jpg", "cap": "מלכותא", "url": "https://malchuta.ebrach.pro/" },
+        { "src": "/media/systems/system-2.mp4", "poster": "/media/systems/system-2.jpg", "cap": "האקדמיה לקולינריה", "url": "https://academy.ayala-events.com/" }
       ]
     },
     "crmShots": {

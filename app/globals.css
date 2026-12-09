@@ -760,3 +760,11 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 .pill-link:hover .ico-arrow{transform:translateX(-3px)}
 [dir=ltr] .pill-link:hover .ico-arrow{transform:scaleX(-1) translateX(-3px)}
 .ico-arrow{transition:transform .2s}
+
+/* "see it live" link under a system video */
+.svclink{display:inline-flex;align-items:center;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--green)}
+.svclink:hover{text-decoration:underline}
+.svclink .ico-arrow{width:13px;height:13px;margin-inline-start:6px}
+.sysvid figcaption{display:flex;flex-direction:column;align-items:center;gap:0}
+.sysvid .svclink{margin-top:4px;font-size:12.5px;font-weight:500}
+@media(max-width:640px){.sysvid .svclink{font-size:10.5px}}
