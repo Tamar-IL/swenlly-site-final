@@ -165,7 +165,14 @@
         { "src": "/portfolio/form-contact.webp", "cap": "יצירת קשר, בלי רעש", "sub": "שם, טלפון עם קידומת בינלאומית, אימייל ושאלה אחת על איך הגיעו אלינו." }
       ]
     },
-    "portfolioVideo": { "url": "https://orders.ayala-events.com/", "link": "לצפייה במערכת" },
+    "portfolioVideos": {
+      "label": "מוצרים שבנינו ללקוחות",
+      "link": "לצפייה במערכת",
+      "items": [
+        { "src": "/media/portfolio-systems-16x9.mp4", "poster": "/media/portfolio-poster.jpg", "cap": "מערכת הזמנות · Ayala Events", "url": "https://orders.ayala-events.com/" },
+        { "src": "/media/systems/topup-16x9.mp4", "poster": "/media/systems/topup-16x9.jpg", "cap": "TopUp", "url": "https://tilup.co.il/" }
+      ]
+    },
     "systemVideos": {
       "label": "עוד מערכות שפיתחנו",
       "link": "לצפייה באתר",
