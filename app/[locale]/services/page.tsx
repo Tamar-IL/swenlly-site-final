@@ -66,26 +66,35 @@ export default async function ServicesPage({
               <ServiceMock type={item.mock} />
             </div>
 
-            {/* real client build — the flagship service shows an actual system we delivered */}
+            {/* real client builds — wide screen recordings, two to a row */}
             {item.id === "systems" && (
               <div className="svcwhat">
-                <div className="svclabel">מוצר שבנינו ללקוח</div>
-                {/* preload="none": the page shows the poster and fetches no video
-                    bytes at all until the visitor actually presses play. */}
-                <video
-                  className="svcvideo"
-                  src="/media/portfolio-systems-16x9.mp4"
-                  poster="/media/portfolio-poster.jpg"
-                  controls
-                  playsInline
-                  muted
-                  loop
-                  preload="none"
-                />
-                <a className="svclink" href={s.portfolioVideo.url} target="_blank" rel="noopener noreferrer">
-                  {s.portfolioVideo.link}
-                  <ArrowIcon />
-                </a>
+                <div className="svclabel">{s.portfolioVideos.label}</div>
+                <div className="widevids">
+                  {s.portfolioVideos.items.map((v) => (
+                    <figure className="widevid" key={v.src}>
+                      {/* preload="none": the page shows the poster and fetches no video
+                          bytes at all until the visitor actually presses play. */}
+                      <video
+                        className="svcvideo"
+                        src={v.src}
+                        poster={v.poster}
+                        controls
+                        playsInline
+                        muted
+                        loop
+                        preload="none"
+                      />
+                      <figcaption>
+                        <span>{v.cap}</span>
+                        <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
+                          {s.portfolioVideos.link}
+                          <ArrowIcon />
+                        </a>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -106,10 +115,12 @@ export default async function ServicesPage({
                       />
                       <figcaption>
                         {v.cap}
-                        <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
-                          {s.systemVideos.link}
-                          <ArrowIcon />
-                        </a>
+                        {v.url && (
+                          <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
+                            {s.systemVideos.link}
+                            <ArrowIcon />
+                          </a>
+                        )}
                       </figcaption>
                     </figure>
                   ))}
