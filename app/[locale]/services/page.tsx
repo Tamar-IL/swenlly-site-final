@@ -106,10 +106,12 @@ export default async function ServicesPage({
                       />
                       <figcaption>
                         {v.cap}
-                        <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
-                          {s.systemVideos.link}
-                          <ArrowIcon />
-                        </a>
+                        {v.url && (
+                          <a className="svclink" href={v.url} target="_blank" rel="noopener noreferrer">
+                            {s.systemVideos.link}
+                            <ArrowIcon />
+                          </a>
+                        )}
                       </figcaption>
                     </figure>
                   ))}
