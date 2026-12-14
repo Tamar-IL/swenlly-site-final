@@ -11,86 +11,92 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each konz gets a tinted tile with a two-tone icon: a soft layer of its
- *  colour behind a solid one, and white detail on top. */
-const ICONS: Record<string, { color: string; art: React.ReactNode }> = {
+/** Each konz gets its own small drawing, not a stock glyph: a gradient
+ *  sphere in the konz's colour with a white line drawing that tells its story
+ *  (a paper plane with a dashed trail, a receipt with ₪, a funnel catching
+ *  people, a headset, a click on a page, a booked day, a magic wand). */
+type Ic = { c1: string; c2: string; ink?: string; art: React.ReactNode };
+const ICONS: Record<string, Ic> = {
   files: {
-    color: "#5AB8F0",
+    c1: "#5CCBFF",
+    c2: "#1F6FE5",
     art: (
       <>
-        <path opacity=".4" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-        <path d="M3 10h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-        <path d="M12 17.2v-4.6m-2.2 2.1 2.2-2.2 2.2 2.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4z" fill="currentColor" fillOpacity=".22" />
+        <path d="M20.5 3.5 10.2 12.8" />
+        <path d="M2.5 21.5c2-.7 3.6-2.1 4.8-4.2" strokeDasharray="1.4 2.4" strokeWidth="1.8" />
       </>
     ),
   },
   quotes: {
-    color: "#F5B946",
+    c1: "#FFD36B",
+    c2: "#EE8414",
     art: (
       <>
-        <path opacity=".4" d="M6 2.5h8l4.5 4.5v13a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" />
-        <path d="M14 2.5V7h4.5z" />
-        <rect x="7" y="10" width="7" height="1.6" rx=".8" />
-        <rect x="7" y="13.2" width="5" height="1.6" rx=".8" />
-        <circle cx="16.5" cy="17.5" r="4" />
-        <path d="m14.8 17.6 1.2 1.2 2.2-2.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M6 3h12v17.5l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" fill="currentColor" fillOpacity=".2" />
+        <path d="M8.6 13.2V7.2h3.2a1.6 1.6 0 0 1 1.6 1.6v2.2M15.4 7.2v6h-3.2a1.6 1.6 0 0 1-1.6-1.6V9.4" strokeWidth="1.5" />
+        <path d="M9 16.2h6" />
       </>
     ),
   },
   mailing: {
-    color: "#F2709C",
+    c1: "#FF8DB5",
+    c2: "#D42F6A",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="5" width="17" height="13" rx="2" />
-        <path d="M2.9 6.3 11 12l8.1-5.7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="18" cy="17" r="4.5" />
-        <path d="M18 15v4m-2-2h4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <path d="M3.5 9h17l-6.3 6.6v4.6l-4.4 1.6v-6.2z" fill="currentColor" fillOpacity=".22" />
+        <circle cx="7" cy="4.2" r="1.3" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none" />
+        <circle cx="17" cy="4.2" r="1.3" fill="currentColor" stroke="none" />
       </>
     ),
   },
   secretary: {
-    color: "#A78BFA",
+    c1: "#C2A8FF",
+    c2: "#6A45E6",
     art: (
       <>
-        <path opacity=".4" d="M4 4.5h12A2.5 2.5 0 0 1 18.5 7v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 13V7A2.5 2.5 0 0 1 4 4.5z" />
-        <path d="M17.5 8.5 18.6 11l2.4 1.1-2.4 1.1-1.1 2.5-1.1-2.5-2.4-1.1 2.4-1.1z" />
-        <circle cx="6" cy="10" r="1.2" />
-        <circle cx="10" cy="10" r="1.2" />
+        <path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2" />
+        <rect x="3.5" y="12.5" width="3.6" height="6" rx="1.6" fill="currentColor" fillOpacity=".22" />
+        <rect x="16.9" y="12.5" width="3.6" height="6" rx="1.6" fill="currentColor" fillOpacity=".22" />
+        <path d="M19.2 18.5c0 1.6-1.6 2.6-4.2 2.6h-1.5" />
+        <path d="M12 6.8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none" />
       </>
     ),
   },
   landing: {
-    color: "#3DD6C0",
+    c1: "#5AEBD0",
+    c2: "#0E9483",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="4" width="19" height="16" rx="2.5" />
-        <path d="M2.5 6.5A2.5 2.5 0 0 1 5 4h14a2.5 2.5 0 0 1 2.5 2.5V8h-19z" />
-        <rect x="5" y="10.5" width="6.5" height="6.5" rx="1.2" />
-        <rect x="13.5" y="10.5" width="5.5" height="1.8" rx=".9" />
-        <rect x="13.5" y="14" width="4" height="1.8" rx=".9" />
+        <rect x="3" y="4" width="18" height="13.5" rx="2.6" fill="currentColor" fillOpacity=".2" />
+        <path d="M3 8.2h18" />
+        <path d="M6 12h5M6 14.4h3" strokeWidth="1.4" />
+        <path d="m13.6 11.6 6.6 2.6-2.9 1.1-1.1 2.9z" fill="currentColor" />
       </>
     ),
   },
   appointments: {
-    color: "#A5D145",
+    c1: "#C4EE62",
+    c2: "#4E9A22",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="4.5" width="16" height="15" rx="2.5" />
-        <path d="M2.5 7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 18.5 7v2h-16z" />
-        <rect x="6" y="2.5" width="1.8" height="4" rx=".9" />
-        <rect x="13.2" y="2.5" width="1.8" height="4" rx=".9" />
-        <circle cx="17" cy="17" r="5" />
-        <path d="M17 14.6V17l1.6 1" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="currentColor" fillOpacity=".2" />
+        <path d="M3.5 9.6h17M8 3v4M16 3v4" />
+        <path d="m9 15.2 2 2 4-4.2" strokeWidth="1.9" />
       </>
     ),
   },
   other: {
-    color: "#E7E9E3",
+    c1: "#4A4A4A",
+    c2: "#1C1C1C",
+    ink: "#FFD21A",
     art: (
       <>
-        <path opacity=".35" d="M12 1.5v2M4.6 4.6 6 6m13.4-1.4L18 6M2 12h2m16 0h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-        <path d="M12 5.5a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 5.5z" />
-        <rect opacity=".4" x="9.2" y="19.6" width="5.6" height="2" rx="1" />
+        <path d="M4 20 14.2 9.8" strokeWidth="2.2" />
+        <path d="M17 3.2l1.1 2.7 2.7 1.1-2.7 1.1L17 10.8l-1.1-2.7-2.7-1.1 2.7-1.1z" fill="currentColor" stroke="none" />
+        <circle cx="8" cy="5.5" r="1" fill="currentColor" stroke="none" />
+        <circle cx="19.5" cy="15" r="1" fill="currentColor" stroke="none" />
       </>
     ),
   },
@@ -99,8 +105,14 @@ const ICONS: Record<string, { color: string; art: React.ReactNode }> = {
 function Tile({ id }: { id: string }) {
   const ic = ICONS[id];
   return (
-    <span className="sv-tile" style={{ color: ic.color, background: `${ic.color}1A` }} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="currentColor">{ic.art}</svg>
+    <span
+      className="sv-tile"
+      style={{ background: `linear-gradient(145deg, ${ic.c1}, ${ic.c2})`, color: ic.ink ?? "#fff", ["--glow" as string]: ic.c2 }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {ic.art}
+      </svg>
     </span>
   );
 }

@@ -278,3 +278,23 @@ html[data-sv-done] .sv-q{padding-top:8px;min-height:calc(100vh - 140px)}
   .sv-burst{width:50px;height:50px}
   .sv-end{margin-top:88px;padding:48px 8px 56px}
 }
+
+/* Rounder everywhere, and the hand-drawn gradient icons */
+.sv-opt{border-radius:30px;padding:14px 18px}
+.sv-box.is-form{border-radius:36px;padding:32px}
+.sv-get{border-radius:36px;padding:34px 36px}
+.sv textarea,.sv input:not([type=checkbox]){border-radius:18px;padding:13px 16px}
+.sv-chip-btn{border-radius:999px}
+.sv-share-link{border-radius:999px;padding-inline:16px 6px}
+.sv-share-link button{border-radius:999px}
+.sv-tile{width:50px;height:50px;border-radius:50%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.18),0 8px 18px -8px var(--glow);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}
+.sv-tile svg{width:27px;height:27px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.sv-opt:hover .sv-tile{transform:rotate(-8deg) scale(1.06)}
+@media(max-width:600px){
+  .sv-opt{border-radius:26px;padding:12px 14px}
+  .sv-box.is-form{border-radius:30px;padding:22px 16px}
+  .sv-get{border-radius:30px;padding:26px 22px}
+  .sv-tile{width:46px;height:46px}
+}
