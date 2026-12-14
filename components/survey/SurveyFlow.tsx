@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SURVEY_OPTIONS } from "@/lib/survey/options";
-import { SHARE_INVITE, SHARE_BUTTON, shareMailto } from "@/lib/survey/share";
+import { SHARE_INVITE, SHARE_BUTTON, shareGmail } from "@/lib/survey/share";
 import { Turnstile, type TurnstileHandle } from "../Turnstile";
 import { getOrigin } from "./VisitPing";
 
@@ -153,6 +153,16 @@ export function SurveyFlow() {
     } catch {}
   }, [step, shareUrl]);
 
+  // After sending, the page shows only the thank-you: the rest is hidden.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (step === "done") root.dataset.svDone = "1";
+    else delete root.dataset.svDone;
+    return () => {
+      delete root.dataset.svDone;
+    };
+  }, [step]);
+
   function toTop() {
     box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -235,7 +245,7 @@ export function SurveyFlow() {
       }
       if (typeof data.shareUrl === "string") setShareUrl(data.shareUrl);
       setStep("done");
-      toTop();
+      window.scrollTo({ top: 0 });
     } catch {
       setError("אין חיבור כרגע. נסו שוב בעוד רגע.");
     } finally {
@@ -247,8 +257,8 @@ export function SurveyFlow() {
 
   return (
     <>
-    {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהן):</h3>}
-    <div ref={box} className="sv-box">
+    {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>}
+    <div ref={box} className={step === "done" ? "sv-box is-done" : "sv-box"}>
       {step === "pick" && (
         <div className="sv-pane" key="pick">
 
@@ -416,7 +426,7 @@ export function SurveyFlow() {
             </svg>
           </div>
           <h2 className="sv-h2">קיבלנו את הבחירה שלך</h2>
-          <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן בתוצאות ובזוכה.</p>
+          <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן הלאה.</p>
           {shareUrl && (
             <div className="sv-share">
               <p>{SHARE_INVITE}</p>
@@ -437,7 +447,7 @@ export function SurveyFlow() {
                   {copied ? "הועתק ✓" : "העתקה"}
                 </button>
               </div>
-              <a href={shareMailto(shareUrl)} className="sv-cta">
+              <a href={shareGmail(shareUrl)} target="_blank" rel="noopener" className="sv-cta">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <path d="m3.5 6.5 8.5 6 8.5-6" />

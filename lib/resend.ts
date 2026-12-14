@@ -4,7 +4,7 @@ import type { Booking } from "./bookings-store";
 import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
 import { TZ, formatSlot, fromWall } from "./time";
-import { SHARE_INVITE, SHARE_BUTTON, shareMailto } from "./survey/share";
+import { SHARE_INVITE, SHARE_BUTTON, shareGmail } from "./survey/share";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -616,7 +616,7 @@ export function sendSurveyThanks(f: { name?: string; email: string; shareUrl?: s
            ? `<div style="margin:0 0 20px;padding:16px 18px;background:#ffffff;border:1px solid ${PANEL_EDGE};border-radius:10px">
                <p style="margin:0 0 10px">${esc(SHARE_INVITE)}</p>
                <p style="margin:0 0 14px"><a href="${esc(f.shareUrl)}" dir="ltr" style="color:${NAVY};word-break:break-all">${esc(f.shareUrl)}</a></p>
-               ${buttonRow(button(SHARE_BUTTON, shareMailto(f.shareUrl)))}
+               ${buttonRow(button(SHARE_BUTTON, shareGmail(f.shareUrl)))}
              </div>`
            : ""
        }
