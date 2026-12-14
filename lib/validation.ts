@@ -73,6 +73,8 @@ export const agentSchema = z.object({
     .min(1)
     .max(40),
   locale: z.string().max(10).default("he"),
+  /** Which page the chat is open on. "survey" adds the campaign's details. */
+  page: z.enum(["site", "survey"]).default("site"),
   turnstileToken: z.string().optional(),
 });
 export type AgentInput = z.infer<typeof agentSchema>;

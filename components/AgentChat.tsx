@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useContent } from "./ContentProvider";
 
 type Msg = { role: "user" | "assistant"; content: string; at: number };
@@ -14,9 +15,18 @@ function clock(at: number): string {
   return new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false }).format(at);
 }
 
+const SURVEY_CHAT = {
+  starter: "היי! יש שאלה על סקר העסקים או על הקונצים? אני כאן.",
+  chatSub: "שאלות על הסקר · עונה בעברית",
+  suggestions: ["מה זה קונץ?", "מה יוצא לי מזה?", "אפשר להזמין קונץ כבר עכשיו?"],
+};
+
 export function AgentChat() {
   const { content, locale } = useContent();
-  const a = content.agent;
+  // On the survey landing page the agent also knows the campaign, and opens
+  // with it instead of the general greeting.
+  const onSurvey = /\/survey\/?$/.test(usePathname() || "");
+  const a = onSurvey ? { ...content.agent, ...SURVEY_CHAT } : content.agent;
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: a.starter, at: 0 }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,6 +60,7 @@ export function AgentChat() {
           sessionId: sessionId.current,
           messages: next.map(({ role, content }) => ({ role, content })),
           locale,
+          page: onSurvey ? "survey" : "site",
         }),
       });
       const data = await res.json();

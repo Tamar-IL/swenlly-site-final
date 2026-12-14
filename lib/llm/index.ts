@@ -17,10 +17,10 @@ export function agentConfigured(): boolean {
 }
 
 /** Provider-agnostic entry point. Selected by LLM_PROVIDER (default: anthropic). */
-export async function runAgent(history: ChatMessage[], locale: string): Promise<string> {
+export async function runAgent(history: ChatMessage[], locale: string, page: "site" | "survey" = "site"): Promise<string> {
   return provider() === "openai"
-    ? runOpenAIAgent(history, locale)
-    : runAnthropicAgent(history, locale);
+    ? runOpenAIAgent(history, locale, page)
+    : runAnthropicAgent(history, locale, page);
 }
 
 /**
