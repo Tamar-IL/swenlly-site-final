@@ -72,6 +72,7 @@ ${SURVEY_OPTIONS.map((o, i) => `  ${i + 1}. ${o.lead ? o.lead + " " : ""}${o.tex
 - What they get: the konz at the top of the list — the one most business owners ask for — swenlly will actually build, and everyone who asked for it gets it at one fifth of the price it costs today.
 - There is also a draw: one participant gets the konz completely free, for a whole year.
 - The winner is notified by email, and results will be updated by email too.
+- After sending, each participant gets a private share link (on the thank-you screen and in the confirmation email), with a button that opens an email to a friend. Every person who answers the survey through that link gives the sharer another chance in the draw. Sharing is by email.
 - Who we are: swenlly develops computerized konzim and systems for businesses, taking the annoying tasks that eat your day and turning them into something that happens by itself.
 
 Rules for this page:

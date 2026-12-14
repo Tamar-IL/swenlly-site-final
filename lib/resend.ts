@@ -4,6 +4,7 @@ import type { Booking } from "./bookings-store";
 import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
 import { TZ, formatSlot, fromWall } from "./time";
+import { SHARE_INVITE, SHARE_BUTTON, shareMailto } from "./survey/share";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -569,6 +570,10 @@ export function notifySurveySubmission(f: {
   choice: string;
   message?: string;
   mailerlite: boolean;
+  /** This participant's share code — friends who answer through it carry it. */
+  refCode?: string;
+  /** How they arrived: a source name, or "שיתוף של <code>". */
+  cameVia?: string;
 }): Promise<boolean> {
   return send({
     from: FROM,
@@ -583,6 +588,8 @@ export function notifySurveySubmission(f: {
         ${row("אימייל", f.email)}
         ${row("טלפון", f.phone || "-")}
         ${row("הודעה", f.message || "-")}
+        ${row("הגיע/ה דרך", f.cameVia || "ישיר")}
+        ${row("קוד השיתוף שלו/ה", f.refCode || "-")}
         ${row("MailerLite", f.mailerlite ? "נוסף/ה לקבוצת הסקר" : "⚠ לא נוסף/ה — צריך להוסיף ידנית")}
       </table>`,
       f.choice
@@ -590,7 +597,7 @@ export function notifySurveySubmission(f: {
   });
 }
 
-export function sendSurveyThanks(f: { name?: string; email: string }): Promise<boolean> {
+export function sendSurveyThanks(f: { name?: string; email: string; shareUrl?: string }): Promise<boolean> {
   const first = f.name?.trim().split(/\s+/)[0];
   const hello = `שלום ${first ? esc(first) : "לך"},`;
   return send({
@@ -604,10 +611,16 @@ export function sendSurveyThanks(f: { name?: string; email: string }): Promise<b
        <p style="margin:0 0 12px">קיבלנו את הבחירה שלך בסקר.</p>
        <p style="margin:0 0 12px">בעזרת ה' נעדכן הלאה בתוצאות ובזוכה.</p>
        <p style="margin:0 0 20px">נדבר בהמשך,<br>סוונלי</p>
-       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-         <td bgcolor="${NAVY}" style="border-radius:8px">
-           <a href="${SITE}/he/services" style="display:inline-block;padding:11px 22px;font-family:${FONT};font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px">להכיר את סוונלי</a>
-         </td></tr></table>`,
+       ${
+         f.shareUrl
+           ? `<div style="margin:0 0 20px;padding:16px 18px;background:#ffffff;border:1px solid ${PANEL_EDGE};border-radius:10px">
+               <p style="margin:0 0 10px">${esc(SHARE_INVITE)}</p>
+               <p style="margin:0 0 14px"><a href="${esc(f.shareUrl)}" dir="ltr" style="color:${NAVY};word-break:break-all">${esc(f.shareUrl)}</a></p>
+               ${buttonRow(button(SHARE_BUTTON, shareMailto(f.shareUrl)))}
+             </div>`
+           : ""
+       }
+       ${buttonRow(button("מה עוד אנחנו בונים?", `${SITE}/he/services`, "ghost"))}`,
       "קיבלנו את הבחירה שלך בסקר"
     ),
   });

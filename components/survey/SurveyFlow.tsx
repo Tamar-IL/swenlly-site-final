@@ -2,39 +2,105 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SURVEY_OPTIONS } from "@/lib/survey/options";
+import { SHARE_INVITE, SHARE_BUTTON, shareMailto } from "@/lib/survey/share";
 import { Turnstile, type TurnstileHandle } from "../Turnstile";
+import { getOrigin } from "./VisitPing";
 
 type Step = "pick" | "details" | "done";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each konz gets a tinted tile: a soft wash of its colour with the icon
- *  drawn in that colour. */
-const ICONS: Record<string, { color: string; path: string }> = {
-  // cloud with an up arrow: sharing files
-  files: { color: "#5AB8F0", path: "M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1 0 9.5M12 12v8M9 15l3-3 3 3" },
-  // calculator: a price quote
-  quotes: { color: "#F5B946", path: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" },
-  // person with a plus: new subscriber
-  mailing: { color: "#F2709C", path: "M15 19v-1.5A3.5 3.5 0 0 0 11.5 14h-5A3.5 3.5 0 0 0 3 17.5V19M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M16 11h6" },
-  // sparkles: AI
-  secretary: { color: "#A78BFA", path: "M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z" },
-  // globe: a web page
-  landing: { color: "#3DD6C0", path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" },
-  // clock: appointments
-  appointments: { color: "#A5D145", path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" },
-  // light bulb: your own idea
-  other: { color: "#E7E9E3", path: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" },
+/** Each konz gets a tinted tile with a two-tone icon: a soft layer of its
+ *  colour behind a solid one, and white detail on top. */
+const ICONS: Record<string, { color: string; art: React.ReactNode }> = {
+  files: {
+    color: "#5AB8F0",
+    art: (
+      <>
+        <path opacity=".4" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+        <path d="M3 10h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+        <path d="M12 17.2v-4.6m-2.2 2.1 2.2-2.2 2.2 2.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>
+    ),
+  },
+  quotes: {
+    color: "#F5B946",
+    art: (
+      <>
+        <path opacity=".4" d="M6 2.5h8l4.5 4.5v13a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" />
+        <path d="M14 2.5V7h4.5z" />
+        <rect x="7" y="10" width="7" height="1.6" rx=".8" />
+        <rect x="7" y="13.2" width="5" height="1.6" rx=".8" />
+        <circle cx="16.5" cy="17.5" r="4" />
+        <path d="m14.8 17.6 1.2 1.2 2.2-2.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>
+    ),
+  },
+  mailing: {
+    color: "#F2709C",
+    art: (
+      <>
+        <rect opacity=".4" x="2.5" y="5" width="17" height="13" rx="2" />
+        <path d="M2.9 6.3 11 12l8.1-5.7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx="18" cy="17" r="4.5" />
+        <path d="M18 15v4m-2-2h4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      </>
+    ),
+  },
+  secretary: {
+    color: "#A78BFA",
+    art: (
+      <>
+        <path opacity=".4" d="M4 4.5h12A2.5 2.5 0 0 1 18.5 7v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 13V7A2.5 2.5 0 0 1 4 4.5z" />
+        <path d="M17.5 8.5 18.6 11l2.4 1.1-2.4 1.1-1.1 2.5-1.1-2.5-2.4-1.1 2.4-1.1z" />
+        <circle cx="6" cy="10" r="1.2" />
+        <circle cx="10" cy="10" r="1.2" />
+      </>
+    ),
+  },
+  landing: {
+    color: "#3DD6C0",
+    art: (
+      <>
+        <rect opacity=".4" x="2.5" y="4" width="19" height="16" rx="2.5" />
+        <path d="M2.5 6.5A2.5 2.5 0 0 1 5 4h14a2.5 2.5 0 0 1 2.5 2.5V8h-19z" />
+        <rect x="5" y="10.5" width="6.5" height="6.5" rx="1.2" />
+        <rect x="13.5" y="10.5" width="5.5" height="1.8" rx=".9" />
+        <rect x="13.5" y="14" width="4" height="1.8" rx=".9" />
+      </>
+    ),
+  },
+  appointments: {
+    color: "#A5D145",
+    art: (
+      <>
+        <rect opacity=".4" x="2.5" y="4.5" width="16" height="15" rx="2.5" />
+        <path d="M2.5 7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 18.5 7v2h-16z" />
+        <rect x="6" y="2.5" width="1.8" height="4" rx=".9" />
+        <rect x="13.2" y="2.5" width="1.8" height="4" rx=".9" />
+        <circle cx="17" cy="17" r="5" />
+        <path d="M17 14.6V17l1.6 1" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>
+    ),
+  },
+  other: {
+    color: "#E7E9E3",
+    art: (
+      <>
+        <path opacity=".35" d="M12 1.5v2M4.6 4.6 6 6m13.4-1.4L18 6M2 12h2m16 0h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <path d="M12 5.5a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 5.5z" />
+        <rect opacity=".4" x="9.2" y="19.6" width="5.6" height="2" rx="1" />
+      </>
+    ),
+  },
 };
 
 function Tile({ id }: { id: string }) {
   const ic = ICONS[id];
   return (
-    <span className="sv-tile" style={{ color: ic.color, background: `${ic.color}1F` }} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d={ic.path} />
-      </svg>
+    <span className="sv-tile" style={{ color: ic.color, background: `${ic.color}1A` }} aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">{ic.art}</svg>
     </span>
   );
 }
@@ -64,6 +130,8 @@ export function SurveyFlow() {
   const captcha = useRef<TurnstileHandle | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const box = useRef<HTMLDivElement>(null);
   const otherRef = useRef<HTMLTextAreaElement>(null);
@@ -73,14 +141,17 @@ export function SurveyFlow() {
   useEffect(() => {
     try {
       const s = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
-      if (s?.done) setStep("done");
+      if (s?.done) {
+        setStep("done");
+        if (typeof s.shareUrl === "string") setShareUrl(s.shareUrl);
+      }
     } catch {}
   }, []);
   useEffect(() => {
     try {
-      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ done: step === "done" }));
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ done: step === "done", shareUrl }));
     } catch {}
-  }, [step]);
+  }, [step, shareUrl]);
 
   function toTop() {
     box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -97,7 +168,7 @@ export function SurveyFlow() {
       const res = await fetch("/api/survey/choice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ choices: [id], other: otherText }),
+        body: JSON.stringify({ choices: [id], other: otherText, ...getOrigin() }),
       });
       const data = await res.json();
       setAnswerId(data?.id ?? null);
@@ -153,6 +224,7 @@ export function SurveyFlow() {
           consent: true,
           turnstileToken: token ?? undefined,
           hp,
+          ...getOrigin(),
         }),
       });
       const data = await res.json();
@@ -161,6 +233,7 @@ export function SurveyFlow() {
         captcha.current?.reset();
         return;
       }
+      if (typeof data.shareUrl === "string") setShareUrl(data.shareUrl);
       setStep("done");
       toTop();
     } catch {
@@ -344,10 +417,39 @@ export function SurveyFlow() {
           </div>
           <h2 className="sv-h2">קיבלנו את הבחירה שלך</h2>
           <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן בתוצאות ובזוכה.</p>
+          {shareUrl && (
+            <div className="sv-share">
+              <p>{SHARE_INVITE}</p>
+              <div className="sv-share-link" dir="ltr">
+                <span>{shareUrl}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(shareUrl).then(
+                      () => {
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      },
+                      () => {}
+                    );
+                  }}
+                >
+                  {copied ? "הועתק ✓" : "העתקה"}
+                </button>
+              </div>
+              <a href={shareMailto(shareUrl)} className="sv-cta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3.5 6.5 8.5 6 8.5-6" />
+                </svg>
+                {SHARE_BUTTON}
+              </a>
+            </div>
+          )}
           <div className="sv-done-more">
             <span>בינתיים, אפשר להכיר אותנו קצת יותר</span>
             <a href="/he/services" className="sv-white">
-              לשירותים של סוונלי <Arrow />
+              מה עוד אנחנו בונים? <Arrow />
             </a>
           </div>
         </div>

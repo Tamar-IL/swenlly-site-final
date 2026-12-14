@@ -15,11 +15,24 @@ function otherFilled(d: { choices: string[]; other?: string }): boolean {
 }
 const OTHER_MSG = { message: "ספרו לנו בכמה מילים איזה קונץ הייתם רוצים", path: ["other"] };
 
-export const choiceSchema = z.object({ choices, other }).refine(otherFilled, OTHER_MSG);
+/** Where the visitor came from. Anything malformed is dropped, never an error:
+ *  a mistyped campaign link must not stop someone from answering. */
+export const src = z
+  .string()
+  .optional()
+  .transform((v) => (v && /^[a-z0-9_-]{1,32}$/i.test(v) ? v.toLowerCase() : undefined));
+export const ref = z
+  .string()
+  .optional()
+  .transform((v) => (v && /^[a-z2-9]{6}$/.test(v) ? v : undefined));
+
+export const choiceSchema = z.object({ choices, other, src, ref }).refine(otherFilled, OTHER_MSG);
 
 export const submitSchema = z
   .object({
     answerId: z.string().max(40).optional(),
+    src,
+    ref,
     choices,
     other,
     email: z
