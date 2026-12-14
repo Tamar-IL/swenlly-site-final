@@ -59,7 +59,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
           <p className="sv-sub">
             משהו שהיית רוצה שאוטומציה, AI או פטנט תוכנה מיוחד פשוט <u className="sv-u">יעשו במקומך</u>?
           </p>
-          <div className="sv-neon-box blue">
+          <div className="sv-say-wrap">
             <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
           </div>
           <a href="#question" className="sv-cta sv-cta-hero">
@@ -83,7 +83,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         {/* WHAT YOU GET */}
         <section className="sv-sec sv-pre">
           <h2 className="sv-lbl">מה יוצא לך מזה</h2>
-          <div className="sv-neon-box orange sv-get">
+          <div className="sv-get">
             <Burst />
           <div className="sv-text">
             <div>

@@ -258,7 +258,7 @@ export function SurveyFlow() {
   return (
     <>
     {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>}
-    <div ref={box} className={step === "done" ? "sv-box is-done" : "sv-box"}>
+    <div ref={box} className={step === "done" ? "sv-box is-done" : step === "details" ? "sv-box is-form" : "sv-box"}>
       {step === "pick" && (
         <div className="sv-pane" key="pick">
 
