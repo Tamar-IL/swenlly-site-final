@@ -165,3 +165,74 @@ html[data-sv-done] .sv-q{padding-top:8px;min-height:calc(100vh - 140px)}
 .sv-box.is-done{background:none;border:0;outline:0;padding:0}
 @media(min-width:900px){.sv-h1{white-space:nowrap;font-size:clamp(40px,5.2vw,68px)}}
 @media(max-width:600px){.sv-share-link span{font-size:12.5px;text-overflow:clip}}
+
+/* ───────────────────────────────────────────────────────────────────────
+   Campaign look — matches the ads: black, blue light streaks, heavy slanted
+   lime headline, yellow marker underlines, neon-outlined boxes (blue and
+   orange), and the big yellow pill button with a black chevron.
+   ─────────────────────────────────────────────────────────────────────── */
+@font-face{font-family:'Rubik Black';src:url('/fonts/rubik-hebrew-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Rubik Black';src:url('/fonts/rubik-latin-900.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2026}
+@font-face{font-family:'Rubik Black';src:url('/fonts/rubik-hebrew-900-italic.woff2') format('woff2');font-weight:900;font-style:italic;font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Rubik Black';src:url('/fonts/rubik-latin-900-italic.woff2') format('woff2');font-weight:900;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2026}
+
+.sv{--sbg:#000;--scard:#05070c;--g1:#b6ef2b;--yel:#ffd21a;--blue:#3d8bff;--orange:#ff8a1f;--blk:'Rubik Black',var(--disp)}
+.sv-neon{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sv-top,.sv-hero,.sv-foot{position:relative;z-index:1}
+
+/* headline */
+.sv-hero{background:none;padding-bottom:70px}
+.sv-h1{font-family:var(--blk);font-weight:900;letter-spacing:-.01em}
+.sv-g{font-style:italic;color:var(--g1);text-shadow:0 0 30px rgba(182,239,43,.25)}
+.sv-lead{font-size:clamp(20px,2.5vw,25px);font-weight:700;line-height:1.55;max-width:680px}
+.sv-sub{color:var(--fg2);font-size:clamp(17px,2vw,19px);max-width:680px}
+.sv-u{text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:4px;text-underline-offset:9px;text-decoration-skip-ink:none}
+
+/* neon boxes */
+.sv-neon-box{position:relative;border:2px solid var(--c);border-radius:26px;background:rgba(0,0,0,.55);
+  box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.sv-neon-box.blue{--c:var(--blue)}
+.sv-neon-box.orange{--c:var(--orange)}
+.sv-hero .sv-neon-box{display:inline-block;margin-top:30px;padding:16px 30px}
+.sv-say{margin:0;font-family:var(--blk);font-weight:900;font-size:clamp(20px,2.6vw,26px);color:var(--fg)}
+
+/* the yellow pill */
+.sv-cta{height:56px;padding:0 30px;border-radius:999px;background:var(--yel);color:#0d0d0d;font-family:var(--blk);font-weight:900;font-style:italic;font-size:19px;
+  box-shadow:inset 0 0 0 2px #ffe680,0 0 26px rgba(255,196,0,.45);gap:14px}
+.sv-cta:hover{background:#ffdb3d;box-shadow:inset 0 0 0 2px #fff0a8,0 0 34px rgba(255,196,0,.6)}
+.sv-cta svg{width:22px;height:22px}
+.sv-cta .sv-arr{stroke-width:2.6}
+.sv-cta-big{height:72px;padding:0 48px;font-size:clamp(22px,3vw,28px)}
+.sv-cta-big svg{width:28px;height:28px}
+.sv-submit{font-size:20px}
+
+/* headings */
+.sv-lbl{font-family:var(--blk);font-weight:900;font-style:italic;color:var(--g1);font-size:clamp(28px,3.6vw,38px)}
+.sv-lbl::after{background:rgba(61,139,255,.35)}
+.sv-question{font-family:var(--blk);font-weight:900;font-size:clamp(25px,3.4vw,36px)}
+.sv-h3{font-family:var(--blk);font-weight:900}
+.sv-h2{font-family:var(--blk);font-weight:900}
+.sv-end-t{font-family:var(--blk);font-weight:900;font-size:clamp(24px,3.4vw,34px)}
+.sv-end{border-top:0}
+.sv-end-s{color:var(--fg);font-size:18px}
+
+/* the survey card: blue neon frame */
+.sv-box:not(.is-done){background:rgba(3,6,14,.82);border:2px solid var(--blue);outline:0;border-radius:28px;
+  box-shadow:0 0 26px rgba(61,139,255,.45),inset 0 0 26px rgba(61,139,255,.14)}
+.sv-opt{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.09)}
+.sv-opt:hover{border-color:var(--blue);box-shadow:0 0 14px rgba(61,139,255,.35)}
+.sv-opt:hover .sv-arr{color:var(--yel)}
+.sv textarea:focus,.sv input:not([type=checkbox]):focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(61,139,255,.2)}
+
+/* what you get: orange neon box, starburst on its edge */
+.sv-get{padding:26px 28px 26px 70px;margin-inline-start:0}
+.sv-get .sv-marked{padding-inline-start:0}
+.sv-burst{position:absolute;left:-34px;top:50%;width:92px;height:92px;transform:translateY(-50%);filter:drop-shadow(0 0 12px rgba(255,138,31,.75))}
+@media(max-width:600px){
+  .sv-get{padding:22px 18px 22px 18px;margin-top:34px}
+  .sv-burst{left:-10px;top:-30px;transform:none;width:62px;height:62px}
+  .sv-hero .sv-neon-box{padding:14px 18px}
+}
+.sv-hero .sv-neon-box{display:table;margin:30px auto 0}
+.sv-cta-hero{margin-top:30px;height:64px;padding:0 40px;font-size:22px}
+.sv-foot{background:#000}
