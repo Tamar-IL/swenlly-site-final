@@ -5,11 +5,11 @@ export const SHARE_INVITE =
   "יש כאן קישור פרטי שלך - כל אחד שיענה לסקר דרכך - נותן לך סיכוי נוסף לקבל את הקונץ שלך במתנה לשנה שלמה.";
 export const SHARE_BUTTON = "כאן משתפים במייל";
 
-export const SHARE_SUBJECT = "חשבתי שזה יכול לעזור לך";
+export const SHARE_SUBJECT = "יש לי משהו בשבילך";
 
 export function shareBody(url: string): string {
   return `שלום,
-השתתפתי בסקר העסקים הגדול וחשבתי שיכול לעזור גם לך, הם מספרים על מאות בעלי עסקים כבר עובדים הרבה פחות קשה
+השתתפתי בסקר העסקים הגדול וחשבתי שיכול לעזור גם לך, הם מספרים על מאות בעלי עסקים שכבר עובדים הרבה פחות קשה
 
 בלי לטבוע בתפעול, בניירת ובמשימות השוטפות.
 ובלי שימוש בכלים מסובכים.
@@ -31,4 +31,11 @@ ${url}
 export function shareMailto(url: string): string {
   const enc = (t: string) => encodeURIComponent(t.replace(/\r?\n/g, "\r\n"));
   return `mailto:?subject=${enc(SHARE_SUBJECT)}&body=${enc(shareBody(url))}`;
+}
+
+/** The same message as a Gmail compose window (opens in a new tab; on a phone
+ *  with the Gmail app, the app). */
+export function shareGmail(url: string): string {
+  const q = new URLSearchParams({ view: "cm", fs: "1", su: SHARE_SUBJECT, body: shareBody(url) });
+  return `https://mail.google.com/mail/?${q.toString().replace(/\+/g, "%20")}`;
 }
