@@ -9,22 +9,29 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each konz gets a solid colour tile with a line icon — the only strong
- *  colour on the page besides the green button. */
+/** Each konz gets a tinted tile: a soft wash of its colour with the icon
+ *  drawn in that colour. */
 const ICONS: Record<string, { color: string; path: string }> = {
-  files: { color: "#4A7CF0", path: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" },
-  quotes: { color: "#F08A3C", path: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4" },
-  mailing: { color: "#E8505B", path: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7l8.5 6 8.5-6" },
-  secretary: { color: "#8B6CF0", path: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12zM9 11h.01M12 11h.01M15 11h.01" },
-  landing: { color: "#1FB5A5", path: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 9h18M7 13h5M7 16h8" },
-  appointments: { color: "#E9A23B", path: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4" },
-  other: { color: "#62B043", path: "M12 5v14M5 12h14" },
+  // cloud with an up arrow: sharing files
+  files: { color: "#5AB8F0", path: "M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1 0 9.5M12 12v8M9 15l3-3 3 3" },
+  // calculator: a price quote
+  quotes: { color: "#F5B946", path: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" },
+  // person with a plus: new subscriber
+  mailing: { color: "#F2709C", path: "M15 19v-1.5A3.5 3.5 0 0 0 11.5 14h-5A3.5 3.5 0 0 0 3 17.5V19M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M16 11h6" },
+  // sparkles: AI
+  secretary: { color: "#A78BFA", path: "M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z" },
+  // globe: a web page
+  landing: { color: "#3DD6C0", path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" },
+  // clock: appointments
+  appointments: { color: "#A5D145", path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" },
+  // light bulb: your own idea
+  other: { color: "#E7E9E3", path: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" },
 };
 
 function Tile({ id }: { id: string }) {
   const ic = ICONS[id];
   return (
-    <span className="sv-tile" style={{ background: ic.color }} aria-hidden="true">
+    <span className="sv-tile" style={{ color: ic.color, background: `${ic.color}1F` }} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d={ic.path} />
       </svg>
@@ -166,10 +173,11 @@ export function SurveyFlow() {
   const picked = SURVEY_OPTIONS.find((o) => o.id === choice);
 
   return (
+    <>
+    {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהן):</h3>}
     <div ref={box} className="sv-box">
       {step === "pick" && (
         <div className="sv-pane" key="pick">
-          <div className="sv-lbl">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהן):</div>
 
           <div className="sv-opts">
             {SURVEY_OPTIONS.map((o) =>
@@ -251,7 +259,7 @@ export function SurveyFlow() {
           <h2 className="sv-h2">איך ליצור קשר במידה והזכייה תהיה שלך?</h2>
 
           <div className="sv-fields">
-            <label className="sv-field wide">
+            <label className="sv-field">
               <span>אימייל</span>
               <input
                 ref={emailRef}
@@ -305,13 +313,7 @@ export function SurveyFlow() {
                 <path d="m5 12.5 4.5 4.5L19 7.5" />
               </svg>
             </span>
-            <span>
-              אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל (
-              <a href="/he/privacy" target="_blank" rel="noopener">
-                מדיניות פרטיות
-              </a>
-              )
-            </span>
+            <span>אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל</span>
           </label>
 
           {/* Honeypot: invisible to people, irresistible to bots. */}
@@ -325,9 +327,11 @@ export function SurveyFlow() {
             </p>
           )}
 
+          <div className="sv-submit-row">
           <button type="submit" className="sv-cta sv-submit" disabled={busy}>
             {busy ? "שולחים…" : "שליחה"} {!busy && <Arrow />}
           </button>
+          </div>
         </form>
       )}
 
@@ -349,5 +353,6 @@ export function SurveyFlow() {
         </div>
       )}
     </div>
+    </>
   );
 }

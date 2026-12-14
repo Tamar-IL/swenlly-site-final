@@ -61,7 +61,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       <div className="sv-wrap">
         {/* HOW IT WORKS + QUESTION */}
         <section id="question" className="sv-q">
-          <div className="sv-lbl">איך זה עובד</div>
+          <h2 className="sv-lbl">איך זה עובד</h2>
           <p className="sv-how">כל מה שצריך זה לענות על שאלה אחת:</p>
           <h2 className="sv-question">
             מה הכי מתסכל אותך בהתנהלות העסק שלך, שהיית רוצה ש&quot;קונץ&quot; ממוחשב יעשה בשבילך?
@@ -71,33 +71,22 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
 
         {/* WHAT YOU GET */}
         <section className="sv-sec">
-          <div className="sv-lbl">מה יוצא לך מזה</div>
-          <div className="sv-facts">
-            <div className="sv-fact">
-              <span className="sv-tile" style={{ background: "#62B043" }} aria-hidden="true">
-                <Icon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3" />
-              </span>
-              <p>
-                את הקונץ שיככב בראש הרשימה, זה שהכי הרבה בעלי עסקים יבקשו, אני אפתח בפועל. כל מי שביקש אותו יקבל
-                אותו <b>בחמישית מהמחיר</b> שאפשר להשיג היום.
-              </p>
-            </div>
-            <div className="sv-fact">
-              <span className="sv-tile" style={{ background: "#8B6CF0" }} aria-hidden="true">
-                <Icon d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z" />
-              </span>
-              <p>
-                ויש גם הגרלה: לאחד מהמשתתפים ניתן את הקונץ <b>חינם לגמרי, לשנה שלמה</b>.
-              </p>
-            </div>
+          <h2 className="sv-lbl">מה יוצא לך מזה</h2>
+          <div className="sv-text">
+            <p>
+              את הקונץ שיככב בראש הרשימה, זה שהכי הרבה בעלי עסקים יבקשו, אני אפתח בפועל. כל מי שביקש אותו יקבל אותו{" "}
+              <b>בחמישית מהמחיר</b> שאפשר להשיג היום.
+            </p>
+            <p>
+              ויש גם הגרלה: לאחד מהמשתתפים ניתן את הקונץ <b>חינם לגמרי, לשנה שלמה</b>.
+            </p>
           </div>
         </section>
 
         {/* WHO WE ARE */}
         <section className="sv-sec">
-          <div className="sv-lbl">מי אנחנו?</div>
-          <div className="sv-who">
-            <img src="/brand/swenlly-chat-icon.webp" alt="" className="sv-who-ic" />
+          <h2 className="sv-lbl">מי אנחנו?</h2>
+          <div className="sv-text">
             <p>
               <b>סוונלי</b>, מפתחים קונצים ממוחשבים ומערכות לעסקים. אנחנו לוקחים את המשימות המעצבנות האלה, שאוכלות לך
               את היום, והופכים אותן למשהו שקורה לבד.

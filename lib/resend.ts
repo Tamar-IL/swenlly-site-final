@@ -83,7 +83,7 @@ const FONT = "'Segoe UI','Segoe UI Hebrew',-apple-system,'Helvetica Neue',Tahoma
 /* Absolute — an email has no origin to resolve a relative path against. The ink
    wordmark rather than the white one: there is no dark band behind it any more,
    and white letters on warm paper are no letters at all. */
-const LOGO = `${SITE}/brand/swenlly-wordmark-ink-email.png`;
+const LOGO = `${SITE}/brand/swenlly-logo-ai-ink-email.png`;
 
 /**
  * The wrapper every email shares, built to the newsletter's own layout: logo and
@@ -110,7 +110,7 @@ function shell(title: string, body: string, preheader = ""): string {
 
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
             <tr><td align="center" style="padding-bottom:10px">
-              <img src="${LOGO}" alt="swenlly" width="230" height="64"
+              <img src="${LOGO}" alt="swenlly.AI" width="230" height="43"
                    style="display:block;width:230px;height:auto;border:0;outline:none;text-decoration:none">
             </td></tr>
             <tr><td align="center" style="padding-bottom:15px">
@@ -130,7 +130,6 @@ function shell(title: string, body: string, preheader = ""): string {
               <p style="margin:0 0 14px">
                 <a href="${SITE}/he#newsletter" style="color:${NAVY};text-decoration:none;font-weight:bold">הצטרפות לקבלת טיפים ומתנות מסוונלי</a>
               </p>
-              <strong style="color:${NAVY}">Swenlly Automation</strong><br>
               <a href="${SITE}" dir="ltr" style="color:${MUTED};font-size:12.5px;unicode-bidi:isolate;direction:ltr;display:inline-block">${SITE.replace(/^https?:\/\//, "")}</a>
             </td></tr>
           </table>
@@ -591,54 +590,24 @@ export function notifySurveySubmission(f: {
   });
 }
 
-/**
- * The participant's confirmation, in the plain card style Tamar picked (the
- * file-sharing email): white card, thin black border, centred text, one black
- * pill button, a rule and an "automatically sent" line — with the logo on top.
- */
-function cardEmail(body: string, button: { label: string; url: string } | null, preheader: string): string {
-  const F = "Arial,'Segoe UI',Tahoma,sans-serif";
-  return `<div dir="rtl" style="margin:0;padding:0;background:#ffffff">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;padding:28px 12px">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #111111;border-radius:16px;border-collapse:separate;font-family:${F};color:#111111">
-        <tr><td align="center" style="padding:34px 28px 30px">
-          <img src="${LOGO}" alt="swenlly" width="170" style="display:block;width:170px;height:auto;border:0;margin:0 auto 26px">
-          ${body}
-          ${
-            button
-              ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px auto 0"><tr>
-                  <td align="center" bgcolor="#000000" style="border-radius:999px">
-                    <a href="${esc(button.url)}" style="display:inline-block;padding:16px 46px;font-family:${F};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px">${esc(button.label)}</a>
-                  </td></tr></table>`
-              : ""
-          }
-        </td></tr>
-        <tr><td style="border-top:1px solid #111111;padding:18px 20px;text-align:center;font-size:14px;color:#555555;font-family:${F}">
-          נשלח אוטומטית על ידי <a href="${SITE}/he" style="color:#111111;text-decoration:underline">swenlly</a>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</div>`;
-}
-
 export function sendSurveyThanks(f: { name?: string; email: string }): Promise<boolean> {
   const first = f.name?.trim().split(/\s+/)[0];
   const hello = `שלום ${first ? esc(first) : "לך"},`;
-  const p = "margin:0 0 10px;font-size:17px;line-height:1.7;color:#111111";
   return send({
     from: FROM,
     to: f.email,
     reply_to: REPLY_TO,
     subject: "קיבלנו את הבחירה שלך בסקר",
-    html: cardEmail(
-      `<p style="margin:0 0 16px;font-size:24px;line-height:1.4;color:#111111">${hello}</p>
-       <p style="${p}">קיבלנו את הבחירה שלך בסקר.</p>
-       <p style="${p}">בעזרת ה' נעדכן הלאה בתוצאות ובזוכה.</p>
-       <p style="margin:16px 0 0;font-size:17px;line-height:1.7;color:#111111">נדבר בהמשך,<br><b>סוונלי</b></p>`,
-      { label: "להכיר את סוונלי", url: `${SITE}/he/services` },
+    html: shell(
+      "קיבלנו את הבחירה שלך",
+      `<p style="margin:0 0 12px">${hello}</p>
+       <p style="margin:0 0 12px">קיבלנו את הבחירה שלך בסקר.</p>
+       <p style="margin:0 0 12px">בעזרת ה' נעדכן הלאה בתוצאות ובזוכה.</p>
+       <p style="margin:0 0 20px">נדבר בהמשך,<br>סוונלי</p>
+       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+         <td bgcolor="${NAVY}" style="border-radius:8px">
+           <a href="${SITE}/he/services" style="display:inline-block;padding:11px 22px;font-family:${FONT};font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px">להכיר את סוונלי</a>
+         </td></tr></table>`,
       "קיבלנו את הבחירה שלך בסקר"
     ),
   });

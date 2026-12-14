@@ -7,24 +7,25 @@ export const SURVEY_SOURCE = "סקר העסקים | דצמבר 26";
 /** One konz per answer: picking one moves straight on to the contact step. */
 export const MAX_CHOICES = 1;
 
-/** `text` is shown on the page exactly as written. `label` is a short name for
- *  the owner's emails and the daily report; it is never shown to visitors. */
-export type SurveyOption = { id: string; label: string; lead?: string; text: string };
+/** `text` is exactly what the visitor sees on the page, and the same words are
+ *  used in the emails, the daily report and MailerLite — no other names. */
+export type SurveyOption = { id: string; lead?: string; text: string };
 
 export const SURVEY_OPTIONS: SurveyOption[] = [
-  { id: "files", label: "שיתוף קבצים לאינטרנט חסום", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
-  { id: "quotes", label: "הצעות מחיר אוטומטיות", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
-  { id: "mailing", label: "רשימת תפוצה אוטומטית", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
-  { id: "secretary", label: "מזכירה AI", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
-  { id: "landing", label: "דף נחיתה לעסק", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
-  { id: "appointments", label: "תורים ופגישות", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
-  { id: "other", label: "קונץ אחר", text: "אני רוצה קונץ אחר" },
+  { id: "files", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
+  { id: "quotes", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
+  { id: "mailing", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
+  { id: "secretary", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
+  { id: "landing", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
+  { id: "appointments", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
+  { id: "other", text: "אני רוצה קונץ אחר" },
 ];
 
 export const OPTION_IDS = SURVEY_OPTIONS.map((o) => o.id);
 
 export function optionTitle(id: string): string {
-  return SURVEY_OPTIONS.find((o) => o.id === id)?.label ?? id;
+  const o = SURVEY_OPTIONS.find((x) => x.id === id);
+  return o ? `${o.lead ? o.lead + " " : ""}${o.text}` : id;
 }
 
 /** "תזכורן תשלומים, אחר: מערכת מלאי" — for emails and MailerLite. */
