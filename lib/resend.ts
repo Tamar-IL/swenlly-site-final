@@ -609,7 +609,7 @@ export function sendSurveyThanks(f: { name?: string; email: string; shareUrl?: s
       "קיבלנו את הבחירה שלך",
       `<p style="margin:0 0 12px">${hello}</p>
        <p style="margin:0 0 12px">קיבלנו את הבחירה שלך בסקר.</p>
-       <p style="margin:0 0 12px">בעזרת ה' נעדכן הלאה בתוצאות ובזוכה.</p>
+       <p style="margin:0 0 12px">בעזרת ה' נעדכן הלאה.</p>
        <p style="margin:0 0 20px">נדבר בהמשך,<br>סוונלי</p>
        ${
          f.shareUrl
