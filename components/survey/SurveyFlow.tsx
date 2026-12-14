@@ -11,108 +11,23 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each konz gets its own small drawing, not a stock glyph: a gradient
- *  sphere in the konz's colour with a white line drawing that tells its story
- *  (a paper plane with a dashed trail, a receipt with ₪, a funnel catching
- *  people, a headset, a click on a page, a booked day, a magic wand). */
-type Ic = { c1: string; c2: string; ink?: string; art: React.ReactNode };
-const ICONS: Record<string, Ic> = {
-  files: {
-    c1: "#5CCBFF",
-    c2: "#1F6FE5",
-    art: (
-      <>
-        <path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4z" fill="currentColor" fillOpacity=".22" />
-        <path d="M20.5 3.5 10.2 12.8" />
-        <path d="M2.5 21.5c2-.7 3.6-2.1 4.8-4.2" strokeDasharray="1.4 2.4" strokeWidth="1.8" />
-      </>
-    ),
-  },
-  quotes: {
-    c1: "#FFD36B",
-    c2: "#EE8414",
-    art: (
-      <>
-        <path d="M6 3h12v17.5l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" fill="currentColor" fillOpacity=".2" />
-        <path d="M8.6 13.2V7.2h3.2a1.6 1.6 0 0 1 1.6 1.6v2.2M15.4 7.2v6h-3.2a1.6 1.6 0 0 1-1.6-1.6V9.4" strokeWidth="1.5" />
-        <path d="M9 16.2h6" />
-      </>
-    ),
-  },
-  mailing: {
-    c1: "#FF8DB5",
-    c2: "#D42F6A",
-    art: (
-      <>
-        <path d="M3.5 9h17l-6.3 6.6v4.6l-4.4 1.6v-6.2z" fill="currentColor" fillOpacity=".22" />
-        <circle cx="7" cy="4.2" r="1.3" fill="currentColor" stroke="none" />
-        <circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none" />
-        <circle cx="17" cy="4.2" r="1.3" fill="currentColor" stroke="none" />
-      </>
-    ),
-  },
-  secretary: {
-    c1: "#C2A8FF",
-    c2: "#6A45E6",
-    art: (
-      <>
-        <path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2" />
-        <rect x="3.5" y="12.5" width="3.6" height="6" rx="1.6" fill="currentColor" fillOpacity=".22" />
-        <rect x="16.9" y="12.5" width="3.6" height="6" rx="1.6" fill="currentColor" fillOpacity=".22" />
-        <path d="M19.2 18.5c0 1.6-1.6 2.6-4.2 2.6h-1.5" />
-        <path d="M12 6.8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none" />
-      </>
-    ),
-  },
-  landing: {
-    c1: "#5AEBD0",
-    c2: "#0E9483",
-    art: (
-      <>
-        <rect x="3" y="4" width="18" height="13.5" rx="2.6" fill="currentColor" fillOpacity=".2" />
-        <path d="M3 8.2h18" />
-        <path d="M6 12h5M6 14.4h3" strokeWidth="1.4" />
-        <path d="m13.6 11.6 6.6 2.6-2.9 1.1-1.1 2.9z" fill="currentColor" />
-      </>
-    ),
-  },
-  appointments: {
-    c1: "#C4EE62",
-    c2: "#4E9A22",
-    art: (
-      <>
-        <rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="currentColor" fillOpacity=".2" />
-        <path d="M3.5 9.6h17M8 3v4M16 3v4" />
-        <path d="m9 15.2 2 2 4-4.2" strokeWidth="1.9" />
-      </>
-    ),
-  },
-  other: {
-    c1: "#4A4A4A",
-    c2: "#1C1C1C",
-    ink: "#FFD21A",
-    art: (
-      <>
-        <path d="M4 20 14.2 9.8" strokeWidth="2.2" />
-        <path d="M17 3.2l1.1 2.7 2.7 1.1-2.7 1.1L17 10.8l-1.1-2.7-2.7-1.1 2.7-1.1z" fill="currentColor" stroke="none" />
-        <circle cx="8" cy="5.5" r="1" fill="currentColor" stroke="none" />
-        <circle cx="19.5" cy="15" r="1" fill="currentColor" stroke="none" />
-      </>
-    ),
-  },
+/** Each konz shows a 3D icon from Microsoft's Fluent Emoji set (MIT licence),
+ *  saved locally under /survey-icons, set in a dark round well with a faint
+ *  light of its own colour. */
+const TINT: Record<string, string> = {
+  files: "#F5B000",
+  quotes: "#A3A9C2",
+  mailing: "#E8336B",
+  secretary: "#8A5CF6",
+  landing: "#33A8F0",
+  appointments: "#3D7CF0",
+  other: "#FFC21A",
 };
 
 function Tile({ id }: { id: string }) {
-  const ic = ICONS[id];
   return (
-    <span
-      className="sv-tile"
-      style={{ background: `linear-gradient(145deg, ${ic.c1}, ${ic.c2})`, color: ic.ink ?? "#fff", ["--glow" as string]: ic.c2 }}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        {ic.art}
-      </svg>
+    <span className="sv-tile" style={{ ["--glow" as string]: TINT[id] ?? "#888" }} aria-hidden="true">
+      <img src={`/survey-icons/${id}.webp`} alt="" width={64} height={64} loading="lazy" decoding="async" />
     </span>
   );
 }

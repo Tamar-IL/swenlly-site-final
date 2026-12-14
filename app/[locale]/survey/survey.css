@@ -298,3 +298,14 @@ html[data-sv-done] .sv-q{padding-top:8px;min-height:calc(100vh - 140px)}
   .sv-get{border-radius:30px;padding:26px 22px}
   .sv-tile{width:46px;height:46px}
 }
+
+/* 3D icons in a dark round well */
+.sv-tile{width:56px;height:56px;border-radius:50%;border:0;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--glow) 22%,#1b1b1b) 0%,#141414 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 22px -12px var(--glow)}
+.sv-tile img{width:34px;height:34px;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}
+.sv-opt:hover .sv-tile{transform:none}
+.sv-opt:hover .sv-tile img{transform:translateY(-2px) scale(1.12) rotate(-6deg)}
+.sv-picked .sv-tile{width:46px;height:46px}
+.sv-picked .sv-tile img{width:28px;height:28px}
+@media(max-width:600px){.sv-tile{width:50px;height:50px}.sv-tile img{width:30px;height:30px}}
