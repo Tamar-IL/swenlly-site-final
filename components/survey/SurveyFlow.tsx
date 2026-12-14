@@ -448,10 +448,7 @@ export function SurveyFlow() {
                 </button>
               </div>
               <a href={shareGmail(shareUrl)} target="_blank" rel="noopener" className="sv-cta">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="m3.5 6.5 8.5 6 8.5-6" />
-                </svg>
+                <img src="/brand/survey-gmail-3d.webp" alt="" className="sv-gmail" aria-hidden="true" />
                 {SHARE_BUTTON}
               </a>
             </div>

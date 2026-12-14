@@ -33,3 +33,8 @@ a year by any browser that already cached it. A new filename busts it cleanly.
 Source: https://fonts.google.com/specimen/Rubik ·
 https://fonts.google.com/specimen/Assistant ·
 https://fonts.google.com/specimen/JetBrains+Mono
+
+## Survey campaign face
+
+`rubik-*-900*.woff2` — Rubik Black (Hebrew and Latin),
+used only by the survey landing page (`/he/survey`) to match the campaign ads.

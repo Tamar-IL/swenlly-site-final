@@ -22,11 +22,15 @@ export function generateStaticParams() {
   return [{ locale: "he" }];
 }
 
-const Icon = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
+/** The thick black chevron of the campaign's yellow button. */
+const Chevron = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M15.6 3.6a1.6 1.6 0 0 1 0 2.3L9.5 12l6.1 6.1a1.6 1.6 0 1 1-2.3 2.3L6 13.1a1.6 1.6 0 0 1 0-2.2l7.3-7.3a1.6 1.6 0 0 1 2.3 0z" />
   </svg>
 );
+
+/** The campaign's starburst. */
+const Burst = () => <img src="/brand/survey-burst-3d.webp" alt="" className="sv-burst" aria-hidden="true" />;
 
 /** The swenlly drop, set in the margin beside a paragraph. */
 const Mark = () => <img src="/brand/swenlly-drop-green.png" alt="" className="sv-mark" aria-hidden="true" />;
@@ -44,17 +48,23 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       </header>
 
       {/* HERO */}
-      <section className="sv-hero hero-dots-bg sv-pre">
+      <section className="sv-hero sv-pre">
         <div className="sv-wrap">
           <h1 className="sv-h1">
             סקר העסקים הגדול <span className="sv-g">וקונץ במתנה:</span>
           </h1>
-          <p className="sv-lead">יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ומעצבן בכל פעם מחדש?</p>
-          <p className="sv-sub">משהו שהיית רוצה שאוטומציה, AI או פטנט תוכנה מיוחד פשוט יעשו במקומך?</p>
-          <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
+          <p className="sv-lead">
+            יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ו<u className="sv-u">מעצבן</u> בכל פעם מחדש?
+          </p>
+          <p className="sv-sub">
+            משהו שהיית רוצה שאוטומציה, AI או פטנט תוכנה מיוחד פשוט <u className="sv-u">יעשו במקומך</u>?
+          </p>
+          <div className="sv-neon-box blue">
+            <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
+          </div>
           <a href="#question" className="sv-cta sv-cta-hero">
             לענות לסקר
-            <Icon d="M12 5v14M6 13l6 6 6-6" />
+            <Chevron />
           </a>
         </div>
       </section>
@@ -73,6 +83,8 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         {/* WHAT YOU GET */}
         <section className="sv-sec sv-pre">
           <h2 className="sv-lbl">מה יוצא לך מזה</h2>
+          <div className="sv-neon-box orange sv-get">
+            <Burst />
           <div className="sv-text sv-marked">
             <Mark />
             <div>
@@ -84,6 +96,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
               ויש גם הגרלה: לאחד מהמשתתפים ניתן את הקונץ <b>חינם לגמרי, לשנה שלמה.</b>🔥🔥
             </p>
             </div>
+          </div>
           </div>
         </section>
 
@@ -105,9 +118,9 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         {/* BOTTOM CTA */}
         <section className="sv-end sv-pre">
           <p className="sv-end-t">כדי להשתתף בסקר יש ללחוץ כאן:</p>
-          <a href="#question" className="sv-cta">
+          <a href="#question" className="sv-cta sv-cta-big">
             לענות לסקר
-            <Icon d="M19 12H5M11 6l-6 6 6 6" />
+            <Chevron />
           </a>
           <p className="sv-end-s">דקה אחת מזמנך, וייתכן שהקונץ הבא שנפתח יהיה בדיוק זה שחסר לך.</p>
         </section>
