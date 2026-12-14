@@ -32,31 +32,6 @@ const Chevron = () => (
 /** The campaign's starburst. */
 const Burst = () => <img src="/brand/survey-burst-3d.webp" alt="" className="sv-burst" aria-hidden="true" />;
 
-/** The campaign's blue light streaks, behind everything. */
-const Neon = () => (
-  <svg className="sv-neon" viewBox="0 0 1440 2600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-    <defs>
-      <filter id="svGlow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="10" />
-      </filter>
-    </defs>
-    {[
-      "M-60 40 C 240 180, 420 -40, 760 -60",
-      "M-80 120 C 160 260, 380 60, 620 -40",
-      "M1500 520 C 1300 640, 1240 820, 1500 980",
-      "M1520 600 C 1360 700, 1320 860, 1520 940",
-      "M-80 1500 C 140 1380, 220 1620, -40 1780",
-      "M-60 2300 C 300 2200, 620 2480, 1000 2660",
-      "M1500 1900 C 1260 2000, 1300 2240, 1540 2380",
-    ].map((d, i) => (
-      <g key={i}>
-        <path d={d} stroke="#1f6bff" strokeWidth={i % 2 ? 6 : 10} fill="none" filter="url(#svGlow)" opacity=".6" />
-        <path d={d} stroke="#8fc2ff" strokeWidth={i % 2 ? 1 : 1.6} fill="none" opacity=".8" />
-      </g>
-    ))}
-  </svg>
-);
-
 /** The swenlly drop, set in the margin beside a paragraph. */
 const Mark = () => <img src="/brand/swenlly-drop-green.png" alt="" className="sv-mark" aria-hidden="true" />;
 
@@ -67,7 +42,6 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
   return (
     <div className="sv">
       <VisitPing />
-      <Neon />
 
       <header className="sv-top">
         <img src="/brand/swenlly-logo-ai-white.webp" alt="swenlly.AI" className="sv-logo" />
