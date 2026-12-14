@@ -99,6 +99,41 @@ export async function buildReport(now = new Date()): Promise<{ subject: string; 
     ${ranking.map((r, i) => `<tr>${cell(i + 1)}${cell(r.title)}${cell(r.done, { align: "center", bold: i === 0 && r.done > 0 })}${cell(r.dropped, { align: "center" })}</tr>`).join("")}
   </table>`;
 
+  // Where people came from, for the whole campaign.
+  const sourceNames = new Set<string>([
+    ...Object.keys(d.sources || {}),
+    ...d.answers.map((a) => a.source || "direct"),
+  ]);
+  const bySource = [...sourceNames]
+    .map((src) => ({
+      src,
+      visits: (d.sources || {})[src] || 0,
+      done: allDone.filter((a) => (a.source || "direct") === src).length,
+      dropped: allDropped.filter((a) => (a.source || "direct") === src).length,
+    }))
+    .sort((a, b) => b.done - a.done || b.visits - a.visits);
+  const srcName = (s: string) => (s === "direct" ? "ישיר (בלי מקור)" : s === "share" ? "שיתוף של משתתף" : s);
+  html += h("מאיפה הגיעו — מתחילת הקמפיין");
+  html += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+    <tr>${cell("מקור", { bold: true })}${cell("כניסות", { bold: true, align: "center" })}${cell("השאירו פרטים", { bold: true, align: "center" })}${cell("לא השאירו", { bold: true, align: "center" })}</tr>
+    ${bySource.map((r) => `<tr>${cell(srcName(r.src))}${cell(r.visits, { align: "center" })}${cell(r.done, { align: "center" })}${cell(r.dropped, { align: "center" })}</tr>`).join("")}
+  </table>`;
+
+  // Extra entries in the draw: one per friend who finished through a share link.
+  const refs = new Map<string, number>();
+  for (const a of allDone) if (a.referredBy) refs.set(a.referredBy, (refs.get(a.referredBy) || 0) + 1);
+  html += h("שיתופים — כרטיסים נוספים בהגרלה");
+  html += refs.size
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+        <tr>${cell("קוד שיתוף", { bold: true })}${cell("חברים שענו דרכו", { bold: true, align: "center" })}${cell("סה\"כ כרטיסים בהגרלה", { bold: true, align: "center" })}</tr>
+        ${[...refs.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([code, n]) => `<tr>${cell(code)}${cell(n, { align: "center" })}${cell(n + 1, { align: "center", bold: true })}</tr>`)
+          .join("")}
+      </table>
+      <p style="margin:8px 0 0;font-size:12px;color:${MUTED}">כדי לדעת של מי הקוד: לחפש אותו בתיבת המייל, במיילים "new submission" (שורת "קוד השיתוף שלו/ה"), או בשדה Survey ref code ב־MailerLite.</p>`
+    : `<p style="margin:0;color:${MUTED};font-size:14px">עדיין אין.</p>`;
+
   const others = [...done, ...dropped].filter((a) => a.other);
   if (others.length) {
     html += h("קונצים אחרים שביקשו");

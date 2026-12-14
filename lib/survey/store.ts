@@ -1,9 +1,11 @@
 // The survey's counts — a small JSON file on the same volume as bookings.json.
 //
 // Not a database, and on purpose it holds no personal details at all: no names,
-// no emails, no IPs. Only how many people came, what they picked, and whether
-// they went on to leave their details. Names and emails go to the notification
-// email and to MailerLite, never here.
+// no emails, no IPs. Only how many people came, what they picked, whether they
+// went on to leave their details, where they came from (?src=…) and share
+// codes (?ref=…). Names and emails go to the notification email and to
+// MailerLite, never here — a share code is matched to a person through the
+// "new submission" email that carries it.
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
@@ -17,6 +19,12 @@ export type Answer = {
   choices: string[];
   other?: string;
   completedAt?: string;
+  /** Where the visitor came from: the link's ?src=, or "share" for a ?ref= link. */
+  source?: string;
+  /** The share code whose link brought this visitor, if any. */
+  referredBy?: string;
+  /** This participant's own share code, given once they finish. */
+  refCode?: string;
   /** Set once a daily report has listed this answer, so none is listed twice. */
   reportedAt?: string;
 };
@@ -26,6 +34,8 @@ type DayStats = { visits: number; unique: number };
 type FileShape = {
   version: 1;
   days: Record<string, DayStats>;
+  /** Visits per source, for the whole campaign. */
+  sources?: Record<string, number>;
   answers: Answer[];
   /** When the last daily report went out. */
   lastReportAt?: string;
@@ -82,8 +92,11 @@ function change<T>(fn: (data: FileShape) => T): Promise<T> {
   return run;
 }
 
-export function recordVisit(firstToday: boolean): Promise<void> {
+export function recordVisit(firstToday: boolean, source?: string): Promise<void> {
   return change((d) => {
+    const src = source || "direct";
+    d.sources ||= {};
+    d.sources[src] = (d.sources[src] || 0) + 1;
     const k = dayKey(new Date());
     const day = (d.days[k] ||= { visits: 0, unique: 0 });
     day.visits++;
@@ -91,20 +104,50 @@ export function recordVisit(firstToday: boolean): Promise<void> {
   });
 }
 
-export function recordChoice(choices: string[], other?: string): Promise<string> {
+export type Origin = { source?: string; referredBy?: string };
+
+export function recordChoice(choices: string[], other?: string, origin: Origin = {}): Promise<string> {
   return change((d) => {
     const id = randomBytes(9).toString("hex");
-    d.answers.push({ id, at: new Date().toISOString(), choices, other: other || undefined });
+    d.answers.push({
+      id,
+      at: new Date().toISOString(),
+      choices,
+      other: other || undefined,
+      source: origin.source || undefined,
+      referredBy: origin.referredBy || undefined,
+    });
     return id;
   });
 }
 
+/** Short, unambiguous share codes: no 0/o, 1/l/i. */
+const CODE_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+function newCode(taken: Set<string>): string {
+  for (;;) {
+    const bytes = randomBytes(6);
+    const code = [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+    if (!taken.has(code)) return code;
+  }
+}
+
+/** Is this a share code some participant actually holds? */
+export async function codeExists(code: string): Promise<boolean> {
+  await queue;
+  return (await load()).answers.some((a) => a.refCode === code);
+}
+
 /** Marks a step-1 choice as finished. Returns it, or null for an unknown id. */
-export function completeChoice(id: string): Promise<Answer | null> {
+/** Marks a step-1 choice as finished and gives it a share code. Returns it,
+ *  or null for an unknown id. */
+export function completeChoice(id: string, origin: Origin = {}): Promise<Answer | null> {
   return change((d) => {
     const a = d.answers.find((x) => x.id === id);
     if (!a) return null;
     a.completedAt ||= new Date().toISOString();
+    a.source ||= origin.source || undefined;
+    a.referredBy ||= origin.referredBy || undefined;
+    a.refCode ||= newCode(new Set(d.answers.map((x) => x.refCode).filter(Boolean) as string[]));
     return { ...a };
   });
 }

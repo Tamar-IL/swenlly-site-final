@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { submitSchema } from "@/lib/survey/schema";
-import { completeChoice, recordChoice } from "@/lib/survey/store";
+import { completeChoice, recordChoice, codeExists, type Answer } from "@/lib/survey/store";
 import { describeChoices } from "@/lib/survey/options";
 import { ensureSurveyReportLoop } from "@/lib/survey/report";
 import { addSubscriber } from "@/lib/mailerlite";
 import { notifySurveySubmission, sendSurveyThanks } from "@/lib/resend";
 
+const SITE = process.env.SITE_URL || "https://swenlly.com";
 const LOST = "לא הצלחנו לקלוט את התשובה. אפשר לנסות שוב בעוד רגע, או לכתוב לנו ל־info@swenlly.com.";
 
 // Step 2: contact details. Goes to MailerLite (the survey's group), to the
@@ -37,29 +38,52 @@ export async function POST(req: Request) {
 
   // Mark the step-1 answer finished, so the report does not list it as
   // abandoned. If step 1 never reached us, record the answer now instead.
+  const referredBy = d.ref && (await codeExists(d.ref)) ? d.ref : undefined;
+  const origin = { source: d.src || (referredBy ? "share" : undefined), referredBy };
+  let done: Answer | null = null;
   try {
-    const done = d.answerId ? await completeChoice(d.answerId) : null;
-    if (!done) {
-      const id = await recordChoice(d.choices, d.other || undefined);
-      await completeChoice(id);
-    }
+    done = d.answerId ? await completeChoice(d.answerId, origin) : null;
+    if (!done) done = await completeChoice(await recordChoice(d.choices, d.other || undefined, origin), origin);
   } catch (err) {
     console.error("[survey] count not updated", err);
   }
+  // The participant's own share link: every friend who answers through it is
+  // another entry in the draw. Without a code (the store failed) there is no
+  // link to give, and the thank-you simply leaves it out.
+  const code = done?.refCode;
+  const shareUrl = code ? `${SITE}/he/survey?ref=${code}` : undefined;
+  const cameVia = done?.referredBy ? `שיתוף של ${done.referredBy}` : done?.source || origin.source || "ישיר";
 
   const choice = describeChoices(d.choices, d.other || undefined);
   const name = d.name || undefined;
   const phone = d.phone || undefined;
 
-  const subscribed = await addSubscriber({ email: d.email, name, phone, choice });
+  const subscribed = await addSubscriber({
+    email: d.email,
+    name,
+    phone,
+    choice,
+    refCode: code,
+    referredBy: done?.referredBy,
+    source: done?.source || origin.source,
+  });
   const [notified] = await Promise.all([
-    notifySurveySubmission({ name, email: d.email, phone, choice, message: d.message || undefined, mailerlite: subscribed }),
-    sendSurveyThanks({ name, email: d.email }),
+    notifySurveySubmission({
+      name,
+      email: d.email,
+      phone,
+      choice,
+      message: d.message || undefined,
+      mailerlite: subscribed,
+      refCode: code,
+      cameVia,
+    }),
+    sendSurveyThanks({ name, email: d.email, shareUrl }),
   ]);
 
   if (!subscribed && !notified) {
     console.error("[survey] LOST — MailerLite and email both failed", { choice });
     return NextResponse.json({ ok: false, error: LOST }, { status: 502 });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, shareUrl });
 }

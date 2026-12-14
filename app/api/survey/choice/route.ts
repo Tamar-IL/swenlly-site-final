@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { choiceSchema } from "@/lib/survey/schema";
-import { recordChoice } from "@/lib/survey/store";
+import { recordChoice, codeExists } from "@/lib/survey/store";
 import { ensureSurveyReportLoop } from "@/lib/survey/report";
 
 // Step 1: the visitor picked their konzim. Saved as counts only, so a choice
@@ -22,7 +22,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: parsed.error.issues[0]?.message || "בקשה לא תקינה" }, { status: 400 });
   }
   try {
-    const id = await recordChoice(parsed.data.choices, parsed.data.other || undefined);
+    const { choices, other, src, ref } = parsed.data;
+    // A share code only counts if someone really holds it.
+    const referredBy = ref && (await codeExists(ref)) ? ref : undefined;
+    const id = await recordChoice(choices, other || undefined, {
+      source: src || (referredBy ? "share" : undefined),
+      referredBy,
+    });
     return NextResponse.json({ ok: true, id });
   } catch (err) {
     // Never block the visitor over a counter: step 2 still sends everything.

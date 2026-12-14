@@ -7,10 +7,18 @@ const API = "https://connect.mailerlite.com/api";
 /** The survey's group in MailerLite: "סקר העסקים | דצמבר 26". */
 export const SURVEY_GROUP_ID = process.env.MAILERLITE_SURVEY_GROUP_ID || "206786294663087506";
 
-/** Custom field holding what the person chose, so a later campaign can be sent
- *  to everyone who asked for a given konz. Created on first use if missing. */
-const CHOICE_FIELD_NAME = "Survey konz";
-const CHOICE_FIELD_KEY = "survey_konz";
+/** Custom fields the survey fills, created on first use if missing:
+ *  - what the person chose, so a later campaign can go to everyone who asked
+ *    for a given konz;
+ *  - their own share code, who referred them, and where they came from, so
+ *    the draw's extra entries can be checked from MailerLite too. */
+const FIELDS = [
+  { key: "survey_konz", name: "Survey konz" },
+  { key: "survey_ref_code", name: "Survey ref code" },
+  { key: "survey_referred_by", name: "Survey referred by" },
+  { key: "survey_source", name: "Survey source" },
+] as const;
+type FieldKey = (typeof FIELDS)[number]["key"];
 
 function key(): string | null {
   return process.env.MAILERLITE_API_KEY?.trim() || null;
@@ -28,25 +36,27 @@ async function call(pathname: string, init: RequestInit = {}): Promise<Response>
   });
 }
 
-let fieldReady: Promise<boolean> | null = null;
+let fieldsReady: Promise<Set<FieldKey>> | null = null;
 
-async function ensureChoiceField(): Promise<boolean> {
+/** Which of our fields exist in the account (creating the missing ones). */
+async function ensureFields(): Promise<Set<FieldKey>> {
+  const ready = new Set<FieldKey>();
   try {
-    const res = await call(`/fields?limit=100&filter[keyword]=${encodeURIComponent("konz")}`);
+    const res = await call(`/fields?limit=100&filter[keyword]=${encodeURIComponent("survey")}`);
     if (res.ok) {
       const body = (await res.json()) as { data?: { key?: string }[] };
-      if (body.data?.some((f) => f.key === CHOICE_FIELD_KEY)) return true;
+      for (const f of body.data || []) if (FIELDS.some((x) => x.key === f.key)) ready.add(f.key as FieldKey);
     }
-    const made = await call("/fields", {
-      method: "POST",
-      body: JSON.stringify({ name: CHOICE_FIELD_NAME, type: "text" }),
-    });
-    if (!made.ok) console.error("[mailerlite] could not create the choice field", made.status, await made.text());
-    return made.ok;
+    for (const f of FIELDS) {
+      if (ready.has(f.key)) continue;
+      const made = await call("/fields", { method: "POST", body: JSON.stringify({ name: f.name, type: "text" }) });
+      if (made.ok) ready.add(f.key);
+      else console.error("[mailerlite] could not create field", f.key, made.status, await made.text());
+    }
   } catch (err) {
     console.error("[mailerlite] field check failed", err);
-    return false;
   }
+  return ready;
 }
 
 export function mailerliteConfigured(): boolean {
@@ -58,23 +68,32 @@ export async function addSubscriber(s: {
   name?: string;
   phone?: string;
   choice?: string;
+  refCode?: string;
+  referredBy?: string;
+  source?: string;
   groupId?: string;
 }): Promise<boolean> {
   if (!key()) {
     console.warn("[mailerlite] MAILERLITE_API_KEY not set — subscriber skipped");
     return false;
   }
-  // Retried on the next signup if it failed, rather than cached as a failure.
-  fieldReady ||= ensureChoiceField().then((ok) => {
-    if (!ok) fieldReady = null;
+  // Retried on the next signup if a field could not be made.
+  fieldsReady ||= ensureFields().then((ok) => {
+    if (ok.size < FIELDS.length) fieldsReady = null;
     return ok;
   });
-  const withChoice = await fieldReady;
+  const ready = await fieldsReady;
 
   const fields: Record<string, string> = {};
   if (s.name) fields.name = s.name;
   if (s.phone) fields.phone = s.phone;
-  if (s.choice && withChoice) fields[CHOICE_FIELD_KEY] = s.choice.slice(0, 1000);
+  const custom: Partial<Record<FieldKey, string | undefined>> = {
+    survey_konz: s.choice?.slice(0, 1000),
+    survey_ref_code: s.refCode,
+    survey_referred_by: s.referredBy,
+    survey_source: s.source,
+  };
+  for (const [k, v] of Object.entries(custom)) if (v && ready.has(k as FieldKey)) fields[k] = v;
 
   try {
     const res = await call("/subscribers", {
