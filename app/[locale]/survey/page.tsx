@@ -114,7 +114,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       </div>
 
       {/* FOOTER */}
-      <footer className="sv-foot sv-pre">
+      <footer className="sv-foot">
         <div className="sv-wrap sv-foot-in">
           <img src="/brand/swenlly-logo-ai-white.webp" alt="swenlly.AI" className="sv-logo sm" />
           <div className="sv-foot-links">
