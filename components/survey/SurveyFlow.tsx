@@ -3,15 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { SURVEY_OPTIONS, MAX_CHOICES } from "@/lib/survey/options";
 import { Turnstile, type TurnstileHandle } from "../Turnstile";
-import { Confetti } from "./Confetti";
 
 type Step = "pick" | "details" | "done";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each card gets its own colour, so the list reads as a playful board. */
-const TONES = ["green", "violet", "orange", "sky", "pink", "yellow", "teal", "coral"];
 
 export function SurveyFlow() {
   const [step, setStep] = useState<Step>("pick");
@@ -19,7 +16,6 @@ export function SurveyFlow() {
   const [other, setOther] = useState("");
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [nudge, setNudge] = useState<string | null>(null);
-  const [shake, setShake] = useState(false);
 
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -60,8 +56,6 @@ export function SurveyFlow() {
 
   function bump(msg: string) {
     setNudge(msg);
-    setShake(true);
-    setTimeout(() => setShake(false), 500);
   }
 
   function toggle(id: string) {
@@ -79,7 +73,7 @@ export function SurveyFlow() {
   }
 
   async function goDetails() {
-    if (!choices.length) return bump("בחרו לפחות קונץ אחד 🙂");
+    if (!choices.length) return bump("נא לבחור לפחות קונץ אחד");
     if (choices.includes("other") && !other.trim()) {
       otherRef.current?.focus();
       return bump("ספרו לנו בכמה מילים איזה קונץ הייתם רוצים");
@@ -107,7 +101,7 @@ export function SurveyFlow() {
     e.preventDefault();
     if (busy) return;
     if (!emailOk) {
-      setError(email.trim() ? "כתובת האימייל לא נראית תקינה" : "לאן נשלח את הבשורה? נא למלא אימייל 🙂");
+      setError(email.trim() ? "כתובת האימייל לא נראית תקינה" : "נא למלא כתובת אימייל");
       emailRef.current?.focus();
       return;
     }
@@ -160,7 +154,7 @@ export function SurveyFlow() {
         <div className="sv-steplabels">
           <span className={step === "pick" ? "on" : "ok"}>1 · בוחרים קונץ</span>
           <span className={step === "details" ? "on" : step === "done" ? "ok" : ""}>2 · איך נמצא אותך</span>
-          <span className={step === "done" ? "on" : ""}>🎉 בהצלחה!</span>
+          <span className={step === "done" ? "on" : ""}>3 · סיום</span>
         </div>
       </div>
 
@@ -169,7 +163,7 @@ export function SurveyFlow() {
         <div className="sv-pane" key="pick">
           <div className="sv-pane-head">
             <h2 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהן):</h2>
-            <span className={`sv-count ${choices.length ? "has" : ""} ${shake ? "shake" : ""}`}>
+            <span className={`sv-count ${choices.length ? "has" : ""}`}>
               {choices.length ? `נבחרו ${choices.length} מתוך ${MAX_CHOICES}` : `אפשר לבחור עד ${MAX_CHOICES}`}
             </span>
           </div>
@@ -181,23 +175,19 @@ export function SurveyFlow() {
                 <button
                   key={o.id}
                   type="button"
-                  className={`sv-opt t-${TONES[i % TONES.length]} ${on ? "on" : ""} ${o.id === "other" ? "is-other" : ""}`}
+                  className={`sv-opt ${on ? "on" : ""} ${o.id === "other" ? "is-other" : ""}`}
                   aria-pressed={on}
                   onClick={() => toggle(o.id)}
-                  style={{ animationDelay: `${i * 55}ms` }}
                 >
-                  <span className="sv-emo" aria-hidden="true">
-                    {o.emoji}
+                  <span className="sv-num" aria-hidden="true">
+                    {i + 1}
                   </span>
                   <span className="sv-opt-t">
-                    <span className="sv-num" aria-hidden="true">
-                      {i + 1}.
-                    </span>{" "}
                     {o.lead && <b>{o.lead} </b>}
                     {o.text}
                   </span>
                   <span className="sv-check" aria-hidden="true">
-                    ✓
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </span>
                 </button>
               );
@@ -206,7 +196,7 @@ export function SurveyFlow() {
 
           {choices.includes("other") && (
             <div className="sv-other">
-              <label htmlFor="sv-other">איזה קונץ היית רוצה? ✨</label>
+              <label htmlFor="sv-other">איזה קונץ היית רוצה?</label>
               <textarea
                 id="sv-other"
                 ref={otherRef}
@@ -245,7 +235,7 @@ export function SurveyFlow() {
               const o = SURVEY_OPTIONS.find((x) => x.id === c)!;
               return (
                 <span key={c} className="sv-pick">
-                  {o.emoji} {c === "other" ? other.trim().slice(0, 40) || o.text : o.label}
+                  {c === "other" ? other.trim().slice(0, 40) || o.text : o.label}
                 </span>
               );
             })}
@@ -288,7 +278,7 @@ export function SurveyFlow() {
           </div>
 
           <button type="button" className={`sv-msg-toggle ${hasMsg ? "on" : ""}`} onClick={() => setHasMsg(!hasMsg)}>
-            💬 יש לי משהו להגיד {hasMsg ? "−" : "+"}
+            יש לי משהו להגיד {hasMsg ? "−" : "+"}
           </button>
           {hasMsg && (
             <label className="sv-field wide sv-msg">
@@ -307,7 +297,7 @@ export function SurveyFlow() {
               }}
             />
             <span className="sv-box-ic" aria-hidden="true">
-              ✓
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             </span>
             <span>
               אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל (
@@ -349,7 +339,7 @@ export function SurveyFlow() {
               <span aria-hidden="true">→</span> הקודם
             </button>
             <button type="submit" className={`sv-btn ${ready ? "live" : "dim"}`} disabled={busy}>
-              {busy ? "שולחים…" : "שליחה"} {!busy && <span aria-hidden="true">🚀</span>}
+              {busy ? "שולחים…" : "שליחה"}
             </button>
           </div>
         </form>
@@ -358,13 +348,17 @@ export function SurveyFlow() {
       {/* DONE */}
       {step === "done" && (
         <div className="sv-pane sv-done" key="done">
-          <Confetti />
           <div className="sv-done-ic" aria-hidden="true">
-            🎉
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </div>
           <h2 className="sv-h2b">קיבלנו את הבחירה שלך!</h2>
           <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן בתוצאות ובזוכה.</p>
-          <p className="sv-done-s">בהצלחה בהגרלה 🍀</p>
+          <div className="sv-done-more">
+            <p>בינתיים, אפשר להכיר אותנו קצת יותר:</p>
+            <a href="/he/services" className="sv-btn live">
+              לשירותים של סוונלי <span aria-hidden="true">←</span>
+            </a>
+          </div>
         </div>
       )}
     </div>

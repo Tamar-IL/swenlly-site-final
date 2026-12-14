@@ -9,17 +9,17 @@ export const MAX_CHOICES = 3;
 
 /** `text` is shown on the page exactly as written. `label` is a short name for
  *  the owner's emails and the daily report; it is never shown to visitors. */
-export type SurveyOption = { id: string; label: string; lead?: string; text: string; emoji: string };
+export type SurveyOption = { id: string; label: string; lead?: string; text: string };
 
 export const SURVEY_OPTIONS: SurveyOption[] = [
-  { id: "payments", emoji: "💳", label: "תזכורן תשלומים", lead: "תזכורן תשלומים:", text: "תשלום של לקוח נכשל? המערכת שולחת לו תזכורת לבד." },
-  { id: "files", emoji: "📂", label: "שיתוף קבצים לאינטרנט חסום", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
-  { id: "quotes", emoji: "🧾", label: "הצעות מחיר אוטומטיות", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
-  { id: "mailing", emoji: "📬", label: "רשימת תפוצה אוטומטית", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
-  { id: "secretary", emoji: "🤖", label: "מזכירה AI", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
-  { id: "landing", emoji: "🚀", label: "דף נחיתה לעסק", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
-  { id: "appointments", emoji: "📅", label: "תורים ופגישות", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
-  { id: "other", emoji: "✨", label: "קונץ אחר", text: "אני רוצה קונץ אחר" },
+  { id: "payments", label: "תזכורן תשלומים", lead: "תזכורן תשלומים:", text: "תשלום של לקוח נכשל? המערכת שולחת לו תזכורת לבד." },
+  { id: "files", label: "שיתוף קבצים לאינטרנט חסום", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
+  { id: "quotes", label: "הצעות מחיר אוטומטיות", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
+  { id: "mailing", label: "רשימת תפוצה אוטומטית", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
+  { id: "secretary", label: "מזכירה AI", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
+  { id: "landing", label: "דף נחיתה לעסק", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
+  { id: "appointments", label: "תורים ופגישות", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
+  { id: "other", label: "קונץ אחר", text: "אני רוצה קונץ אחר" },
 ];
 
 export const OPTION_IDS = SURVEY_OPTIONS.map((o) => o.id);

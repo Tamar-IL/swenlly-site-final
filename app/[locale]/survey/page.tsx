@@ -29,11 +29,6 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
   return (
     <div className="sv">
       <VisitPing />
-      <div className="sv-blobs" aria-hidden="true">
-        <i className="b1" />
-        <i className="b2" />
-        <i className="b3" />
-      </div>
 
       <header className="sv-top wrap">
         <img src="/brand/swenlly-logo-ai-white.webp" alt="swenlly.AI" className="sv-logo" />
@@ -42,7 +37,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       {/* ── HERO ───────────────────────────────────────── */}
       <section className="sv-hero wrap">
         <span className="sv-chip">
-          <span className="sv-dot" /> סקר קצר · דקה אחת · פרס אמיתי
+          <span className="sv-dot" /> סקר קצר · דקה אחת
         </span>
         <h1 className="sv-h1">
           סקר העסקים הגדול <span className="sv-grad">וקונץ במתנה:</span>
@@ -57,16 +52,9 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         </div>
 
         <a href="#question" className="sv-cta">
-          לענות על השאלה <span aria-hidden="true">↓</span>
+          לענות לסקר <span aria-hidden="true">↓</span>
         </a>
 
-        <div className="sv-floaters" aria-hidden="true">
-          <span>⚡</span>
-          <span>🤖</span>
-          <span>🎁</span>
-          <span>📅</span>
-          <span>💡</span>
-        </div>
       </section>
 
       {/* ── HOW IT WORKS ───────────────────────────────── */}
@@ -89,7 +77,9 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       <section className="sv-get wrap">
         <div className="sv-get-grid">
           <div className="sv-card c-green">
-            <span className="sv-ico" aria-hidden="true">🏆</span>
+            <span className="sv-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg>
+            </span>
             <h2 className="sv-h3">מה יוצא לך מזה</h2>
             <p>
               את הקונץ שיככב בראש הרשימה, זה שהכי הרבה בעלי עסקים יבקשו, אני אפתח בפועל. כל מי שביקש אותו
@@ -97,14 +87,18 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
             </p>
           </div>
           <div className="sv-card c-pink">
-            <span className="sv-ico" aria-hidden="true">🎁</span>
+            <span className="sv-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/></svg>
+            </span>
             <h2 className="sv-h3">ויש גם הגרלה</h2>
             <p>
-              לאחד מהמשתתפים ניתן את הקונץ <b className="sv-mark m-pink">חינם לגמרי, לשנה שלמה</b>.
+              לאחד מהמשתתפים ניתן את הקונץ <b className="sv-mark">חינם לגמרי, לשנה שלמה</b>.
             </p>
           </div>
           <div className="sv-card c-sky">
-            <span className="sv-ico" aria-hidden="true">👋</span>
+            <span className="sv-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
             <h2 className="sv-h3">מי אנחנו?</h2>
             <p>
               סוונלי, מפתחים קונצים ממוחשבים ומערכות לעסקים. אנחנו לוקחים את המשימות המעצבנות האלה, שאוכלות
@@ -133,13 +127,13 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
           <img src="/brand/swenlly-logo-ai-white.webp" alt="swenlly.AI" className="sv-logo sm" />
           <div className="sv-foot-links">
             <a href="mailto:info@swenlly.com">
-              <span aria-hidden="true">✉️</span> info@swenlly.com
+              info@swenlly.com
             </a>
             <a href="tel:0548568066">
-              <span aria-hidden="true">📞</span> <span className="lat">054-8568066</span>
+              <span className="lat">054-8568066</span>
             </a>
             <Link href="/he/booking">
-              <span aria-hidden="true">📅</span> לקביעת שיחת ייעוץ
+              לקביעת שיחת ייעוץ
             </Link>
           </div>
           <Link href="/he/privacy" className="sv-foot-legal">
