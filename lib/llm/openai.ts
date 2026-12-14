@@ -39,13 +39,14 @@ function toOpenAITools(): ChatCompletionTool[] {
  */
 export async function runOpenAIAgent(
   history: ChatMessage[],
-  locale: string
+  locale: string,
+  page: "site" | "survey" = "site"
 ): Promise<string> {
   const client = new OpenAI(); // reads OPENAI_API_KEY
 
   // OpenAI takes the system prompt as the first message rather than a field.
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: systemPrompt(locale) },
+    { role: "system", content: systemPrompt(locale, page) },
     ...history.map((m) => ({ role: m.role, content: m.content })),
   ];
 

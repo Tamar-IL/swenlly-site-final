@@ -3,6 +3,8 @@ import { ensureReminderLoop } from "@/lib/reminders";
 import { hebcalStatus } from "@/lib/hebcal";
 import { busyStatus } from "@/lib/google-calendar";
 import { ensureTranscriptLoop, transcriptStatus } from "@/lib/agent-transcripts";
+import { ensureSurveyReportLoop } from "@/lib/survey/report";
+import { mailerliteConfigured } from "@/lib/mailerlite";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,8 @@ export function GET() {
   // Same reasoning for the transcript sweep: a conversation that ended just
   // before a quiet spell still gets emailed.
   ensureTranscriptLoop();
+  // And the survey's 21:00 daily report.
+  ensureSurveyReportLoop();
 
   const provider = (process.env.LLM_PROVIDER || "anthropic").toLowerCase().trim();
   const usingOpenAI = ["openai", "gpt", "chatgpt"].includes(provider);
@@ -73,6 +77,8 @@ export function GET() {
       turnstileSitekeyInBuild: sitekey || "NOT BAKED IN — rebuild with it set",
       // false means bookings are confirmed without a Google Meet link.
       googleMeet: google,
+      // false means survey answers are NOT reaching the MailerLite group.
+      mailerlite: mailerliteConfigured(),
     },
     // degraded:true means the container could not reach hebcal.com, so only
     // Shabbat is being blocked and every chag is bookable. Nothing else shows

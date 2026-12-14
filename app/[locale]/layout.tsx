@@ -9,6 +9,7 @@ import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/widgets/ChatWidget";
 import { CookieBanner } from "@/components/widgets/CookieBanner";
 import { OrgJsonLd } from "@/components/JsonLd";
+import { SiteChrome } from "@/components/SiteChrome";
 
 const REVEAL_SCRIPT = "(function(){try{var d=document,e=d.querySelectorAll('.reveal');if(!e.length||!('IntersectionObserver' in window))return;var vh=window.innerHeight||d.documentElement.clientHeight,b=[],i,el;for(i=0;i<e.length;i++){el=e[i];if(el.getBoundingClientRect().top>vh*0.9){el.className+=' pending';b.push(el);}}if(!b.length)return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.08});for(i=0;i<b.length;i++)io.observe(b[i]);setTimeout(function(){for(var j=0;j<b.length;j++)b[j].classList.add('in');},4000);}catch(x){}})();";
 
@@ -77,9 +78,13 @@ export default async function LocaleLayout({
       </head>
       <body>
         <ContentProvider locale={locale} content={content}>
-          <Nav locale={locale} content={content} />
+          <SiteChrome>
+            <Nav locale={locale} content={content} />
+          </SiteChrome>
           <main>{children}</main>
-          <Footer locale={locale} content={content} />
+          <SiteChrome>
+            <Footer locale={locale} content={content} />
+          </SiteChrome>
           <ChatWidget />
           <CookieBanner />
           <OrgJsonLd />

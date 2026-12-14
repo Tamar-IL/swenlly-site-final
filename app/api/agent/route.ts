@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const reply = await runAgent(data.messages, data.locale);
+    const reply = await runAgent(data.messages, data.locale, data.page);
     // Hold the conversation in memory; it is emailed as one transcript once the
     // person stops typing, rather than a message at a time.
     recordTurn(data.sessionId, data.locale, data.messages, reply);

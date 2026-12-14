@@ -17,7 +17,8 @@ export function anthropicConfigured(): boolean {
  */
 export async function runAnthropicAgent(
   history: ChatMessage[],
-  locale: string
+  locale: string,
+  page: "site" | "survey" = "site"
 ): Promise<string> {
   const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 
@@ -31,7 +32,7 @@ export async function runAnthropicAgent(
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: 1024,
-      system: systemPrompt(locale),
+      system: systemPrompt(locale, page),
       tools: TOOLS,
       messages,
     });

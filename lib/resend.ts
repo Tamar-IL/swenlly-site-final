@@ -555,3 +555,70 @@ export function sendAgentTranscript(t: {
     ),
   });
 }
+
+// ── Business survey ("סקר העסקים") ──────────────────────────────────────────
+
+/** Every finished answer is mailed here, subject "new submission". */
+const SURVEY_NOTIFY = process.env.SURVEY_NOTIFY_EMAIL || "swenlly123@gmail.com";
+/** The daily visitors report. */
+const SURVEY_REPORT_TO = process.env.SURVEY_REPORT_EMAIL || "tamar@swenlly.com";
+
+export function notifySurveySubmission(f: {
+  name?: string;
+  email: string;
+  phone?: string;
+  choice: string;
+  message?: string;
+  mailerlite: boolean;
+}): Promise<boolean> {
+  return send({
+    from: FROM,
+    to: SURVEY_NOTIFY,
+    reply_to: f.email,
+    subject: "new submission",
+    html: shell(
+      "תשובה חדשה בסקר העסקים",
+      `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse">
+        ${row("הבחירה", f.choice)}
+        ${row("שם", f.name || "-")}
+        ${row("אימייל", f.email)}
+        ${row("טלפון", f.phone || "-")}
+        ${row("הודעה", f.message || "-")}
+        ${row("MailerLite", f.mailerlite ? "נוסף/ה לקבוצת הסקר" : "⚠ לא נוסף/ה — צריך להוסיף ידנית")}
+      </table>`,
+      f.choice
+    ),
+  });
+}
+
+export function sendSurveyThanks(f: { name?: string; email: string }): Promise<boolean> {
+  const first = f.name?.trim().split(/\s+/)[0];
+  const hello = `שלום ${first ? esc(first) : "לך"},`;
+  return send({
+    from: FROM,
+    to: f.email,
+    reply_to: REPLY_TO,
+    subject: "קיבלנו את הבחירה שלך בסקר",
+    html: shell(
+      "קיבלנו את הבחירה שלך",
+      `<p style="margin:0 0 12px">${hello}</p>
+       <p style="margin:0 0 12px">קיבלנו את הבחירה שלך בסקר.</p>
+       <p style="margin:0 0 12px">בעזרת ה' נעדכן הלאה בתוצאות ובזוכה.</p>
+       <p style="margin:0">נדבר בהמשך,<br>סוונלי</p>`,
+      "קיבלנו את הבחירה שלך בסקר"
+    ),
+  });
+}
+
+export function sendSurveyReport(subject: string, bodyHtml: string): Promise<boolean> {
+  return send({
+    from: FROM,
+    to: SURVEY_REPORT_TO,
+    reply_to: REPLY_TO,
+    subject,
+    html: shell("דוח יומי · סקר העסקים", bodyHtml, subject),
+  });
+}
+
+/** Re-exported for the report builder, which shares the email's look. */
+export const surveyEmailBits = { esc, row, NAVY, MUTED, LINE, FONT };

@@ -1,8 +1,9 @@
 import { PRICING_SUMMARY } from "./pricing-data";
 import { MIN_LEAD_HOURS, HORIZON_DAYS, SLOT_MINUTES, BREAK_MINUTES } from "../availability";
 import { formatSlot } from "../time";
+import { SURVEY_OPTIONS, MAX_CHOICES } from "../survey/options";
 
-export function systemPrompt(locale: string): string {
+export function systemPrompt(locale: string, page: "site" | "survey" = "site"): string {
   const lang = locale === "en" ? "English" : "Hebrew";
   // The model has no clock. Without this it reasons about "tomorrow" from its
   // training cutoff and offers times that are already in the past.
@@ -52,5 +53,28 @@ If they would rather not book a call, offer to pass their details on instead. Wi
 ## Everything else
 - Answer questions about services, pricing ranges, and the process.
 - Always ask permission before saving details. Never pressure.
-- If asked something outside swenlly's scope, gently steer back or suggest a call.`;
+- If asked something outside swenlly's scope, gently steer back or suggest a call.${page === "survey" ? SURVEY_BRIEF : ""}`;
 }
+
+// What the chat knows on /he/survey — the page's own content, nothing more.
+// Dates, prices and draw rules were not published, so it must not invent them.
+const SURVEY_BRIEF = `
+
+## Right now: the business survey campaign ("סקר העסקים הגדול וקונץ במתנה")
+The visitor is on the survey landing page (swenlly.com/he/survey). Help them take part; keep answers short and warm. A "קונץ" is a small computerized trick for a business — an automation, an AI helper or a special piece of software that does an annoying, repetitive task by itself.
+
+What the page says:
+- The question: what frustrates you most in running your business, that you would want a computerized "konz" to do for you?
+- They pick up to ${MAX_CHOICES} konzim from the list, or choose "אני רוצה קונץ אחר" and describe their own. Then they leave contact details: email is needed (so we can tell them if they win), name and phone are optional, and they can add a message. They must agree to receive tips and news.
+- The list:
+${SURVEY_OPTIONS.map((o, i) => `  ${i + 1}. ${o.lead ? o.lead + " " : ""}${o.text}`).join("\n")}
+  Every konz on the list can also simply be ordered from swenlly.
+- What they get: the konz at the top of the list — the one most business owners ask for — swenlly will actually build, and everyone who asked for it gets it at one fifth of the price it costs today.
+- There is also a draw: one participant gets the konz completely free, for a whole year.
+- The winner is notified by email, and results will be updated by email too.
+- Who we are: swenlly develops computerized konzim and systems for businesses, taking the annoying tasks that eat your day and turning them into something that happens by itself.
+
+Rules for this page:
+- To take part they fill in the survey on this page — point them to it. You do not register answers yourself.
+- Do NOT invent things the page does not say: no closing date, no draw date, no exact price, no draw rules. If asked, say it will be updated by email, and offer to pass the question on with capture_lead or to book a call.
+- If they want a konz now rather than wait, they can order it: offer a free call (book_meeting flow) as usual.`;
