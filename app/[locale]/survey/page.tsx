@@ -29,18 +29,8 @@ const Chevron = () => (
   </svg>
 );
 
-/** The campaign's orange starburst. */
-const Burst = () => (
-  <svg className="sv-burst" viewBox="0 0 100 100" aria-hidden="true">
-    <g stroke="#ff7a1a" strokeWidth="9" strokeLinecap="round">
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = (i * Math.PI) / 6;
-        return <line key={i} x1={50 + 14 * Math.cos(a)} y1={50 + 14 * Math.sin(a)} x2={50 + 42 * Math.cos(a)} y2={50 + 42 * Math.sin(a)} />;
-      })}
-    </g>
-    <circle cx="50" cy="50" r="15" fill="#ff8a2a" />
-  </svg>
-);
+/** The campaign's starburst. */
+const Burst = () => <img src="/brand/survey-burst-3d.webp" alt="" className="sv-burst" aria-hidden="true" />;
 
 /** The campaign's blue light streaks, behind everything. */
 const Neon = () => (
@@ -60,8 +50,8 @@ const Neon = () => (
       "M1500 1900 C 1260 2000, 1300 2240, 1540 2380",
     ].map((d, i) => (
       <g key={i}>
-        <path d={d} stroke="#1f6bff" strokeWidth={i % 2 ? 10 : 16} fill="none" filter="url(#svGlow)" opacity=".75" />
-        <path d={d} stroke="#8fc2ff" strokeWidth={i % 2 ? 1.5 : 2.5} fill="none" opacity=".9" />
+        <path d={d} stroke="#1f6bff" strokeWidth={i % 2 ? 6 : 10} fill="none" filter="url(#svGlow)" opacity=".6" />
+        <path d={d} stroke="#8fc2ff" strokeWidth={i % 2 ? 1 : 1.6} fill="none" opacity=".8" />
       </g>
     ))}
   </svg>

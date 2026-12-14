@@ -36,5 +36,5 @@ https://fonts.google.com/specimen/JetBrains+Mono
 
 ## Survey campaign face
 
-`rubik-*-900*.woff2` — Rubik Black (upright and italic, Hebrew and Latin),
+`rubik-*-900*.woff2` — Rubik Black (Hebrew and Latin),
 used only by the survey landing page (`/he/survey`) to match the campaign ads.
