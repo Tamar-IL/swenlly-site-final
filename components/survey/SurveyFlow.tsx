@@ -11,96 +11,146 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** Each konz gets a tinted tile with a two-tone icon: a soft layer of its
- *  colour behind a solid one, and white detail on top. */
-const ICONS: Record<string, { color: string; art: React.ReactNode }> = {
+/** Each konz shows a tiny product screen instead of an icon, in the site's
+ *  ProductUI language: dark panels, grey text bars, one accent colour that
+ *  carries the point (a file going through, a total in ₪, a new subscriber
+ *  joining, an answer being written, a page with its button, a booked day). */
+const B = "#3b3f45"; // text bar
+const B2 = "#2a2d31"; // quiet block
+const PANEL = "#1a1b1d";
+const EDGE = "#2c2f33";
+
+const MINI: Record<string, { acc: string; art: React.ReactNode }> = {
   files: {
-    color: "#5AB8F0",
+    acc: "#5AB8F0",
     art: (
       <>
-        <path opacity=".4" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-        <path d="M3 10h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-        <path d="M12 17.2v-4.6m-2.2 2.1 2.2-2.2 2.2 2.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="10" y="13" width="21" height="27" rx="3.5" fill={B2} />
+        <path d="M24.5 13 31 19.5h-6.5z" fill="#454a52" />
+        <rect x="14.5" y="25" width="11" height="2.4" rx="1.2" fill={B} />
+        <rect x="14.5" y="30" width="7" height="2.4" rx="1.2" fill={B} />
+        <rect x="38" y="20" width="38" height="4.5" rx="2.25" fill={B2} />
+        <rect x="38" y="20" width="27" height="4.5" rx="2.25" fill="#5AB8F0" />
+        <rect x="38" y="30" width="24" height="2.4" rx="1.2" fill={B} />
+        <rect x="38" y="35" width="15" height="2.4" rx="1.2" fill={B} />
+        <circle cx="70" cy="46" r="8" fill="#16212c" stroke="#5AB8F0" strokeOpacity=".5" />
+        <path d="M66.2 46.4a5.4 5.4 0 0 1 7.6 0M68.1 48.6a2.6 2.6 0 0 1 3.8 0" stroke="#5AB8F0" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        <path d="m65.8 41.8 8.4 8.4" stroke="#e8eaed" strokeWidth="1.3" strokeLinecap="round" />
       </>
     ),
   },
   quotes: {
-    color: "#F5B946",
+    acc: "#F5B946",
     art: (
       <>
-        <path opacity=".4" d="M6 2.5h8l4.5 4.5v13a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" />
-        <path d="M14 2.5V7h4.5z" />
-        <rect x="7" y="10" width="7" height="1.6" rx=".8" />
-        <rect x="7" y="13.2" width="5" height="1.6" rx=".8" />
-        <circle cx="16.5" cy="17.5" r="4" />
-        <path d="m14.8 17.6 1.2 1.2 2.2-2.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="13" y="7" width="62" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <rect x="19" y="13" width="20" height="3.2" rx="1.6" fill="#F5B946" />
+        <rect x="59" y="13" width="10" height="3.2" rx="1.6" fill={B2} />
+        <rect x="19" y="22.5" width="26" height="2.4" rx="1.2" fill={B} />
+        <rect x="59" y="22.5" width="10" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="19" y="28.5" width="21" height="2.4" rx="1.2" fill={B} />
+        <rect x="61" y="28.5" width="8" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="19" y="34.5" width="24" height="2.4" rx="1.2" fill={B} />
+        <rect x="60" y="34.5" width="9" height="2.4" rx="1.2" fill="#4c5058" />
+        <path d="M19 41.5h50" stroke={EDGE} />
+        <rect x="19" y="46.5" width="11" height="3" rx="1.5" fill={B} />
+        <text x="69" y="50.6" direction="ltr" textAnchor="end" fontSize="8" fontWeight="700" fill="#F5B946" fontFamily="system-ui, sans-serif">₪4,800</text>
       </>
     ),
   },
   mailing: {
-    color: "#F2709C",
+    acc: "#F2709C",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="5" width="17" height="13" rx="2" />
-        <path d="M2.9 6.3 11 12l8.1-5.7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="18" cy="17" r="4.5" />
-        <path d="M18 15v4m-2-2h4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <circle cx="19" cy="13" r="4" fill={B2} />
+        <rect x="27" y="11.8" width="30" height="2.6" rx="1.3" fill={B} />
+        <circle cx="19" cy="26" r="4" fill={B2} />
+        <rect x="27" y="24.8" width="24" height="2.6" rx="1.3" fill={B} />
+        <rect x="9" y="36" width="70" height="17" rx="8.5" fill="#F2709C" fillOpacity=".14" stroke="#F2709C" strokeOpacity=".55" />
+        <circle cx="19" cy="44.5" r="4.2" fill="#F2709C" />
+        <rect x="27" y="43.2" width="27" height="2.6" rx="1.3" fill="#f6c2d4" />
+        <circle cx="70" cy="44.5" r="4.6" fill="#F2709C" />
+        <path d="M70 42.2v4.6M67.7 44.5h4.6" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
       </>
     ),
   },
   secretary: {
-    color: "#A78BFA",
+    acc: "#A78BFA",
     art: (
       <>
-        <path opacity=".4" d="M4 4.5h12A2.5 2.5 0 0 1 18.5 7v6a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5v-3.5H4A2.5 2.5 0 0 1 1.5 13V7A2.5 2.5 0 0 1 4 4.5z" />
-        <path d="M17.5 8.5 18.6 11l2.4 1.1-2.4 1.1-1.1 2.5-1.1-2.5-2.4-1.1 2.4-1.1z" />
-        <circle cx="6" cy="10" r="1.2" />
-        <circle cx="10" cy="10" r="1.2" />
+        <rect x="9" y="8" width="42" height="13" rx="6.5" fill={B2} />
+        <rect x="15" y="13.3" width="28" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="31" y="25" width="48" height="16" rx="8" fill="#A78BFA" />
+        <rect x="37" y="29.6" width="30" height="2.4" rx="1.2" fill="#fff" fillOpacity=".9" />
+        <rect x="37" y="34.2" width="19" height="2.4" rx="1.2" fill="#fff" fillOpacity=".6" />
+        <path d="M23.5 29l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#A78BFA" />
+        <rect x="9" y="45" width="22" height="10" rx="5" fill={B2} />
+        <circle cx="15" cy="50" r="1.4" fill="#7d828b" />
+        <circle cx="20" cy="50" r="1.4" fill="#7d828b" />
+        <circle cx="25" cy="50" r="1.4" fill="#7d828b" />
       </>
     ),
   },
   landing: {
-    color: "#3DD6C0",
+    acc: "#3DD6C0",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="4" width="19" height="16" rx="2.5" />
-        <path d="M2.5 6.5A2.5 2.5 0 0 1 5 4h14a2.5 2.5 0 0 1 2.5 2.5V8h-19z" />
-        <rect x="5" y="10.5" width="6.5" height="6.5" rx="1.2" />
-        <rect x="13.5" y="10.5" width="5.5" height="1.8" rx=".9" />
-        <rect x="13.5" y="14" width="4" height="1.8" rx=".9" />
+        <rect x="7" y="7" width="74" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <path d="M7 15.5h74" stroke={EDGE} />
+        <circle cx="13" cy="11.3" r="1.5" fill="#44484f" />
+        <circle cx="18" cy="11.3" r="1.5" fill="#44484f" />
+        <circle cx="23" cy="11.3" r="1.5" fill="#44484f" />
+        <rect x="33" y="9.3" width="40" height="4" rx="2" fill={B2} />
+        <rect x="13" y="22" width="30" height="4" rx="2" fill="#e9ebe6" />
+        <rect x="13" y="29.5" width="23" height="2.4" rx="1.2" fill={B} />
+        <rect x="13" y="34" width="27" height="2.4" rx="1.2" fill={B} />
+        <rect x="13" y="41" width="18" height="7.5" rx="3.75" fill="#3DD6C0" />
+        <rect x="50" y="21" width="25" height="30" rx="3.5" fill="#3DD6C0" fillOpacity=".16" />
+        <path d="m52.5 48 7-8.5 5 5.5 3.5-3 5 6z" fill="#3DD6C0" fillOpacity=".75" />
+        <circle cx="68" cy="28" r="2.6" fill="#3DD6C0" />
       </>
     ),
   },
   appointments: {
-    color: "#A5D145",
+    acc: "#A5D145",
     art: (
       <>
-        <rect opacity=".4" x="2.5" y="4.5" width="16" height="15" rx="2.5" />
-        <path d="M2.5 7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 18.5 7v2h-16z" />
-        <rect x="6" y="2.5" width="1.8" height="4" rx=".9" />
-        <rect x="13.2" y="2.5" width="1.8" height="4" rx=".9" />
-        <circle cx="17" cy="17" r="5" />
-        <path d="M17 14.6V17l1.6 1" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="9" y="7" width="70" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <rect x="15" y="12.5" width="18" height="3.2" rx="1.6" fill="#e9ebe6" />
+        <rect x="49" y="10.5" width="24" height="7.5" rx="3.75" fill="#A5D145" fillOpacity=".16" />
+        <circle cx="54" cy="14.25" r="1.9" fill="#A5D145" />
+        <rect x="58" y="13.1" width="11" height="2.3" rx="1.15" fill="#A5D145" />
+        {[0, 1, 2].map((r) =>
+          [0, 1, 2, 3, 4, 5].map((c) =>
+            r === 1 && c === 3 ? null : (
+              <rect key={`${r}${c}`} x={15 + c * 10} y={23 + r * 10.5} width="7.5" height="7.5" rx="2" fill={B2} />
+            )
+          )
+        )}
+        <rect x="44" y="32.5" width="8.5" height="8.5" rx="2.2" fill="#A5D145" />
+        <path d="m45.9 36.8 1.6 1.6 3-3.2" stroke="#10200a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </>
     ),
   },
   other: {
-    color: "#E7E9E3",
+    acc: "#FFD21A",
     art: (
       <>
-        <path opacity=".35" d="M12 1.5v2M4.6 4.6 6 6m13.4-1.4L18 6M2 12h2m16 0h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-        <path d="M12 5.5a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 5.5z" />
-        <rect opacity=".4" x="9.2" y="19.6" width="5.6" height="2" rx="1" />
+        <rect x="9" y="7" width="70" height="50" rx="7" fill="none" stroke="#4a4e55" strokeDasharray="3 3" />
+        <circle cx="44" cy="32" r="10" fill="#FFD21A" fillOpacity=".12" stroke="#FFD21A" strokeOpacity=".6" />
+        <path d="M44 27v10M39 32h10" stroke="#FFD21A" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M64.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#FFD21A" />
+        <circle cx="22" cy="47" r="1.3" fill="#FFD21A" />
       </>
     ),
   },
 };
 
 function Tile({ id }: { id: string }) {
-  const ic = ICONS[id];
+  const m = MINI[id];
   return (
-    <span className="sv-tile" style={{ color: ic.color, background: `${ic.color}1A` }} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="currentColor">{ic.art}</svg>
+    <span className="sv-tile" style={{ ["--acc" as string]: m.acc }} aria-hidden="true">
+      <svg viewBox="0 0 88 64">{m.art}</svg>
     </span>
   );
 }
@@ -258,7 +308,7 @@ export function SurveyFlow() {
   return (
     <>
     {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>}
-    <div ref={box} className={step === "done" ? "sv-box is-done" : "sv-box"}>
+    <div ref={box} className={step === "done" ? "sv-box is-done" : step === "details" ? "sv-box is-form" : "sv-box"}>
       {step === "pick" && (
         <div className="sv-pane" key="pick">
 
