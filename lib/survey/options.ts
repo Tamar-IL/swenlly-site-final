@@ -4,15 +4,14 @@
 
 export const SURVEY_SOURCE = "סקר העסקים | דצמבר 26";
 
-/** Up to this many konzim per answer (the "other" option counts as one). */
-export const MAX_CHOICES = 3;
+/** One konz per answer: picking one moves straight on to the contact step. */
+export const MAX_CHOICES = 1;
 
 /** `text` is shown on the page exactly as written. `label` is a short name for
  *  the owner's emails and the daily report; it is never shown to visitors. */
 export type SurveyOption = { id: string; label: string; lead?: string; text: string };
 
 export const SURVEY_OPTIONS: SurveyOption[] = [
-  { id: "payments", label: "תזכורן תשלומים", lead: "תזכורן תשלומים:", text: "תשלום של לקוח נכשל? המערכת שולחת לו תזכורת לבד." },
   { id: "files", label: "שיתוף קבצים לאינטרנט חסום", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
   { id: "quotes", label: "הצעות מחיר אוטומטיות", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
   { id: "mailing", label: "רשימת תפוצה אוטומטית", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },

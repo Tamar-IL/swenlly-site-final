@@ -3,8 +3,8 @@ import { MAX_CHOICES, OPTION_IDS } from "./options";
 
 const choices = z
   .array(z.string().refine((id) => OPTION_IDS.includes(id), "בחירה לא מוכרת"))
-  .min(1, "נא לבחור לפחות קונץ אחד")
-  .max(MAX_CHOICES, `אפשר לבחור עד ${MAX_CHOICES} קונצים`)
+  .min(1, "נא לבחור קונץ")
+  .max(MAX_CHOICES, "אפשר לבחור קונץ אחד")
   .transform((a) => [...new Set(a)]);
 
 const other = z.string().trim().max(500, "התיאור ארוך מדי — עד 500 תווים").optional().or(z.literal(""));
