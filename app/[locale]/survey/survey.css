@@ -228,3 +228,82 @@ html[data-sv-done] .sv-q{padding-top:8px;min-height:calc(100vh - 140px)}
 .sv-foot{background:#000}
 /* Accent text in the button's yellow */
 .sv-g,.sv-lbl{color:var(--yel)}
+
+/* ───────────────────────────────────────────────────────────────────────
+   Design pass — closer to the ad: deep black with soft blue light in the
+   corners (glow, not lines), a glowing yellow accent, richer neon frames,
+   a glossy yellow pill, and a clearer rhythm between sections.
+   ─────────────────────────────────────────────────────────────────────── */
+.sv{background:
+  radial-gradient(760px 520px at 100% -4%,rgba(45,120,255,.16),transparent 62%),
+  radial-gradient(620px 460px at -6% 22%,rgba(45,120,255,.08),transparent 60%),
+  radial-gradient(700px 520px at 104% 78%,rgba(45,120,255,.07),transparent 60%),
+  #000}
+
+/* hero */
+.sv-hero{padding-top:118px;padding-bottom:88px}
+.sv-g{text-shadow:0 0 34px rgba(255,196,0,.38),0 0 2px rgba(255,210,26,.6)}
+.sv-lead{margin-top:30px}
+.sv-u{text-decoration-thickness:3px;text-underline-offset:9px;text-decoration-color:var(--yel)}
+.sv-hero .sv-neon-box{margin-top:34px;padding:15px 30px}
+.sv-neon-box{border-width:1.5px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 11%,transparent),color-mix(in srgb,var(--c) 2%,transparent));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 10%,transparent),0 0 26px color-mix(in srgb,var(--c) 30%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 10%,transparent)}
+
+/* the glossy yellow pill */
+.sv-cta{background:linear-gradient(180deg,#ffe34d 0%,#ffcc12 55%,#ffbf00 100%);color:#0d0d0d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(170,110,0,.35),0 0 0 1px rgba(255,200,0,.35),0 8px 30px rgba(255,190,0,.28)}
+.sv-cta:hover{background:linear-gradient(180deg,#ffe866 0%,#ffd42e 55%,#ffc61a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(170,110,0,.35),0 0 0 1px rgba(255,200,0,.45),0 10px 38px rgba(255,190,0,.4)}
+.sv-cta:active{transform:translateY(1px)}
+.sv-cta-hero{margin-top:30px}
+.sv-cta-hero svg,.sv-cta-big svg{transition:transform .2s}
+.sv-cta-hero:hover svg,.sv-cta-big:hover svg{transform:translateX(-3px)}
+
+/* section labels: the hairline fades out */
+.sv-lbl{margin-bottom:20px}
+.sv-lbl::after{background:linear-gradient(to left,rgba(61,139,255,.45),rgba(61,139,255,0))}
+
+/* the question */
+.sv-q{padding-top:24px}
+.sv-how{color:var(--fg2)}
+.sv-question{margin:10px 0 34px;max-width:760px}
+.sv-h3{font-size:clamp(16px,1.9vw,18px);font-weight:600;color:var(--fg2);margin-bottom:14px}
+
+/* the survey card: light from above */
+.sv-box:not(.is-done){border-width:1.5px;padding:24px;
+  background:radial-gradient(640px 220px at 50% 0,rgba(61,139,255,.12),transparent 70%),rgba(5,7,12,.92);
+  box-shadow:0 0 0 1px rgba(61,139,255,.08),0 0 34px rgba(61,139,255,.18),0 30px 60px rgba(0,0,0,.5)}
+.sv-opts{gap:9px}
+.sv-opt{padding:13px 16px;border-radius:15px}
+.sv-opt-t{font-size:16px}
+.sv-opt:hover{background:rgba(61,139,255,.06);border-color:rgba(61,139,255,.55);box-shadow:0 0 18px rgba(61,139,255,.12)}
+.sv-tile{width:46px;height:46px;border-radius:13px}
+
+/* what you get: the starburst sits on the frame's edge, as in the ad */
+.sv-get{padding:28px 32px 28px 92px}
+.sv-get .sv-text{max-width:none}
+.sv-get b{color:var(--yel)}
+.sv-burst{left:-44px;width:104px;height:104px;filter:drop-shadow(0 0 18px rgba(255,120,40,.45))}
+
+/* who we are */
+.sv-sec{margin-top:84px}
+
+/* closing call: a lit stage for the button */
+.sv-end{margin-top:96px;padding:56px 24px 60px;border-radius:28px;
+  background:radial-gradient(520px 220px at 50% 62%,rgba(255,196,0,.10),transparent 70%)}
+.sv-end-t{margin-bottom:24px}
+.sv-end-s{margin-top:22px}
+
+.sv-foot{background:transparent}
+
+@media(max-width:600px){
+  .sv-hero{padding-top:104px;padding-bottom:64px}
+  .sv-hero .sv-neon-box{padding:13px 18px}
+  .sv-box:not(.is-done){padding:16px 12px}
+  .sv-opt{padding:12px}
+  .sv-opt-t{font-size:15px}
+  .sv-get{padding:44px 20px 24px;margin-top:44px}
+  .sv-burst{left:auto;right:50%;top:-40px;transform:translateX(50%) rotate(-8deg);width:76px;height:76px}
+  .sv-end{margin-top:72px;padding:40px 8px 48px}
+}

@@ -85,8 +85,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
           <h2 className="sv-lbl">מה יוצא לך מזה</h2>
           <div className="sv-neon-box orange sv-get">
             <Burst />
-          <div className="sv-text sv-marked">
-            <Mark />
+          <div className="sv-text">
             <div>
             <p>
               את הקונץ שיככב בראש הרשימה, זה שהכי הרבה בעלי עסקים יבקשו, נפתח בפועל. כל מי שביקש אותו יקבל{" "}
