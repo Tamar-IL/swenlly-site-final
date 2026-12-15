@@ -11,6 +11,45 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
+/** One small line icon per choice, all in the same ink, so the list reads as
+ *  one set and the eye goes to the words. */
+const ICON: Record<string, React.ReactNode> = {
+  files: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5" /></>,
+  quotes: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>,
+  mailing: <><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6" /></>,
+  secretary: <><path d="M4 5h16v11H9l-5 4z" /><path d="M12 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" /></>,
+  landing: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 13h6M7 16h4" /></>,
+  appointments: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4" /></>,
+  other: <><path d="M12 5v14M5 12h14" /></>,
+};
+
+const Icon = ({ id }: { id: string }) => (
+  <span className="sv-ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {ICON[id]}
+    </svg>
+  </span>
+);
+
+const Check = () => (
+  <span className="sv-check" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  </span>
+);
+
+const Progress = ({ n }: { n: number }) => (
+  <div className="sv-step">
+    <span>
+      שלב {n} מתוך 2
+    </span>
+    <i aria-hidden="true">
+      <b style={{ width: `${n * 50}%` }} />
+    </i>
+  </div>
+);
+
 const Arrow = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -165,9 +204,9 @@ export function SurveyFlow() {
     <div ref={box} className="sv-flow">
       {step === "pick" && (
         <section className="sv-card sv-pane" key="pick" aria-labelledby="sv-q">
-          <p className="sv-step">שאלה 1 מתוך 2</p>
+          <Progress n={1} />
           <h2 id="sv-q" className="sv-q">
-            איזו משימה בעסק היית רוצה שתקרה לבד?
+            מה מכל אלה הכי היה עוזר לך?
           </h2>
           <p className="sv-hint">בוחרים אחת. אם אין כאן מה שחיפשת, אפשר לכתוב בעצמך באפשרות האחרונה.</p>
 
@@ -176,7 +215,7 @@ export function SurveyFlow() {
               o.id === "other" && otherOpen ? (
                 <div key={o.id} className="sv-opt is-open">
                   <label htmlFor="sv-other" className="sv-opt-row">
-                    <span className="sv-radio on" aria-hidden="true" />
+                    <Icon id="other" />
                     <span>משהו אחר:</span>
                   </label>
                   <textarea
@@ -197,12 +236,12 @@ export function SurveyFlow() {
                     </p>
                   )}
                   <button type="button" className="sv-btn" onClick={continueOther}>
-                    המשך
+                    המשך <Arrow />
                   </button>
                 </div>
               ) : (
-                <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className="sv-opt" onClick={() => pick(o.id)}>
-                  <span className={`sv-radio ${choice === o.id ? "on" : ""}`} aria-hidden="true" />
+                <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className={`sv-opt ${choice === o.id ? "is-on" : ""}`} onClick={() => pick(o.id)}>
+                  <Icon id={o.id} />
                   <span>
                     {o.id === "other" ? "משהו אחר" : (
                       <>
@@ -211,6 +250,7 @@ export function SurveyFlow() {
                       </>
                     )}
                   </span>
+                  <Check />
                 </button>
               )
             )}
@@ -220,7 +260,7 @@ export function SurveyFlow() {
 
       {step === "details" && picked && (
         <form className="sv-card sv-pane" key="details" onSubmit={submit} noValidate>
-          <p className="sv-step">שאלה 2 מתוך 2</p>
+          <Progress n={2} />
           <h2 className="sv-q">איך נעדכן אותך אם זכית?</h2>
           <p className="sv-hint">
             בחרת: <b>{picked.id === "other" ? other : picked.text}</b>{" "}
@@ -308,14 +348,19 @@ export function SurveyFlow() {
           )}
 
           <button type="submit" className="sv-btn" disabled={busy}>
-            {busy ? "שולחים…" : "שליחה"}
+            {busy ? "שולחים…" : "שליחה"} {!busy && <Arrow />}
           </button>
         </form>
       )}
 
       {step === "done" && (
         <section className="sv-card sv-pane sv-done" key="done">
-          <h2 className="sv-q">תודה, התשובה נשמרה.</h2>
+          <div className="sv-confetti" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <i key={i} style={{ ["--i" as string]: i }} />
+            ))}
+          </div>
+          <h2 className="sv-q sv-thanks">תודה! התשובה נשמרה.</h2>
           <p>שלחנו אישור למייל שלך. בעזרת ה&apos; נעדכן כשיהיו תוצאות.</p>
           {shareUrl && (
             <div className="sv-share">

@@ -35,14 +35,30 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       <VisitPing />
 
       <main className="sv-col">
-        <section className="sv-card sv-intro sv-pre">
-          <h1>סקר קצר לבעלי עסקים</h1>
-          <p>
-            שאלה אחת, בערך דקה. ספרו לנו איזו משימה בעסק הייתם רוצים שמחשב יעשה במקומכם.
-          </p>
+        <section className="sv-intro sv-pre">
+          <span className="sv-sticker">
+            יש גם
+            <br />
+            מתנה
+          </span>
+          <p className="sv-kicker">סקר קצר לבעלי עסקים · דקה אחת</p>
+          <h1>
+            מה היית רוצה שיקרה בעסק{" "}
+            <span className="sv-mark">
+              לבד?
+              <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 11c22-6 46-8 70-5 15 2 29 3 44-1" />
+              </svg>
+            </span>
+          </h1>
+          <p className="sv-lead">בוחרים משימה אחת שמעיקה עליך. את מה שהכי הרבה יבחרו, אנחנו בונים.</p>
           <ul className="sv-gets">
-            <li>הכלי שהכי הרבה משתתפים יבחרו ייבנה, וכל מי שבחר בו יקבל אותו בחצי מחיר.</li>
-            <li>משתתף אחד, בהגרלה, יקבל אותו חינם לשנה.</li>
+            <li>
+              <b>חצי מחיר</b> לכל מי שבחר בו
+            </li>
+            <li>
+              <b>חינם לשנה</b> למשתתף אחד, בהגרלה
+            </li>
           </ul>
         </section>
 
