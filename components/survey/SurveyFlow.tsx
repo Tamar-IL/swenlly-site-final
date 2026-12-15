@@ -155,13 +155,21 @@ function Tile({ id }: { id: string }) {
   );
 }
 
+const Progress = ({ n }: { n: number }) => (
+  <div className="sv-step" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={n}>
+    <i>
+      <b style={{ width: `${n * 50}%` }} />
+    </i>
+  </div>
+);
+
 const Arrow = () => (
-  <svg className="sv-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
   </svg>
 );
 
-export function SurveyFlow() {
+export function SurveyFlow({ head }: { head?: React.ReactNode }) {
   const [step, setStep] = useState<Step>("pick");
   const [choice, setChoice] = useState<string | null>(null);
   const [otherOpen, setOtherOpen] = useState(false);
@@ -306,22 +314,21 @@ export function SurveyFlow() {
   const picked = SURVEY_OPTIONS.find((o) => o.id === choice);
 
   return (
-    <>
-    {step === "pick" && <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>}
-    <div ref={box} className={step === "done" ? "sv-box is-done" : step === "details" ? "sv-box is-form" : "sv-box"}>
+    <div ref={box} className="sv-flow">
       {step === "pick" && (
-        <div className="sv-pane" key="pick">
+        <section className="sv-card sv-pane" key="pick">
+          <Progress n={1} />
+          {head}
+          <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>
 
           <div className="sv-opts">
             {SURVEY_OPTIONS.map((o) =>
               o.id === "other" && otherOpen ? (
-                <div key={o.id} className="sv-opt is-other open">
-                  <div className="sv-opt-row">
-                    <Tile id={o.id} />
-                    <label htmlFor="sv-other" className="sv-opt-t">
-                      איזה קונץ היית רוצה?
-                    </label>
-                  </div>
+                <div key={o.id} className="sv-opt is-open">
+                  <label htmlFor="sv-other" className="sv-opt-row">
+                    <Tile id="other" />
+                    <span>איזה קונץ היית רוצה?</span>
+                  </label>
                   <textarea
                     id="sv-other"
                     ref={otherRef}
@@ -339,19 +346,12 @@ export function SurveyFlow() {
                       {nudge}
                     </p>
                   )}
-                  <div className="sv-row-end">
-                    <button type="button" className="sv-cta" onClick={continueOther}>
-                      המשך <Arrow />
-                    </button>
-                  </div>
+                  <button type="button" className="sv-btn" onClick={continueOther}>
+                    המשך <Arrow />
+                  </button>
                 </div>
               ) : (
-                <button
-                  key={o.id}
-                  type="button"
-                  className={`sv-opt ${o.id === "other" ? "is-other" : ""}`}
-                  onClick={() => pick(o.id)}
-                >
+                <button key={o.id} type="button" className={`sv-opt ${choice === o.id ? "is-on" : ""}`} onClick={() => pick(o.id)}>
                   <Tile id={o.id} />
                   <span className="sv-opt-t">
                     {o.lead && <b>{o.lead} </b>}
@@ -362,11 +362,12 @@ export function SurveyFlow() {
               )
             )}
           </div>
-        </div>
+        </section>
       )}
 
       {step === "details" && picked && (
-        <form className="sv-pane" key="details" onSubmit={submit} noValidate>
+        <form className="sv-card sv-pane" key="details" onSubmit={submit} noValidate>
+          <Progress n={2} />
           <div className="sv-picked">
             <Tile id={picked.id} />
             <div className="sv-picked-t">
@@ -375,21 +376,18 @@ export function SurveyFlow() {
             </div>
             <button
               type="button"
-              className="sv-ghost"
+              className="sv-link"
               onClick={() => {
                 setStep("pick");
                 setError(null);
                 toTop();
               }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
               הקודם
             </button>
           </div>
 
-          <h2 className="sv-h2">איך ליצור קשר במידה והזכייה תהיה שלך?</h2>
+          <h2 className="sv-q">איך ליצור קשר במידה והזכייה תהיה שלך?</h2>
 
           <div className="sv-fields">
             <label className="sv-field">
@@ -416,21 +414,18 @@ export function SurveyFlow() {
               <span>טלפון</span>
               <input type="tel" inputMode="tel" autoComplete="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
             </label>
-          </div>
 
-          {hasMsg ? (
-            <label className="sv-field wide sv-msg">
-              <span>ההודעה שלך</span>
-              <textarea rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} autoFocus />
-            </label>
-          ) : (
-            <button type="button" className="sv-chip-btn" onClick={() => setHasMsg(true)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              יש לי משהו להגיד
-            </button>
-          )}
+            {hasMsg ? (
+              <label className="sv-field">
+                <span>ההודעה שלך</span>
+                <textarea rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} autoFocus />
+              </label>
+            ) : (
+              <button type="button" className="sv-link sv-add" onClick={() => setHasMsg(true)}>
+                + יש לי משהו להגיד
+              </button>
+            )}
+          </div>
 
           <label className="sv-consent">
             <input
@@ -441,11 +436,6 @@ export function SurveyFlow() {
                 setError(null);
               }}
             />
-            <span className="sv-box-ic" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m5 12.5 4.5 4.5L19 7.5" />
-              </svg>
-            </span>
             <span>אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל</span>
           </label>
 
@@ -460,22 +450,25 @@ export function SurveyFlow() {
             </p>
           )}
 
-          <div className="sv-submit-row">
-          <button type="submit" className="sv-cta sv-submit" disabled={busy}>
+          <button type="submit" className="sv-btn" disabled={busy}>
             {busy ? "שולחים…" : "שליחה"} {!busy && <Arrow />}
           </button>
-          </div>
         </form>
       )}
 
       {step === "done" && (
-        <div className="sv-pane sv-done" key="done">
-          <div className="sv-done-ic" aria-hidden="true">
+        <section className="sv-card sv-pane sv-done" key="done">
+          <div className="sv-confetti" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <i key={i} style={{ ["--i" as string]: i }} />
+            ))}
+          </div>
+          <span className="sv-done-ic" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <path d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
-          </div>
-          <h2 className="sv-h2">קיבלנו את הבחירה שלך</h2>
+          </span>
+          <h2 className="sv-q sv-thanks">קיבלנו את הבחירה שלך</h2>
           <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן הלאה.</p>
           {shareUrl && (
             <div className="sv-share">
@@ -497,21 +490,19 @@ export function SurveyFlow() {
                   {copied ? "הועתק ✓" : "העתקה"}
                 </button>
               </div>
-              <a href={shareGmail(shareUrl)} target="_blank" rel="noopener" className="sv-cta">
-                <img src="/brand/survey-gmail-3d.webp" alt="" className="sv-gmail" aria-hidden="true" />
+              <a href={shareGmail(shareUrl)} target="_blank" rel="noopener" className="sv-btn">
                 {SHARE_BUTTON}
               </a>
             </div>
           )}
           <div className="sv-done-more">
             <span>בינתיים, אפשר להכיר אותנו קצת יותר</span>
-            <a href="/he/services" className="sv-white">
+            <a href="/he/services">
               מה עוד אנחנו בונים? <Arrow />
             </a>
           </div>
-        </div>
+        </section>
       )}
     </div>
-    </>
   );
 }
