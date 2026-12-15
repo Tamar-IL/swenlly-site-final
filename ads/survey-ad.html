@@ -3,63 +3,56 @@
 <head>
 <meta charset="utf-8">
 <title>מודעת הסקר</title>
-<!-- The campaign ad, in the same language as /he/survey: warm paper, ink
-     outlines with a soft offset shadow, green for the action, one yellow
-     sticker for the gift. Render to PNG with: node ads/render.mjs -->
+<!-- The campaign ad, in the same look as /he/survey: light page, white card
+     with a soft shadow, dark text and button, brand green as the accent.
+     The wording is the campaign's own; change design here, not words.
+     Render to PNG with: node ads/render.mjs -->
 <style>
 @font-face{font-family:Rubik;src:url(../public/fonts/rubik-hebrew.woff2) format("woff2");font-weight:700}
 @font-face{font-family:Assistant;src:url(../public/fonts/assistant-hebrew.woff2) format("woff2");font-weight:400 700}
 @font-face{font-family:Assistant;src:url(../public/fonts/assistant-latin.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF}
 *{box-sizing:border-box;margin:0}
 html,body{width:720px;height:1012px;overflow:hidden}
-body{position:relative;background:#fbf7ee;font-family:Assistant,sans-serif;color:#44473f;padding:64px 60px 48px;display:flex;flex-direction:column}
-body::before,body::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);z-index:-1}
-body::before{width:420px;height:420px;background:#e3f2bf;top:-170px;right:-140px}
-body::after{width:380px;height:380px;background:#ffefb0;bottom:120px;left:-200px}
-.kick{font-size:24px;font-weight:600;color:#7a7d73}
-h1{margin-top:14px;font-family:Rubik,Assistant,sans-serif;font-weight:700;font-size:64px;line-height:1.14;color:#1b1c1a;letter-spacing:-.015em;max-width:11ch}
-.mark{position:relative;display:inline-block;white-space:nowrap}
-.mark svg{position:absolute;left:-6px;right:-6px;bottom:-14px;width:calc(100% + 12px);height:26px;overflow:visible}
-.mark path{fill:none;stroke:#a5d145;stroke-width:7;stroke-linecap:round}
-.sticker{position:absolute;top:66px;left:56px;width:136px;height:136px;border-radius:50%;background:#ffd84d;border:2.5px solid #1b1c1a;box-shadow:5px 5px 0 #1b1c1a;
-  transform:rotate(12deg);display:grid;place-items:center;text-align:center;font-family:Rubik,sans-serif;font-weight:700;font-size:27px;line-height:1.15;color:#1b1c1a}
-.lead{margin-top:28px;font-size:26px;line-height:1.45;max-width:28ch}
-.opts{margin-top:30px;display:flex;flex-direction:column;gap:12px}
-.opt{display:flex;align-items:center;gap:18px;background:#fff;border:2px solid #dcd8cb;border-radius:18px;padding:12px 18px;font-size:23px;color:#1b1c1a}
-.opt.on{border-color:#1b1c1a;background:#eef7dc;box-shadow:4px 4px 0 #1b1c1a}
-.ic{flex:none;width:46px;height:46px;border-radius:14px;background:#eef7dc;display:grid;place-items:center}
-.on .ic{background:#a5d145}
-.ic svg{width:28px;height:28px;fill:none;stroke:#1b1c1a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.more{font-size:21px;color:#7a7d73;padding-inline-start:6px}
-.cta{margin-top:auto;display:flex;align-items:center;gap:24px}
-.btn{display:inline-flex;align-items:center;gap:14px;height:74px;padding:0 38px;border-radius:999px;background:#a5d145;border:2.5px solid #1b1c1a;box-shadow:5px 5px 0 #1b1c1a;
-  font-size:32px;font-weight:700;color:#1b1c1a}
-.btn svg{width:28px;height:28px;fill:none;stroke:#1b1c1a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.gift{font-size:22px;line-height:1.4;color:#44473f}
-.gift b{color:#1b1c1a}
-.foot{margin-top:28px;display:flex;align-items:center;justify-content:space-between;font-size:19px;color:#7a7d73}
+body{background:radial-gradient(760px 420px at 50% -80px,#e6f2d0 0%,transparent 70%),#f6f7f4;font-family:Assistant,sans-serif;color:#3d423c;
+  padding:70px 56px 44px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{font-family:Rubik,Assistant,sans-serif;font-weight:700;color:#141615;letter-spacing:-.02em;line-height:1.15}
+.h-a{display:block;font-size:37px;white-space:nowrap}
+.h-b{display:block;margin-top:6px;font-size:96px;line-height:1.05;background:linear-gradient(90deg,#4f8a1c,#7cb82f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.without{margin-top:34px;display:flex;flex-direction:column;gap:10px;font-size:27px;line-height:1.45;color:#3d423c}
+.without b{color:#141615}
+.result{margin-top:38px;width:100%;background:#fff;border:1px solid #e7e9e3;border-radius:26px;padding:30px 34px;
+  box-shadow:0 1px 2px rgba(20,22,21,.04),0 16px 40px -18px rgba(20,22,21,.2)}
+.result h2{font-family:Rubik,Assistant,sans-serif;font-weight:700;font-size:40px;color:#141615}
+.result h2 span{color:#4f8a1c}
+.result p{margin-top:10px;font-size:27px;line-height:1.5;color:#3d423c}
+.result p+p{margin-top:2px;color:#141615;font-weight:700}
+.ask{margin-top:auto;font-size:29px;font-weight:600;color:#141615}
+.btn{margin-top:18px;display:inline-flex;align-items:center;gap:16px;height:84px;padding:0 44px;border-radius:999px;background:#141615;color:#fff;
+  font-size:31px;font-weight:700;box-shadow:0 14px 30px -14px rgba(20,22,21,.6)}
+.btn svg{width:30px;height:30px;fill:none;stroke:#8cc63f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gift{margin-top:16px;font-size:23px;color:#737970}
+.foot{margin-top:30px;width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid #e1e4dc;font-size:19px;color:#737970}
 .foot img{height:30px}
 .foot span{direction:ltr}
 </style>
 </head>
 <body>
-  <div class="sticker">יש גם<br>מתנה</div>
-  <p class="kick">סקר קצר לבעלי עסקים · דקה אחת</p>
-  <h1>מה היית רוצה שיקרה בעסק <span class="mark">לבד?<svg viewBox="0 0 120 16" preserveAspectRatio="none"><path d="M3 11c22-6 46-8 70-5 15 2 29 3 44-1"/></svg></span></h1>
-  <p class="lead">בוחרים משימה אחת שמעיקה עליך. את מה שהכי הרבה יבחרו, אנחנו בונים.</p>
-  <div class="opts">
-    <div class="opt on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>הצעת מחיר שמוכנה לבד</div>
-    <div class="opt"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/></svg></span>תורים ופגישות שנקבעים ומתוזכרים לבד</div>
-    <div class="opt"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></span>מזכירה AI שעונה במייל ובווצאפ</div>
-    <p class="more">ועוד כמה, או משהו משלך</p>
+  <h1><span class="h-a">מאות בעלי עסקים כבר עובדים הרבה</span><span class="h-b">פחות קשה</span></h1>
+  <div class="without">
+    <p><b>בלי</b> לטבוע בתפעול, בניירת,ובמשימות השוטפות.</p>
+    <p><b>ובלי</b> שימוש בכלים מסובכים.</p>
   </div>
-  <div class="cta">
-    <span class="btn">לענות לסקר<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-    <p class="gift"><b>חצי מחיר</b> למי שבחר בו<br><b>חינם לשנה</b> למשתתף אחד</p>
+  <div class="result">
+    <h2><span>והתוצאה?</span></h2>
+    <p>לעשות רק מה שבאמת אוהבים לעשות.</p>
+    <p>כל השאר קורה לבד.</p>
   </div>
+  <p class="ask">רוצה לראות איך זה נראה אצלך?</p>
+  <span class="btn">כאן בוחרים מה ירד ממך כבר השבוע<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+  <p class="gift">ואפשר גם לקבל את זה במתנה : )</p>
   <div class="foot">
     <img src="../public/brand/swenlly-logo-ai-ink-email.png" alt="swenlly.AI">
-    <span>swenlly.com/he/survey</span>
+    <span>info@swenlly.com · 0548.568.066</span>
   </div>
 </body>
 </html>

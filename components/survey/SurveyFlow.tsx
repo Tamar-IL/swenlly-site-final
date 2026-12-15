@@ -11,40 +11,153 @@ type Step = "pick" | "details" | "done";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_KEY = "sv-state";
 
-/** One small line icon per choice, all in the same ink, so the list reads as
- *  one set and the eye goes to the words. */
-const ICON: Record<string, React.ReactNode> = {
-  files: <><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5" /></>,
-  quotes: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>,
-  mailing: <><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M19 8v6M16 11h6" /></>,
-  secretary: <><path d="M4 5h16v11H9l-5 4z" /><path d="M12 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" /></>,
-  landing: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 13h6M7 16h4" /></>,
-  appointments: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4" /></>,
-  other: <><path d="M12 5v14M5 12h14" /></>,
+/** Each konz shows a tiny product screen instead of an icon, in the site's
+ *  ProductUI language: dark panels, grey text bars, one accent colour that
+ *  carries the point (a file going through, a total in ₪, a new subscriber
+ *  joining, an answer being written, a page with its button, a booked day). */
+const B = "#3b3f45"; // text bar
+const B2 = "#2a2d31"; // quiet block
+const PANEL = "#1a1b1d";
+const EDGE = "#2c2f33";
+
+const MINI: Record<string, { acc: string; art: React.ReactNode }> = {
+  files: {
+    acc: "#5AB8F0",
+    art: (
+      <>
+        <rect x="10" y="13" width="21" height="27" rx="3.5" fill={B2} />
+        <path d="M24.5 13 31 19.5h-6.5z" fill="#454a52" />
+        <rect x="14.5" y="25" width="11" height="2.4" rx="1.2" fill={B} />
+        <rect x="14.5" y="30" width="7" height="2.4" rx="1.2" fill={B} />
+        <rect x="38" y="20" width="38" height="4.5" rx="2.25" fill={B2} />
+        <rect x="38" y="20" width="27" height="4.5" rx="2.25" fill="#5AB8F0" />
+        <rect x="38" y="30" width="24" height="2.4" rx="1.2" fill={B} />
+        <rect x="38" y="35" width="15" height="2.4" rx="1.2" fill={B} />
+        <circle cx="70" cy="46" r="8" fill="#16212c" stroke="#5AB8F0" strokeOpacity=".5" />
+        <path d="M66.2 46.4a5.4 5.4 0 0 1 7.6 0M68.1 48.6a2.6 2.6 0 0 1 3.8 0" stroke="#5AB8F0" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        <path d="m65.8 41.8 8.4 8.4" stroke="#e8eaed" strokeWidth="1.3" strokeLinecap="round" />
+      </>
+    ),
+  },
+  quotes: {
+    acc: "#F5B946",
+    art: (
+      <>
+        <rect x="13" y="7" width="62" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <rect x="19" y="13" width="20" height="3.2" rx="1.6" fill="#F5B946" />
+        <rect x="59" y="13" width="10" height="3.2" rx="1.6" fill={B2} />
+        <rect x="19" y="22.5" width="26" height="2.4" rx="1.2" fill={B} />
+        <rect x="59" y="22.5" width="10" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="19" y="28.5" width="21" height="2.4" rx="1.2" fill={B} />
+        <rect x="61" y="28.5" width="8" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="19" y="34.5" width="24" height="2.4" rx="1.2" fill={B} />
+        <rect x="60" y="34.5" width="9" height="2.4" rx="1.2" fill="#4c5058" />
+        <path d="M19 41.5h50" stroke={EDGE} />
+        <rect x="19" y="46.5" width="11" height="3" rx="1.5" fill={B} />
+        <text x="69" y="50.6" direction="ltr" textAnchor="end" fontSize="8" fontWeight="700" fill="#F5B946" fontFamily="system-ui, sans-serif">₪4,800</text>
+      </>
+    ),
+  },
+  mailing: {
+    acc: "#F2709C",
+    art: (
+      <>
+        <circle cx="19" cy="13" r="4" fill={B2} />
+        <rect x="27" y="11.8" width="30" height="2.6" rx="1.3" fill={B} />
+        <circle cx="19" cy="26" r="4" fill={B2} />
+        <rect x="27" y="24.8" width="24" height="2.6" rx="1.3" fill={B} />
+        <rect x="9" y="36" width="70" height="17" rx="8.5" fill="#F2709C" fillOpacity=".14" stroke="#F2709C" strokeOpacity=".55" />
+        <circle cx="19" cy="44.5" r="4.2" fill="#F2709C" />
+        <rect x="27" y="43.2" width="27" height="2.6" rx="1.3" fill="#f6c2d4" />
+        <circle cx="70" cy="44.5" r="4.6" fill="#F2709C" />
+        <path d="M70 42.2v4.6M67.7 44.5h4.6" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+      </>
+    ),
+  },
+  secretary: {
+    acc: "#A78BFA",
+    art: (
+      <>
+        <rect x="9" y="8" width="42" height="13" rx="6.5" fill={B2} />
+        <rect x="15" y="13.3" width="28" height="2.4" rx="1.2" fill="#4c5058" />
+        <rect x="31" y="25" width="48" height="16" rx="8" fill="#A78BFA" />
+        <rect x="37" y="29.6" width="30" height="2.4" rx="1.2" fill="#fff" fillOpacity=".9" />
+        <rect x="37" y="34.2" width="19" height="2.4" rx="1.2" fill="#fff" fillOpacity=".6" />
+        <path d="M23.5 29l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#A78BFA" />
+        <rect x="9" y="45" width="22" height="10" rx="5" fill={B2} />
+        <circle cx="15" cy="50" r="1.4" fill="#7d828b" />
+        <circle cx="20" cy="50" r="1.4" fill="#7d828b" />
+        <circle cx="25" cy="50" r="1.4" fill="#7d828b" />
+      </>
+    ),
+  },
+  landing: {
+    acc: "#3DD6C0",
+    art: (
+      <>
+        <rect x="7" y="7" width="74" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <path d="M7 15.5h74" stroke={EDGE} />
+        <circle cx="13" cy="11.3" r="1.5" fill="#44484f" />
+        <circle cx="18" cy="11.3" r="1.5" fill="#44484f" />
+        <circle cx="23" cy="11.3" r="1.5" fill="#44484f" />
+        <rect x="33" y="9.3" width="40" height="4" rx="2" fill={B2} />
+        <rect x="13" y="22" width="30" height="4" rx="2" fill="#e9ebe6" />
+        <rect x="13" y="29.5" width="23" height="2.4" rx="1.2" fill={B} />
+        <rect x="13" y="34" width="27" height="2.4" rx="1.2" fill={B} />
+        <rect x="13" y="41" width="18" height="7.5" rx="3.75" fill="#3DD6C0" />
+        <rect x="50" y="21" width="25" height="30" rx="3.5" fill="#3DD6C0" fillOpacity=".16" />
+        <path d="m52.5 48 7-8.5 5 5.5 3.5-3 5 6z" fill="#3DD6C0" fillOpacity=".75" />
+        <circle cx="68" cy="28" r="2.6" fill="#3DD6C0" />
+      </>
+    ),
+  },
+  appointments: {
+    acc: "#A5D145",
+    art: (
+      <>
+        <rect x="9" y="7" width="70" height="50" rx="5" fill={PANEL} stroke={EDGE} />
+        <rect x="15" y="12.5" width="18" height="3.2" rx="1.6" fill="#e9ebe6" />
+        <rect x="49" y="10.5" width="24" height="7.5" rx="3.75" fill="#A5D145" fillOpacity=".16" />
+        <circle cx="54" cy="14.25" r="1.9" fill="#A5D145" />
+        <rect x="58" y="13.1" width="11" height="2.3" rx="1.15" fill="#A5D145" />
+        {[0, 1, 2].map((r) =>
+          [0, 1, 2, 3, 4, 5].map((c) =>
+            r === 1 && c === 3 ? null : (
+              <rect key={`${r}${c}`} x={15 + c * 10} y={23 + r * 10.5} width="7.5" height="7.5" rx="2" fill={B2} />
+            )
+          )
+        )}
+        <rect x="44" y="32.5" width="8.5" height="8.5" rx="2.2" fill="#A5D145" />
+        <path d="m45.9 36.8 1.6 1.6 3-3.2" stroke="#10200a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </>
+    ),
+  },
+  other: {
+    acc: "#FFD21A",
+    art: (
+      <>
+        <rect x="9" y="7" width="70" height="50" rx="7" fill="none" stroke="#4a4e55" strokeDasharray="3 3" />
+        <circle cx="44" cy="32" r="10" fill="#FFD21A" fillOpacity=".12" stroke="#FFD21A" strokeOpacity=".6" />
+        <path d="M44 27v10M39 32h10" stroke="#FFD21A" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M64.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#FFD21A" />
+        <circle cx="22" cy="47" r="1.3" fill="#FFD21A" />
+      </>
+    ),
+  },
 };
 
-const Icon = ({ id }: { id: string }) => (
-  <span className="sv-ic" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {ICON[id]}
-    </svg>
-  </span>
-);
-
-const Check = () => (
-  <span className="sv-check" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
-  </span>
-);
+function Tile({ id }: { id: string }) {
+  const m = MINI[id];
+  return (
+    <span className="sv-tile" style={{ ["--acc" as string]: m.acc }} aria-hidden="true">
+      <svg viewBox="0 0 88 64">{m.art}</svg>
+    </span>
+  );
+}
 
 const Progress = ({ n }: { n: number }) => (
-  <div className="sv-step">
-    <span>
-      שלב {n} מתוך 2
-    </span>
-    <i aria-hidden="true">
+  <div className="sv-step" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={n}>
+    <i>
       <b style={{ width: `${n * 50}%` }} />
     </i>
   </div>
@@ -56,7 +169,7 @@ const Arrow = () => (
   </svg>
 );
 
-export function SurveyFlow() {
+export function SurveyFlow({ head }: { head?: React.ReactNode }) {
   const [step, setStep] = useState<Step>("pick");
   const [choice, setChoice] = useState<string | null>(null);
   const [otherOpen, setOtherOpen] = useState(false);
@@ -141,7 +254,7 @@ export function SurveyFlow() {
 
   function continueOther() {
     if (!other.trim()) {
-      setNudge("כתבו בכמה מילים מה הייתם רוצים");
+      setNudge("ספרו לנו בכמה מילים איזה קונץ הייתם רוצים");
       otherRef.current?.focus();
       return;
     }
@@ -203,20 +316,18 @@ export function SurveyFlow() {
   return (
     <div ref={box} className="sv-flow">
       {step === "pick" && (
-        <section className="sv-card sv-pane" key="pick" aria-labelledby="sv-q">
+        <section className="sv-card sv-pane" key="pick">
           <Progress n={1} />
-          <h2 id="sv-q" className="sv-q">
-            מה מכל אלה הכי היה עוזר לך?
-          </h2>
-          <p className="sv-hint">בוחרים אחת. אם אין כאן מה שחיפשת, אפשר לכתוב בעצמך באפשרות האחרונה.</p>
+          {head}
+          <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>
 
-          <div className="sv-opts" role="radiogroup" aria-labelledby="sv-q">
+          <div className="sv-opts">
             {SURVEY_OPTIONS.map((o) =>
               o.id === "other" && otherOpen ? (
                 <div key={o.id} className="sv-opt is-open">
                   <label htmlFor="sv-other" className="sv-opt-row">
-                    <Icon id="other" />
-                    <span>משהו אחר:</span>
+                    <Tile id="other" />
+                    <span>איזה קונץ היית רוצה?</span>
                   </label>
                   <textarea
                     id="sv-other"
@@ -228,7 +339,7 @@ export function SurveyFlow() {
                       setOther(e.target.value);
                       setNudge(null);
                     }}
-                    placeholder="מה היית רוצה שיקרה לבד?"
+                    placeholder="כמה מילים על מה שהיית רוצה שיקרה לבד…"
                   />
                   {nudge && (
                     <p className="sv-err" role="alert">
@@ -240,17 +351,13 @@ export function SurveyFlow() {
                   </button>
                 </div>
               ) : (
-                <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} className={`sv-opt ${choice === o.id ? "is-on" : ""}`} onClick={() => pick(o.id)}>
-                  <Icon id={o.id} />
-                  <span>
-                    {o.id === "other" ? "משהו אחר" : (
-                      <>
-                        {o.lead && <b>{o.lead} </b>}
-                        {o.text}
-                      </>
-                    )}
+                <button key={o.id} type="button" className={`sv-opt ${choice === o.id ? "is-on" : ""}`} onClick={() => pick(o.id)}>
+                  <Tile id={o.id} />
+                  <span className="sv-opt-t">
+                    {o.lead && <b>{o.lead} </b>}
+                    {o.text}
                   </span>
-                  <Check />
+                  <Arrow />
                 </button>
               )
             )}
@@ -261,9 +368,12 @@ export function SurveyFlow() {
       {step === "details" && picked && (
         <form className="sv-card sv-pane" key="details" onSubmit={submit} noValidate>
           <Progress n={2} />
-          <h2 className="sv-q">איך נעדכן אותך אם זכית?</h2>
-          <p className="sv-hint">
-            בחרת: <b>{picked.id === "other" ? other : picked.text}</b>{" "}
+          <div className="sv-picked">
+            <Tile id={picked.id} />
+            <div className="sv-picked-t">
+              <small>הבחירה שלך</small>
+              <span>{picked.id === "other" ? other : picked.text}</span>
+            </div>
             <button
               type="button"
               className="sv-link"
@@ -273,22 +383,21 @@ export function SurveyFlow() {
                 toTop();
               }}
             >
-              שינוי
+              הקודם
             </button>
-          </p>
+          </div>
+
+          <h2 className="sv-q">איך ליצור קשר במידה והזכייה תהיה שלך?</h2>
 
           <div className="sv-fields">
             <label className="sv-field">
-              <span>
-                אימייל <i aria-hidden="true">*</i>
-              </span>
+              <span>אימייל</span>
               <input
                 ref={emailRef}
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 dir="ltr"
-                required
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -298,28 +407,22 @@ export function SurveyFlow() {
               />
             </label>
             <label className="sv-field">
-              <span>
-                שם <small>(לא חובה)</small>
-              </span>
+              <span>שם</span>
               <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
             </label>
             <label className="sv-field">
-              <span>
-                טלפון <small>(לא חובה)</small>
-              </span>
+              <span>טלפון</span>
               <input type="tel" inputMode="tel" autoComplete="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
             </label>
 
             {hasMsg ? (
               <label className="sv-field">
-                <span>
-                  הערה <small>(לא חובה)</small>
-                </span>
+                <span>ההודעה שלך</span>
                 <textarea rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} autoFocus />
               </label>
             ) : (
               <button type="button" className="sv-link sv-add" onClick={() => setHasMsg(true)}>
-                + להוסיף הערה
+                + יש לי משהו להגיד
               </button>
             )}
           </div>
@@ -333,7 +436,7 @@ export function SurveyFlow() {
                 setError(null);
               }}
             />
-            <span>אני מאשר/ת לקבל מסוונלי עדכונים במייל (חובה כדי להשתתף בהגרלה)</span>
+            <span>אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל</span>
           </label>
 
           {/* Honeypot: invisible to people, irresistible to bots. */}
@@ -360,8 +463,13 @@ export function SurveyFlow() {
               <i key={i} style={{ ["--i" as string]: i }} />
             ))}
           </div>
-          <h2 className="sv-q sv-thanks">תודה! התשובה נשמרה.</h2>
-          <p>שלחנו אישור למייל שלך. בעזרת ה&apos; נעדכן כשיהיו תוצאות.</p>
+          <span className="sv-done-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <h2 className="sv-q sv-thanks">קיבלנו את הבחירה שלך</h2>
+          <p>אישור נשלח אליך למייל. בעזרת ה&apos; נעדכן הלאה.</p>
           {shareUrl && (
             <div className="sv-share">
               <p>{SHARE_INVITE}</p>
@@ -379,7 +487,7 @@ export function SurveyFlow() {
                     );
                   }}
                 >
-                  {copied ? "הועתק" : "העתקה"}
+                  {copied ? "הועתק ✓" : "העתקה"}
                 </button>
               </div>
               <a href={shareGmail(shareUrl)} target="_blank" rel="noopener" className="sv-btn">
@@ -387,11 +495,12 @@ export function SurveyFlow() {
               </a>
             </div>
           )}
-          <p className="sv-done-more">
+          <div className="sv-done-more">
+            <span>בינתיים, אפשר להכיר אותנו קצת יותר</span>
             <a href="/he/services">
-              מה עוד אנחנו בונים <Arrow />
+              מה עוד אנחנו בונים? <Arrow />
             </a>
-          </p>
+          </div>
         </section>
       )}
     </div>
