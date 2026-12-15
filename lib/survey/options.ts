@@ -12,9 +12,9 @@ export const MAX_CHOICES = 1;
 export type SurveyOption = { id: string; lead?: string; text: string };
 
 export const SURVEY_OPTIONS: SurveyOption[] = [
-  { id: "files", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום." },
-  { id: "quotes", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
-  { id: "mailing", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
+  { id: "files", text: "שיתוף קבצים גם למי שהאינטרנט אצלו חסום" },
+  { id: "quotes", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך" },
+  { id: "mailing", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל" },
   { id: "secretary", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
   { id: "landing", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
   { id: "appointments", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
