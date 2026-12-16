@@ -155,14 +155,6 @@ function Tile({ id }: { id: string }) {
   );
 }
 
-const Check = () => (
-  <span className="sv-check" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
-  </span>
-);
-
 const Arrow = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -171,7 +163,8 @@ const Arrow = () => (
 
 export function SurveyFlow({ head }: { head?: React.ReactNode }) {
   const [step, setStep] = useState<Step>("pick");
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [otherOpen, setOtherOpen] = useState(false);
   const [other, setOther] = useState("");
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [nudge, setNudge] = useState<string | null>(null);
@@ -224,8 +217,8 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
     box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  async function goDetails() {
-    const otherText = chosen.includes("other") ? other.trim() : "";
+  async function goDetails(id: string, otherText = "") {
+    setChoice(id);
     setNudge(null);
     setStep("details");
     toTop();
@@ -235,36 +228,36 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
       const res = await fetch("/api/survey/choice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ choices: chosen, other: otherText, ...getOrigin() }),
+        body: JSON.stringify({ choices: [id], other: otherText, ...getOrigin() }),
       });
       const data = await res.json();
       setAnswerId(data?.id ?? null);
     } catch {}
   }
 
-  /** Several can be marked; a second tap unmarks. */
-  function toggle(id: string) {
-    const on = chosen.includes(id);
-    setChosen(on ? chosen.filter((x) => x !== id) : [...chosen, id]);
-    setNudge(null);
-    if (id === "other" && !on) setTimeout(() => otherRef.current?.focus(), 60);
+  function pick(id: string) {
+    if (id === "other") {
+      setOtherOpen(true);
+      setTimeout(() => otherRef.current?.focus(), 60);
+      return;
+    }
+    goDetails(id);
   }
 
-  function continuePick() {
-    if (!chosen.length) return;
-    if (chosen.includes("other") && !other.trim()) {
+  function continueOther() {
+    if (!other.trim()) {
       setNudge("ספרו לנו בכמה מילים איזה קונץ הייתם רוצים");
       otherRef.current?.focus();
       return;
     }
-    goDetails();
+    goDetails("other", other.trim());
   }
 
   const emailOk = EMAIL_RE.test(email.trim());
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || !chosen.length) return;
+    if (busy || !choice) return;
     if (!emailOk) {
       setError(email.trim() ? "כתובת האימייל לא נראית תקינה" : "נא למלא כתובת אימייל");
       emailRef.current?.focus();
@@ -282,8 +275,8 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           answerId: answerId ?? undefined,
-          choices: chosen,
-          other: chosen.includes("other") ? other : "",
+          choices: [choice],
+          other: choice === "other" ? other : "",
           email,
           name,
           phone,
@@ -310,7 +303,7 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
     }
   }
 
-  const picked = SURVEY_OPTIONS.filter((o) => chosen.includes(o.id));
+  const picked = SURVEY_OPTIONS.find((o) => o.id === choice);
 
   return (
     <div ref={box} className="sv-flow">
@@ -319,63 +312,57 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
           {head}
           <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>
 
-          <p className="sv-multi">אפשר לסמן כמה</p>
-
           <div className="sv-opts">
-            {SURVEY_OPTIONS.map((o) => {
-              const on = chosen.includes(o.id);
-              return (
-                <div key={o.id} className={`sv-opt-wrap ${on ? "is-on" : ""}`}>
-                  <button type="button" role="checkbox" aria-checked={on} className={`sv-opt ${on ? "is-on" : ""}`} onClick={() => toggle(o.id)}>
-                    <Tile id={o.id} />
-                    <span className="sv-opt-t">
-                      {o.lead && <b>{o.lead} </b>}
-                      {o.text}
-                    </span>
-                    <Check />
-                  </button>
-                  {o.id === "other" && on && (
-                    <div className="sv-other">
-                      <label htmlFor="sv-other">איזה קונץ היית רוצה?</label>
-                      <textarea
-                        id="sv-other"
-                        ref={otherRef}
-                        value={other}
-                        maxLength={500}
-                        rows={3}
-                        onChange={(e) => {
-                          setOther(e.target.value);
-                          setNudge(null);
-                        }}
-                        placeholder="כמה מילים על מה שהיית רוצה שיקרה לבד…"
-                      />
-                    </div>
+            {SURVEY_OPTIONS.map((o) =>
+              o.id === "other" && otherOpen ? (
+                <div key={o.id} className="sv-opt is-open">
+                  <label htmlFor="sv-other" className="sv-opt-row">
+                    <Tile id="other" />
+                    <span>איזה קונץ היית רוצה?</span>
+                  </label>
+                  <textarea
+                    id="sv-other"
+                    ref={otherRef}
+                    value={other}
+                    maxLength={500}
+                    rows={3}
+                    onChange={(e) => {
+                      setOther(e.target.value);
+                      setNudge(null);
+                    }}
+                    placeholder="כמה מילים על מה שהיית רוצה שיקרה לבד…"
+                  />
+                  {nudge && (
+                    <p className="sv-err" role="alert">
+                      {nudge}
+                    </p>
                   )}
+                  <button type="button" className="sv-btn" onClick={continueOther}>
+                    המשך <Arrow />
+                  </button>
                 </div>
-              );
-            })}
+              ) : (
+                <button key={o.id} type="button" className={`sv-opt ${choice === o.id ? "is-on" : ""}`} onClick={() => pick(o.id)}>
+                  <Tile id={o.id} />
+                  <span className="sv-opt-t">
+                    {o.lead && <b>{o.lead} </b>}
+                    {o.text}
+                  </span>
+                  <Arrow />
+                </button>
+              )
+            )}
           </div>
-
-          {nudge && (
-            <p className="sv-err" role="alert">
-              {nudge}
-            </p>
-          )}
-          <button type="button" className="sv-btn" onClick={continuePick} disabled={!chosen.length}>
-            המשך <Arrow />
-          </button>
         </section>
       )}
 
-      {step === "details" && picked.length > 0 && (
+      {step === "details" && picked && (
         <form className="sv-card sv-pane" key="details" onSubmit={submit} noValidate>
           <div className="sv-picked">
-            <Tile id={picked[0].id} />
+            <Tile id={picked.id} />
             <div className="sv-picked-t">
               <small>הבחירה שלך</small>
-              {picked.map((p) => (
-                <span key={p.id}>{p.id === "other" ? other : p.text}</span>
-              ))}
+              <span>{picked.id === "other" ? other : picked.text}</span>
             </div>
             <button
               type="button"
