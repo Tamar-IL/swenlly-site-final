@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[agent] failed", err);
     return NextResponse.json(
-      { ok: false, error: "הסוכן לא זמין כרגע. אפשר לפנות אלינו בוואטסאפ." },
+      { ok: false, error: "הסוכן לא זמין כרגע. אפשר לפנות אלינו במייל: info@swenlly.com." },
       { status: 502 }
     );
   }

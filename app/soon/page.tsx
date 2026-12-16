@@ -28,12 +28,6 @@ export default function SoonPage() {
               <div className="ttl">{s.contactHead}</div>
               <div style={{ marginTop: 18 }}>
                 <div className="crow">
-                  <span className="k">{d.whatsappLabel}</span>
-                  <a className="v lat" href="https://wa.me/14786063875" target="_blank" rel="noopener noreferrer">
-                    {d.whatsapp}
-                  </a>
-                </div>
-                <div className="crow">
                   <span className="k">{d.emailLabel}</span>
                   <a className="v lat" href={`mailto:${d.email}`}>{d.email}</a>
                 </div>
@@ -44,12 +38,10 @@ export default function SoonPage() {
               </div>
               <a
                 className="pill pill-w"
-                href="https://wa.me/14786063875"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${d.email}`}
                 style={{ marginTop: 22 }}
               >
-                {c.contact.whatsappBtn}
+                {c.contact.emailBtn}
               </a>
             </section>
 

@@ -21,10 +21,6 @@ export function Footer({ locale, content }: { locale: Locale; content: Content }
             <div className="mono" style={{ fontSize: 11, letterSpacing: ".07em", marginBottom: 6, color: "var(--tx4)" }}>
               {content.footer.contactHead}
             </div>
-            <a href="https://wa.me/14786063875" target="_blank" rel="noopener noreferrer">
-              WhatsApp · {c.whatsapp}
-            </a>
-            <br />
             <a href={`mailto:${c.email}`}>{c.email}</a>
             <br />
             <a href="tel:0548568066">{c.phone}</a>

@@ -5,7 +5,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { createRecord } from "@/lib/airtable";
 import { notifyLead } from "@/lib/resend";
 
-const LEAD_LOST = "לא הצלחנו לקלוט את הפנייה. אפשר לכתוב לנו בוואטסאפ ונחזור אליך.";
+const LEAD_LOST = "לא הצלחנו לקלוט את הפנייה. אפשר לכתוב לנו במייל: info@swenlly.com ונחזור אליך.";
 const FALLBACK_ERROR = "לא הצלחנו לשלוח. נא לבדוק שהשם והטלפון מלאים.";
 
 /** Zod's built-in messages are English; ours are Hebrew. Anything without a
