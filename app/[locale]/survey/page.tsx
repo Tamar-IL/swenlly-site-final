@@ -43,16 +43,6 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
             סקר העסקים הגדול{" "}
 <span className="sv-g">וקונץ במתנה:</span>
           </h1>
-          <p className="sv-lead">
-            יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ו<u className="sv-u">מעצבן</u> בכל פעם מחדש?
-          </p>
-          <p className="sv-sub">
-            משהו שהיית רוצה שאוטומציה, AI או פטנט תוכנה מיוחד פשוט <u className="sv-u">יעשו במקומך</u>?
-          </p>
-          <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
-          <a href="#question" className="sv-btn sv-btn-lg">
-            לענות לסקר <Arrow />
-          </a>
         </section>
 
         {/* HOW IT WORKS + QUESTION */}
@@ -69,6 +59,20 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
             }
           />
         </div>
+
+        {/* WHY WE ASK, below the list */}
+        <section className="sv-why sv-pre">
+          <p className="sv-lead">
+            יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ו<u className="sv-u">מעצבן</u> בכל פעם מחדש?
+          </p>
+          <p className="sv-sub">
+            משהו שהיית רוצה שאוטומציה, AI או פטנט תוכנה מיוחד פשוט <u className="sv-u">יעשו במקומך</u>?
+          </p>
+          <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
+          <a href="#question" className="sv-btn sv-btn-lg">
+            לענות לסקר <Arrow />
+          </a>
+        </section>
 
         {/* WHAT YOU GET */}
         <section className="sv-card sv-info sv-pre">

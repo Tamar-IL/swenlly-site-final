@@ -155,14 +155,6 @@ function Tile({ id }: { id: string }) {
   );
 }
 
-const Progress = ({ n }: { n: number }) => (
-  <div className="sv-step" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={n}>
-    <i>
-      <b style={{ width: `${n * 50}%` }} />
-    </i>
-  </div>
-);
-
 const Arrow = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -317,7 +309,6 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
     <div ref={box} className="sv-flow">
       {step === "pick" && (
         <section className="sv-card sv-pane" key="pick">
-          <Progress n={1} />
           {head}
           <h3 className="sv-h3">דוגמאות לקונצים (שבהחלט אפשר גם להזמין מהם):</h3>
 
@@ -367,7 +358,6 @@ export function SurveyFlow({ head }: { head?: React.ReactNode }) {
 
       {step === "details" && picked && (
         <form className="sv-card sv-pane" key="details" onSubmit={submit} noValidate>
-          <Progress n={2} />
           <div className="sv-picked">
             <Tile id={picked.id} />
             <div className="sv-picked-t">

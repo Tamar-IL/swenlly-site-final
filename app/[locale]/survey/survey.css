@@ -185,3 +185,7 @@ html[data-sv-done] .sv-pre{display:none}
 .sv-opt:hover{background:#fff}
 .sv-opt.is-open{background:transparent}
 .sv-end{padding-top:44px;border-top:1px solid var(--line)}
+.sv-intro{padding-bottom:0}
+.sv-why{text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:44px;border-top:1px solid var(--line)}
+.sv-why .sv-lead{margin-top:0}
+.sv-why .sv-btn{align-self:center;margin-top:24px}
