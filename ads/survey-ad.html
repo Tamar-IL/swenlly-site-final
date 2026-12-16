@@ -13,43 +13,38 @@
 @font-face{font-family:Assistant;src:url(../public/fonts/assistant-latin.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF}
 *{box-sizing:border-box;margin:0}
 html,body{width:720px;height:1012px;overflow:hidden}
-body{background:radial-gradient(760px 420px at 50% -80px,#e6f2d0 0%,transparent 70%),#f6f7f4;font-family:Assistant,sans-serif;color:#3d423c;
-  padding:80px 56px 44px;display:flex;flex-direction:column;align-items:center;text-align:center}
+body{background:#f6f7f4;font-family:Assistant,sans-serif;color:#3d423c;
+  padding:64px 56px 44px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
 h1{font-family:Rubik,Assistant,sans-serif;font-weight:700;color:#141615;letter-spacing:-.02em;line-height:1.15}
-.h-a{display:block;font-size:37px;white-space:nowrap}
-.h-b{display:block;margin-top:6px;font-size:108px;line-height:1.05;background:linear-gradient(90deg,#4f8a1c,#7cb82f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.without{margin-top:34px;display:flex;flex-direction:column;gap:10px;font-size:27px;line-height:1.45;color:#3d423c}
+.kick{font-family:Rubik,Assistant,sans-serif;font-size:34px;font-weight:700;color:#4f8a1c}
+h1{margin-top:0}
+.h-a{display:block;font-size:44px;white-space:nowrap}
+.h-b{display:block;margin-top:8px;font-size:78px;line-height:1.1;background:linear-gradient(90deg,#4f8a1c,#7cb82f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.without{margin-top:0;display:flex;flex-direction:column;gap:6px;font-size:29px;line-height:1.45;color:#3d423c}
 .without b{color:#141615}
-.result{margin-top:56px;width:100%;display:flex;flex-direction:column;align-items:center}
-.result::before{content:"";width:64px;height:4px;border-radius:99px;background:#8cc63f;margin-bottom:30px}
-.result h2{font-family:Rubik,Assistant,sans-serif;font-weight:700;font-size:46px;color:#141615}
-.result h2 span{color:#4f8a1c}
-.result p{margin-top:10px;font-size:27px;line-height:1.5;color:#3d423c}
-.result p+p{margin-top:2px;color:#141615;font-weight:700}
-.ask{margin-top:64px;font-size:29px;font-weight:600;color:#141615}
-.btn{margin-top:18px;display:inline-flex;align-items:center;gap:16px;height:84px;padding:0 44px;border-radius:999px;background:#141615;color:#fff;
-  font-size:31px;font-weight:700;box-shadow:0 14px 30px -14px rgba(20,22,21,.6)}
+.result{margin:0;width:100%;display:flex;flex-direction:column;align-items:center}
+.result::before{content:"";width:64px;height:4px;border-radius:99px;background:#8cc63f;margin-bottom:28px}
+.result p{font-size:26px;line-height:1.5;color:#3d423c;max-width:34ch;text-wrap:balance}
+.result p.strong{margin-top:16px;color:#141615;font-weight:700;font-size:28px;max-width:32ch}
+.btn{margin-top:0;display:inline-flex;align-items:center;gap:16px;height:84px;padding:0 44px;border-radius:999px;background:#141615;color:#fff;font-size:30px;font-weight:700;box-shadow:0 14px 30px -14px rgba(20,22,21,.6)}
 .btn svg{width:30px;height:30px;fill:none;stroke:#8cc63f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.gift{margin-top:22px;font-size:30px;font-weight:700;color:#141615}
-.foot{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid #e1e4dc;font-size:19px;color:#737970}
+.foot{margin-top:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid #e1e4dc;font-size:19px;color:#737970}
 .foot img{height:30px}
 .foot span{direction:ltr}
 </style>
 </head>
 <body>
-  <h1><span class="h-a">מאות בעלי עסקים כבר עובדים הרבה</span><span class="h-b">פחות קשה</span></h1>
+  <p class="kick">סקר העסקים הגדול וקונץ במתנה</p>
+  <h1><span class="h-a">מאות בעלי עסקים כבר הפסיקו</span><span class="h-b">לעבוד ידנית</span></h1>
   <div class="without">
-    <p><b>בלי</b> לטבוע בתפעול, בניירת,ובמשימות השוטפות.</p>
+    <p><b>בלי</b> לשלם הון.</p>
     <p><b>ובלי</b> שימוש בכלים מסובכים.</p>
   </div>
   <div class="result">
-    <h2><span>והתוצאה?</span></h2>
-    <p>לעשות רק מה שבאמת אוהבים לעשות.</p>
-    <p>כל השאר קורה לבד.</p>
+    <p>אנחנו עורכים סקר לבעלי עסקים כדי לגלות אילו קונצים ממוחשבים הכי חסרים לכם.</p>
+    <p class="strong">את הקונץ המבוקש ביותר נפתח, ואחד המשתתפים יקבל אותו במתנה</p>
   </div>
-  <p class="ask">רוצה לראות איך זה נראה אצלך?</p>
-  <span class="btn">כאן בוחרים מה ירד ממך כבר השבוע<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-  <p class="gift">ואפשר גם לקבל את זה במתנה : )</p>
+  <span class="btn">לחצו כאן לבחור מה יעבוד במקומכם<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
   <div class="foot">
     <img src="../public/brand/swenlly-logo-ai-ink-email.png" alt="swenlly.AI">
     <span>info@swenlly.com · 0548.568.066</span>
