@@ -65,7 +65,7 @@ The visitor is on the survey landing page (swenlly.com/he/survey). Help them tak
 
 What the page says:
 - The question: what frustrates you most in running your business, that you would want a computerized "konz" to do for you?
-- They pick one konz from the list (picking one takes them straight to the contact step), or choose "אני רוצה קונץ אחר" and describe their own. Then they leave contact details: email is needed (so we can tell them if they win), name and phone are optional, and they can add a message. They must agree to receive tips and news.
+- They pick one konz from the list (picking one takes them straight to the contact step), or choose "אני רוצה שתפתחו לי קונץ אחר!" and describe their own. Then they leave contact details: email is needed (so we can tell them if they win), name and phone are optional, and they can add a message. They must agree to receive tips and news.
 - The list:
 ${SURVEY_OPTIONS.map((o, i) => `  ${i + 1}. ${o.lead ? o.lead + " " : ""}${o.text}`).join("\n")}
   Every konz on the list can also simply be ordered from swenlly.

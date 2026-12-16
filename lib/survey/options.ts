@@ -16,9 +16,9 @@ export const SURVEY_OPTIONS: SurveyOption[] = [
   { id: "quotes", text: "מערכת שמכינה הצעת מחיר חדשה על בסיס הצעות מחיר קודמות שלך." },
   { id: "mailing", text: "צירוף נרשמים חדשים לרשימת התפוצה באופן אוטומטי, גם דרך המייל." },
   { id: "secretary", text: "מזכירה AI חכמה שמחוברת למייל/ווצאפ ועונה במקומך" },
-  { id: "landing", text: "דף נחיתה עם כל הפרטים על העסק והשירות שלך" },
+  { id: "landing", text: "דף נחיתה שעובד בשבילך + מזכירת AI חכמה שנותנת שירות 24/6" },
   { id: "appointments", text: "מערכת שקובעת ומתזכרת על תורים או פגישות עם לקוחות" },
-  { id: "other", text: "אני רוצה קונץ אחר" },
+  { id: "other", text: "אני רוצה שתפתחו לי קונץ אחר!" },
 ];
 
 export const OPTION_IDS = SURVEY_OPTIONS.map((o) => o.id);
