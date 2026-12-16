@@ -130,7 +130,7 @@ export function Turnstile({
       <div ref={boxRef} />
       {failed && (
         <span className="formstatus err" style={{ marginTop: 8 }}>
-          לא הצלחנו לטעון את בדיקת האבטחה. אפשר לרענן את הדף, או לכתוב לנו בוואטסאפ.{" "}
+          לא הצלחנו לטעון את בדיקת האבטחה. אפשר לרענן את הדף, או לכתוב לנו במייל: info@swenlly.com.{" "}
           {/* The code is what makes this fixable rather than mysterious — it
               tells whoever is debugging whether the domain, the key or the
               network is at fault. Small and muted; nobody else needs it. */}

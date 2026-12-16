@@ -67,7 +67,7 @@ export async function runAnthropicAgent(
     return text || "…";
   }
 
-  return "סליחה, נתקעתי רגע. אפשר לנסח מחדש או לפנות אלינו בוואטסאפ.";
+  return "סליחה, נתקעתי רגע. אפשר לנסח מחדש או לפנות אלינו במייל: info@swenlly.com.";
 }
 
 /** One-shot completion, no tools. Used for the internal business brief. */

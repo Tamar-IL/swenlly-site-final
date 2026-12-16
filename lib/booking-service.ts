@@ -54,8 +54,8 @@ function storeFailed(locale: string): BookingResult {
     reason: "delivery",
     error:
       locale === "en"
-        ? "We could not record the meeting. Please message us on WhatsApp and we will set it up."
-        : "לא הצלחנו לקלוט את הפגישה. אפשר לכתוב לנו בוואטסאפ ונתאם.",
+        ? "We could not record the meeting. Please email us at info@swenlly.com and we will set it up."
+        : "לא הצלחנו לקלוט את הפגישה. אפשר לכתוב לנו במייל: info@swenlly.com ונתאם.",
   };
 }
 

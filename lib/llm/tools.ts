@@ -163,7 +163,7 @@ export async function runTool(
       const mailed = await notifyLead(lead);
       if (!stored.ok && !mailed) {
         console.error("[agent tool capture_lead] LOST — no store and no email", { phone: lead.phone });
-        return "FAILED — the enquiry was not saved. Apologise and give the visitor swenlly's WhatsApp instead. Do not say it was passed on.";
+        return "FAILED — the enquiry was not saved. Apologise and give the visitor swenlly's email (info@swenlly.com) instead. Do not say it was passed on.";
       }
       return mailed
         ? "SENT. The enquiry was emailed to swenlly. Confirm to the visitor that someone will get back to them."
@@ -173,6 +173,6 @@ export async function runTool(
     return `Unknown tool: ${name}`;
   } catch (err) {
     console.error(`[agent tool ${name}] failed`, err);
-    return "FAILED — the action did not happen because of a server error. Tell the visitor and offer WhatsApp instead.";
+    return "FAILED — the action did not happen because of a server error. Tell the visitor and offer swenlly's email (info@swenlly.com) instead.";
   }
 }
