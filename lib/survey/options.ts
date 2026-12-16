@@ -4,8 +4,8 @@
 
 export const SURVEY_SOURCE = "סקר העסקים | דצמבר 26";
 
-/** One konz per answer: picking one moves straight on to the contact step. */
-export const MAX_CHOICES = 1;
+/** Any number of konzim per answer: mark as many as fit, then continue. */
+export const MAX_CHOICES = 7;
 
 /** `text` is exactly what the visitor sees on the page, and the same words are
  *  used in the emails, the daily report and MailerLite — no other names. */

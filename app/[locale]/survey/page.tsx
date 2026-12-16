@@ -81,9 +81,6 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
             את הקונץ שיככב בראש הרשימה, זה שהכי הרבה בעלי עסקים יבקשו, נפתח בפועל. כל מי שביקש אותו יקבל{" "}
             <b>בחצי מהמחיר</b> שאפשר להשיג היום.
           </p>
-          <p>
-            ויש גם הגרלה: לאחד מהמשתתפים ניתן את הקונץ <b className="sv-hl">חינם לגמרי, לשנה שלמה.</b>🔥🔥
-          </p>
         </section>
 
         {/* WHO WE ARE */}
