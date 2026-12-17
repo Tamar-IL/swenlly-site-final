@@ -3,7 +3,8 @@ import type {
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
-import { TOOLS, runTool } from "./tools";
+import { TOOLS, runTool, type ToolContext } from "./tools";
+import { describeState } from "./session-state";
 import { systemPrompt } from "./prompt";
 import type { ChatMessage } from "./anthropic";
 
@@ -40,13 +41,14 @@ function toOpenAITools(): ChatCompletionTool[] {
 export async function runOpenAIAgent(
   history: ChatMessage[],
   locale: string,
-  page: "site" | "survey" = "site"
+  page: "site" | "survey" = "site",
+  ctx: ToolContext
 ): Promise<string> {
   const client = new OpenAI(); // reads OPENAI_API_KEY
 
   // OpenAI takes the system prompt as the first message rather than a field.
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: systemPrompt(locale, page) },
+    { role: "system", content: systemPrompt(locale, page) + describeState(ctx.state) },
     ...history.map((m) => ({ role: m.role, content: m.content })),
   ];
 
@@ -85,7 +87,7 @@ export async function runOpenAIAgent(
           continue;
         }
 
-        const out = await runTool(call.function.name, args, locale);
+        const out = await runTool(call.function.name, args, locale, ctx);
         messages.push({ role: "tool", tool_call_id: call.id, content: out });
       }
       continue;

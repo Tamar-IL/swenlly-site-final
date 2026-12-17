@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { TOOLS, runTool } from "./tools";
+import { TOOLS, runTool, type ToolContext } from "./tools";
+import { describeState } from "./session-state";
 import { systemPrompt } from "./prompt";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -18,7 +19,8 @@ export function anthropicConfigured(): boolean {
 export async function runAnthropicAgent(
   history: ChatMessage[],
   locale: string,
-  page: "site" | "survey" = "site"
+  page: "site" | "survey" = "site",
+  ctx: ToolContext
 ): Promise<string> {
   const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 
@@ -32,7 +34,7 @@ export async function runAnthropicAgent(
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: 1024,
-      system: systemPrompt(locale, page),
+      system: systemPrompt(locale, page) + describeState(ctx.state),
       tools: TOOLS,
       messages,
     });
@@ -45,7 +47,8 @@ export async function runAnthropicAgent(
           const out = await runTool(
             block.name,
             block.input as Record<string, unknown>,
-            locale
+            locale,
+            ctx
           );
           toolResults.push({
             type: "tool_result",

@@ -1,8 +1,16 @@
 import { createRecord } from "../airtable";
 import { notifyLead } from "../resend";
 import { getPricing } from "./pricing-data";
-import { availableDays, MIN_LEAD_HOURS, HORIZON_DAYS, SLOT_MINUTES, BREAK_MINUTES } from "../availability";
-import { createBooking } from "../booking-service";
+import { availableDays, MIN_LEAD_HOURS, HORIZON_DAYS, BREAK_MINUTES } from "../availability";
+import { createBooking, cancelBooking } from "../booking-service";
+import type { SessionState, Choice } from "./session-state";
+
+/** What a tool may read and leave behind for this conversation. */
+export type ToolContext = {
+  state: SessionState;
+  /** Buttons to show under the agent's reply. The last tool to set them wins. */
+  choices?: Choice[];
+};
 
 export type ToolDef = {
   name: string;
@@ -31,30 +39,34 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
-    name: "get_availability",
+    name: "offer_times",
     description:
-      `Get the real open meeting slots from swenlly's calendar. Call this BEFORE offering any time — never guess or invent one. ` +
-      `Returns days with a list of slots; each slot has an "iso" value you must pass verbatim to book_meeting, and a "time" for showing the visitor. ` +
-      `Slots already honour every rule: ${MIN_LEAD_HOURS}h minimum notice, up to ${HORIZON_DAYS} days ahead, 11:00-17:00 and 20:00-23:00 Israel time, a ${BREAK_MINUTES}-minute break after each meeting, and never on Shabbat, a holiday or the day before one.`,
+      `Show the visitor real open meeting times from swenlly's calendar AS CLICKABLE BUTTONS. This is the only way to offer times — never type times or dates in your text, and never pick a time for the visitor. ` +
+      `Call it without "day" to show the open DAYS as buttons. When the visitor picks a day, call it again with that day (YYYY-MM-DD, from the day buttons in the conversation record) to show that day's open TIMES as buttons. ` +
+      `Every slot shown already honours the calendar rules (${MIN_LEAD_HOURS}h notice, up to ${HORIZON_DAYS} days ahead, working hours, no Shabbat or holidays, a ${BREAK_MINUTES}-minute break between meetings). ` +
+      `After calling it, write ONE short line such as "באיזה יום נוח לך?" or "איזו שעה מתאימה?" — the buttons appear under it.`,
     input_schema: {
       type: "object",
       properties: {
-        days: {
-          type: "number",
-          description: "How many upcoming days to list (default 5, max 14)",
-        },
+        day: { type: "string", description: "YYYY-MM-DD. Omit to show the open days." },
       },
     },
+  },
+  {
+    name: "cancel_meeting",
+    description:
+      "Cancel the meeting that was booked earlier in THIS conversation (see the conversation record). Removes it from the calendar and emails a cancellation. Call it only when the visitor clearly asked to cancel.",
+    input_schema: { type: "object", properties: {} },
   },
   {
     name: "book_meeting",
     description:
       "Actually book the meeting in swenlly's calendar, create its Google Meet link and send the confirmation emails. This performs the booking — do not claim a meeting is booked unless this tool returned success. " +
-      "Collect every required field from the visitor first; do not invent any of them. slot_iso must be copied exactly from get_availability.",
+      "Call it only after the visitor clicked (or wrote) one of the time buttons from offer_times. Collect every required field from the visitor first; never invent any of them. slot_iso must be copied exactly from the conversation record.",
     input_schema: {
       type: "object",
       properties: {
-        slot_iso: { type: "string", description: "Exact iso value of a slot from get_availability" },
+        slot_iso: { type: "string", description: "Exact slot_iso of the time the visitor picked, from the conversation record" },
         name: { type: "string", description: "Contact full name" },
         phone: { type: "string", description: "Contact phone number" },
         email: { type: "string", description: "Contact email address" },
@@ -91,24 +103,57 @@ function str(value: unknown): string {
 export async function runTool(
   name: string,
   input: Record<string, unknown>,
-  locale: string
+  locale: string,
+  ctx: ToolContext
 ): Promise<string> {
   try {
     if (name === "get_pricing") {
       return JSON.stringify(getPricing(str(input.service) || undefined));
     }
 
-    if (name === "get_availability") {
-      const limit = Math.min(Math.max(Number(input.days) || 5, 1), HORIZON_DAYS);
+    if (name === "offer_times") {
       const days = await availableDays(new Date(), locale);
       if (!days.length) {
-        return JSON.stringify({
-          slot_minutes: SLOT_MINUTES,
-          days: [],
-          note: "No open slots in the next two weeks. Offer to take their details instead with capture_lead.",
-        });
+        ctx.state.offered = [];
+        return "No open slots in the next two weeks. Tell the visitor, and offer to take their details instead with capture_lead.";
       }
-      return JSON.stringify({ slot_minutes: SLOT_MINUTES, days: days.slice(0, limit) });
+      const day = str(input.day);
+      if (!day) {
+        const shown = days.slice(0, 8);
+        ctx.state.offered = [];
+        ctx.state.days = shown.map((d) => ({ day: d.day, label: d.label }));
+        ctx.choices = shown.map((d) => ({ label: d.label, value: d.label }));
+        return (
+          `Day buttons shown: ${shown.map((d) => `${d.label} = ${d.day}`).join("; ")}. ` +
+          "Write one short line asking which day suits them. Do not list the days in your text. When they pick one, call offer_times with that day's YYYY-MM-DD."
+        );
+      }
+      const found = days.find((d) => d.day === day);
+      if (!found) {
+        ctx.state.days = days.slice(0, 8).map((d) => ({ day: d.day, label: d.label }));
+        ctx.choices = days.slice(0, 8).map((d) => ({ label: d.label, value: d.label }));
+        return `That day has no open times. Day buttons shown again: ${days.slice(0, 8).map((d) => `${d.label} = ${d.day}`).join("; ")}. Say so in one short line.`;
+      }
+      ctx.state.days = [];
+      ctx.state.offered = found.slots.map((sl) => ({ iso: sl.iso, label: `${found.label} · ${sl.time}` }));
+      ctx.choices = ctx.state.offered.map((o) => ({ label: o.label.split(" · ").pop() || o.label, value: o.label }));
+      return (
+        `Time buttons shown for ${found.label}: ${ctx.state.offered.map((o) => `${o.label} → ${o.iso}`).join("; ")}. ` +
+        "Write one short line asking which time suits them. Do not list the times in your text. When they pick one, call book_meeting with its exact slot_iso."
+      );
+    }
+
+    if (name === "cancel_meeting") {
+      const booking = [...ctx.state.bookings].reverse().find((x) => x.status === "confirmed");
+      if (!booking) {
+        return "FAILED — there is no booked meeting in this conversation to cancel. Tell the visitor that the meeting from the email can be cancelled with the link in that email, or that you can pass the request on with capture_lead.";
+      }
+      const result = await cancelBooking(booking.token, locale);
+      if (!result.ok) {
+        return `FAILED — the meeting was NOT cancelled. Reason: ${result.error} Tell the visitor exactly this, and that they can use the cancel link in their confirmation email.`;
+      }
+      booking.status = "cancelled";
+      return `CANCELLED. The meeting for ${booking.slotLabel} is cancelled and a cancellation email was sent to ${booking.email}. Confirm this to the visitor in one or two short sentences.`;
     }
 
     if (name === "book_meeting") {
@@ -130,8 +175,16 @@ export async function runTool(
         source: "agent",
       });
       if (!result.ok) {
-        return `FAILED — nothing was booked. Reason: ${result.error} Tell the visitor exactly this, call get_availability again and offer a different time.`;
+        return `FAILED — nothing was booked. Reason: ${result.error} Tell the visitor exactly this, and call offer_times again to show other times.`;
       }
+      ctx.state.offered = [];
+      ctx.state.bookings.push({
+        id: result.booking.id,
+        token: result.booking.token,
+        slotLabel: result.booking.slotLabel,
+        email: result.booking.email,
+        status: "confirmed",
+      });
       return (
         `BOOKED. The meeting is in the calendar for ${result.booking.slotLabel} and a confirmation email was sent to ${result.booking.email}. ` +
         (result.booking.meetLink
@@ -161,6 +214,7 @@ export async function runTool(
         createdAt: new Date().toISOString(),
       });
       const mailed = await notifyLead(lead);
+      if (stored.ok || mailed) ctx.state.leadSent = true;
       if (!stored.ok && !mailed) {
         console.error("[agent tool capture_lead] LOST — no store and no email", { phone: lead.phone });
         return "FAILED — the enquiry was not saved. Apologise and give the visitor swenlly's email (info@swenlly.com) instead. Do not say it was passed on.";
