@@ -40,18 +40,15 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         {/* HERO */}
         <section className="sv-intro sv-pre">
           <h1>
-            סקר העסקים הגדול{" "}
-<span className="sv-g">וקונץ במתנה:</span>
+            סקר העסקים הגדול <span className="sv-g">וקונץ במתנה:</span>
           </h1>
         </section>
 
-        {/* HOW IT WORKS + QUESTION */}
+        {/* QUESTION */}
         <div id="question" className="sv-anchor">
           <SurveyFlow
             head={
               <>
-                <p className="sv-kicker">איך זה עובד</p>
-                <p className="sv-how">כל מה שצריך זה לענות על שאלה אחת:</p>
                 <h2 className="sv-q">
                   מה הכי מתסכל אותך בהתנהלות העסק שלך, שהיית רוצה ש&quot;קונץ&quot; ממוחשב יעשה בשבילך?
                 </h2>
