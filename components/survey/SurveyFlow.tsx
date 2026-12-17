@@ -54,7 +54,7 @@ const MINI: Record<string, { acc: string; art: React.ReactNode }> = {
         <rect x="60" y="34.5" width="9" height="2.4" rx="1.2" fill="#4c5058" />
         <path d="M19 41.5h50" stroke={EDGE} />
         <rect x="19" y="46.5" width="11" height="3" rx="1.5" fill={B} />
-        <text x="69" y="50.6" direction="ltr" textAnchor="end" fontSize="8" fontWeight="700" fill="#F5B946" fontFamily="system-ui, sans-serif">₪4,800</text>
+        <rect x="53" y="46.2" width="16" height="3.6" rx="1.8" fill="#F5B946" />
       </>
     ),
   },

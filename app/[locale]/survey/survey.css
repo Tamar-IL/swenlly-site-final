@@ -201,3 +201,44 @@ html[data-sv-done] .sv-pre{display:none}
   box-shadow:0 0 0 1px rgba(79,138,28,.22),inset 0 1px 0 #fff,0 10px 24px -14px rgba(20,22,21,.25)}
 .sv-opt.is-open{background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(79,138,28,.3)}
 @media(hover:none){.sv-opt:hover{background:rgba(255,255,255,.42)}}
+
+/* Dark theme: the whole page on a near-black background, light text, and the
+   brand green as the accent. Overrides the light values above. */
+.sv{
+  --bg:#0e100f; --card:#16191a; --line:#262a29; --line2:#343938;
+  --ink:#f3f5f2; --ink2:#c9cdc7; --mut:#8d938b;
+  --g:#8cc63f; --gd:#a3d65c; --gs:rgba(140,198,63,.12);
+  --sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+  background:radial-gradient(900px 420px at 50% -120px,rgba(140,198,63,.16) 0%,transparent 70%),var(--bg);
+}
+html:has(.sv),html:has(.sv) body{background:#0e100f}
+.sv-g{background:linear-gradient(90deg,#8cc63f,#b8e07a);-webkit-background-clip:text;background-clip:text}
+
+/* title on a single line, scaling down on narrow screens */
+.sv-intro h1{white-space:nowrap;font-size:clamp(20px,6.4vw,50px)}
+
+.sv-step i{background:#222624}
+.sv-btn{background:var(--g);color:#0e100f;box-shadow:0 8px 22px -10px rgba(140,198,63,.55)}
+.sv-btn svg{color:#0e100f}
+.sv-btn:hover{background:#9bd34e;box-shadow:0 12px 28px -12px rgba(140,198,63,.7)}
+.sv textarea,.sv input:not([type=checkbox]){background:#121514;color:var(--ink)}
+.sv input::placeholder,.sv textarea::placeholder{color:#5f655d}
+.sv-consent input{background:#121514}
+.sv-consent input::after{border-color:#0e100f}
+.sv-err{color:#ff8a80}
+.sv-done-ic{color:#0e100f}
+.sv-picked{border-color:rgba(140,198,63,.35)}
+.sv-picked .sv-ic{color:#0e100f}
+.sv-share-link{background:#121514}
+.sv-share-link button{background:#1c201f;color:var(--ink)}
+.sv-foot-logo{filter:invert(1) hue-rotate(180deg)}
+
+.sv-opts::before{opacity:.35;
+  background:radial-gradient(40% 35% at 85% 20%,#3d5a1c,transparent 70%),radial-gradient(35% 30% at 15% 60%,#1d3550,transparent 70%),radial-gradient(35% 30% at 70% 90%,#4a3a17,transparent 70%)}
+.sv-opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 18px -12px rgba(0,0,0,.6)}
+.sv-opt:hover{background:rgba(255,255,255,.07);border-color:rgba(140,198,63,.35);
+  box-shadow:0 0 0 1px rgba(140,198,63,.18),0 10px 24px -14px rgba(0,0,0,.7)}
+.sv-opt.is-open{background:rgba(255,255,255,.05);border-color:var(--g);box-shadow:none}
+@media(hover:none){.sv-opt:hover{background:rgba(255,255,255,.04)}}
