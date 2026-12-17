@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useContent } from "./ContentProvider";
 
-type Msg = { role: "user" | "assistant"; content: string; at: number };
+type Choice = { label: string; value: string };
+type Msg = { role: "user" | "assistant"; content: string; at: number; choices?: Choice[] };
+
+const SendIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M22 2 11 13" />
+    <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+  </svg>
+);
 
 function newSessionId() {
   return "s_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -32,6 +40,7 @@ export function AgentChat() {
   const [busy, setBusy] = useState(false);
   const sessionId = useRef<string>(newSessionId());
   const scroller = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   // Timestamps are the visitor's own clock, so they can only be filled in after
   // hydration — stamping them during render would not match the server's HTML.
@@ -65,11 +74,14 @@ export function AgentChat() {
       });
       const data = await res.json();
       const reply = data.offline ? a.offline : data.reply || data.error || a.offline;
-      setMessages((m) => [...m, { role: "assistant", content: reply, at: Date.now() }]);
+      const choices: Choice[] = Array.isArray(data.choices) ? data.choices : [];
+      setMessages((m) => [...m, { role: "assistant", content: reply, at: Date.now(), choices }]);
     } catch {
       setMessages((m) => [...m, { role: "assistant", content: a.offline, at: Date.now() }]);
     } finally {
       setBusy(false);
+      // Keep the cursor in the box, so the next message can be typed straight away.
+      requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
     }
   }
 
@@ -97,6 +109,15 @@ export function AgentChat() {
                   <span className="when">{clock(m.at)}</span>
                 </div>
                 <div className="bubble">{m.content}</div>
+                {!mine && i === messages.length - 1 && !busy && m.choices && m.choices.length > 0 && (
+                  <div className="chatchoices">
+                    {m.choices.map((c) => (
+                      <button key={c.value} type="button" onClick={() => send(c.value)}>
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {mine && i === lastUserIndex && <div className="bubblestatus">{a.sent}</div>}
               </div>
               {mine && avatar}
@@ -124,14 +145,14 @@ export function AgentChat() {
         }}
       >
         <input
+          ref={field}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={a.placeholder}
           aria-label={a.placeholder}
-          disabled={busy}
         />
-        <button className="pill pill-w" type="submit" disabled={busy || !input.trim()}>
-          {a.send}
+        <button className="chatsend" type="submit" aria-label={a.send} title={a.send} disabled={busy || !input.trim()}>
+          <SendIcon />
         </button>
       </form>
 

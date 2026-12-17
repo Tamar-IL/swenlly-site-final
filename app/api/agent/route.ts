@@ -35,11 +35,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const reply = await runAgent(data.messages, data.locale, data.page);
+    const { reply, choices } = await runAgent(data.messages, data.locale, data.page, data.sessionId);
     // Hold the conversation in memory; it is emailed as one transcript once the
     // person stops typing, rather than a message at a time.
     recordTurn(data.sessionId, data.locale, data.messages, reply);
-    return NextResponse.json({ ok: true, reply });
+    return NextResponse.json({ ok: true, reply, choices });
   } catch (err) {
     console.error("[agent] failed", err);
     return NextResponse.json(

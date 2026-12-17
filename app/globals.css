@@ -441,7 +441,7 @@ footer img.logo{height:28px;opacity:.9}
 
 .avatar{width:30px;height:30px;flex:none;border-radius:10px;object-fit:cover;
  border:1px solid var(--line2);background:var(--card2);margin-bottom:2px}
-.avatar.me{border-radius:999px;background:radial-gradient(circle at 34% 34%,var(--green),#2f4a12)}
+.avatar.me{border-radius:999px;background:var(--green)}
 
 .bubblecol{display:flex;flex-direction:column;gap:5px;max-width:calc(100% - 44px)}
 .bubblerow.bot .bubblecol{align-items:flex-start}
@@ -470,6 +470,14 @@ footer img.logo{height:28px;opacity:.9}
 .chatbar{display:flex;gap:9px;margin-top:auto;padding-top:16px}
 .chatbar input{flex:1;height:46px;background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:0 18px;color:var(--tx);font-family:var(--sans);font-size:14.5px}
 .chatbar input:focus{outline:none;border-color:var(--tx3)}
+.chatsend{flex:none;width:46px;height:46px;border-radius:999px;border:0;background:var(--btn);color:#111;display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s,opacity .15s}
+.chatsend svg{transform:scaleX(-1)}
+[dir=ltr] .chatsend svg{transform:none}
+.chatsend:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
+.chatsend:disabled{opacity:.45;cursor:default}
+.chatchoices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chatchoices button{font:inherit;font-size:13.5px;color:var(--tx);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.chatchoices button:hover{border-color:var(--green);background:transparent}
 .chatsuggest{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chatsuggest .newp{cursor:pointer;font-size:12px}
 

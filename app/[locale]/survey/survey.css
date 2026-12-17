@@ -210,10 +210,11 @@ html[data-sv-done] .sv-pre{display:none}
   --g:#8cc63f; --gd:#a3d65c; --gs:rgba(140,198,63,.12);
   --sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);
   color-scheme:dark;
-  background:radial-gradient(900px 420px at 50% -120px,rgba(140,198,63,.16) 0%,transparent 70%),var(--bg);
+  background:var(--bg);
 }
 html:has(.sv),html:has(.sv) body{background:#0e100f}
-.sv-g{background:linear-gradient(90deg,#8cc63f,#b8e07a);-webkit-background-clip:text;background-clip:text}
+.sv-g{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--g)}
+.sv-step b{background:var(--g)}
 
 /* title on a single line, scaling down on narrow screens */
 .sv-intro h1{white-space:nowrap;font-size:clamp(20px,6.4vw,50px)}
@@ -234,8 +235,7 @@ html:has(.sv),html:has(.sv) body{background:#0e100f}
 .sv-share-link button{background:#1c201f;color:var(--ink)}
 .sv-foot-logo{filter:invert(1) hue-rotate(180deg)}
 
-.sv-opts::before{opacity:.35;
-  background:radial-gradient(40% 35% at 85% 20%,#3d5a1c,transparent 70%),radial-gradient(35% 30% at 15% 60%,#1d3550,transparent 70%),radial-gradient(35% 30% at 70% 90%,#4a3a17,transparent 70%)}
+.sv-opts::before{display:none}
 .sv-opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 18px -12px rgba(0,0,0,.6)}
 .sv-opt:hover{background:rgba(255,255,255,.07);border-color:rgba(140,198,63,.35);

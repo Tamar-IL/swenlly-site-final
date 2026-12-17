@@ -1,7 +1,10 @@
 import { ChatMessage, runAnthropicAgent, anthropicConfigured, anthropicComplete } from "./anthropic";
 import { runOpenAIAgent, openaiConfigured, openaiComplete } from "./openai";
 
-export type { ChatMessage };
+import { sessionState, type Choice } from "./session-state";
+import type { ToolContext } from "./tools";
+
+export type { ChatMessage, Choice };
 
 type Provider = "anthropic" | "openai";
 
@@ -17,10 +20,18 @@ export function agentConfigured(): boolean {
 }
 
 /** Provider-agnostic entry point. Selected by LLM_PROVIDER (default: anthropic). */
-export async function runAgent(history: ChatMessage[], locale: string, page: "site" | "survey" = "site"): Promise<string> {
-  return provider() === "openai"
-    ? runOpenAIAgent(history, locale, page)
-    : runAnthropicAgent(history, locale, page);
+export async function runAgent(
+  history: ChatMessage[],
+  locale: string,
+  page: "site" | "survey" = "site",
+  sessionId = "anon"
+): Promise<{ reply: string; choices: Choice[] }> {
+  const ctx: ToolContext = { state: sessionState(sessionId) };
+  const reply =
+    provider() === "openai"
+      ? await runOpenAIAgent(history, locale, page, ctx)
+      : await runAnthropicAgent(history, locale, page, ctx);
+  return { reply, choices: ctx.choices ?? [] };
 }
 
 /**
