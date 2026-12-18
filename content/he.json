@@ -179,7 +179,8 @@
       "items": [
         { "src": "/media/systems/system-1.mp4", "poster": "/media/systems/system-1.jpg", "cap": "מלכותא", "url": "https://malchuta.ebrach.pro/" },
         { "src": "/media/systems/system-2.mp4", "poster": "/media/systems/system-2.jpg", "cap": "האקדמיה לקולינריה", "url": "https://academy.ayala-events.com/" },
-        { "src": "/media/systems/system-3.mp4", "poster": "/media/systems/system-3.jpg", "cap": "SecureVault", "url": "https://securevault.swenlly.com/auth" }
+        { "src": "/media/systems/system-3.mp4", "poster": "/media/systems/system-3.jpg", "cap": "SecureVault", "url": "https://securevault.swenlly.com/auth" },
+        { "src": "/media/systems/whatsapp-system.mp4", "poster": "/media/systems/whatsapp-system.jpg", "cap": "מערכת ניהול וואטסאפ" }
       ]
     },
     "crmShots": {
