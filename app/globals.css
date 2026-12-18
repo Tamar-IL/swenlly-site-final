@@ -759,7 +759,9 @@ input[type="checkbox"]{color-scheme:dark;accent-color:var(--green)}
 /* SYSTEM VIDEOS — phone-shaped screen recordings, four to a row */
 .sysvids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1000px;margin-inline:auto}
 .sysvid{margin:0;display:flex;flex-direction:column;gap:10px}
-.sysvid video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:22px;border:6px solid #1d1d1d;box-shadow:0 0 0 1px var(--line2),0 18px 40px -22px rgba(0,0,0,.7)}
+/* cover, not contain: aspect-ratio sizes the border-box, so the 6px bezel leaves the inner
+   box a little taller than 9:16 and contain would show black strips above and below */
+.sysvid video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:22px;border:6px solid #1d1d1d;box-shadow:0 0 0 1px var(--line2),0 18px 40px -22px rgba(0,0,0,.7)}
 .sysvid figcaption{text-align:center;font-size:13.5px;font-weight:600;color:var(--tx)}
 /* fullscreen: show the whole frame, never crop, drop the phone bezel */
 .sysvid video:fullscreen,.svcvideo:fullscreen{object-fit:contain;border:0;border-radius:0;box-shadow:none;aspect-ratio:auto;width:100%;height:100%}
