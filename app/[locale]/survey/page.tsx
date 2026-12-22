@@ -8,7 +8,7 @@ import "./survey.css";
 // Hebrew only. Not linked from anywhere on the site and not in the sitemap: the
 // campaign brings people here directly.
 
-// The page opens with the same headline and photo as the ad (ads/survey-ad-3).
+// The page opens with the same headline as the ad (ads/survey-ad-3).
 const TITLE = "דרושה: משימה שנמאס לך ממנה";
 const DESC = "יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ומעצבן? ספרו לנו איזה קונץ ממוחשב הייתם רוצים — ואולי תקבלו אותו במתנה.";
 
@@ -40,21 +40,12 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
       <main className="sv-col">
         {/* HERO */}
         <section className="sv-hero sv-pre">
-          <img
-            src="/brand/survey-note-laptop.webp"
-            alt="פתק צהוב על מסך של מחשב נייד: לכתוב הצעת מחיר. היום האחרון שלך כאן."
-            width={1200}
-            height={1383}
-            fetchPriority="high"
-          />
-          <div className="sv-hero-t">
-            <h1>
-              דרושה: משימה
-              <br />
-              שנמאס לך ממנה
-            </h1>
-            <p>מכתב הפיטורים מוכן. חסר רק שם המשימה.</p>
-          </div>
+          <h1>
+            דרושה: משימה
+            <br />
+            שנמאס לך ממנה
+          </h1>
+          <p>מכתב הפיטורים מוכן. חסר רק שם המשימה.</p>
         </section>
 
         {/* QUESTION */}
