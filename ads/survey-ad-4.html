@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-size="1200x1312">
+<head>
+<meta charset="utf-8">
+<title>מודעת הסקר: משימה מפוטרת</title>
+<!-- The light "fired task" ad. The laptop, note and stamp are one retouched
+     picture (survey-ad-4-laptop.png); every other word is live text here.
+     Render to PNG with: node ads/render.mjs survey-ad-4 -->
+<style>
+@font-face{font-family:Rubik;src:url(../public/fonts/rubik-latin.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../public/fonts/rubik-hebrew.woff2) format("woff2");font-weight:700;unicode-range:U+0590-05FF}
+@font-face{font-family:Rubik;src:url(../public/fonts/rubik-latin-900.woff2) format("woff2");font-weight:900;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(../public/fonts/rubik-hebrew-900.woff2) format("woff2");font-weight:900;unicode-range:U+0590-05FF}
+@font-face{font-family:Assistant;src:url(../public/fonts/assistant-latin.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF}
+@font-face{font-family:Assistant;src:url(../public/fonts/assistant-hebrew.woff2) format("woff2");font-weight:400 700;unicode-range:U+0590-05FF}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:1312px;overflow:hidden}
+body{position:relative;background:#f5f5f2;color:#1d2a22;font-family:Assistant,sans-serif;--ink:#06331a;--red:#c8141b}
+h1,h2,.deal b,.btn{font-family:Rubik}
+h1,h2{color:var(--ink);-webkit-text-stroke:.6px currentColor}
+.top{position:absolute;inset:52px 60px auto;text-align:center}
+h1{font-weight:900;font-size:80px;line-height:1;letter-spacing:-.025em;white-space:nowrap}
+.sub{margin-top:14px;font-size:42px;line-height:1.15;font-weight:600}
+.laptop{position:absolute;left:24px;top:190px;width:830px;mix-blend-mode:multiply}
+.ask{position:absolute;right:60px;top:262px}
+h2{font-weight:900;font-size:73px;line-height:1.03;letter-spacing:-.02em}
+h2 em{font-style:normal;color:var(--red)}
+.pains{margin-top:26px;font-size:36px;line-height:1.5;font-weight:500}
+.low{position:absolute;inset:792px 60px 50px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.pick{font-size:42px;line-height:1.2;white-space:nowrap}
+.pick b{color:var(--ink)}
+.deal{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:20px 0 24px;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(6,51,26,.06),0 18px 40px -22px rgba(6,51,26,.35)}
+.deal p{font-size:35px;line-height:1.2;font-weight:600}
+.deal p+p{border-inline-start:2px solid #dfe4dc}
+.deal b{display:block;margin-top:2px;font-weight:700;font-size:49px;color:var(--ink);letter-spacing:-.015em;white-space:nowrap}
+.share{font-size:33px;line-height:1.28}
+.share b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:26px;height:106px;padding:0 74px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:50px;box-shadow:0 18px 34px -18px rgba(6,51,26,.8)}
+.btn svg{width:46px;height:46px;fill:none;stroke:#8cc63f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1>דרושה: משימה שנמאס לך ממנה</h1>
+    <p class="sub">מכתב הפיטורין מוכן. חסר רק שם המשימה.</p>
+  </header>
+  <img class="laptop" src="survey-ad-4-laptop.png" alt="פתק על מסך מחשב. משימה: לכתוב הצעת מחיר. היום האחרון שלך כאן. חותמת: מפוטרת">
+  <section class="ask">
+    <h2>איזו משימה<br>בא לך <em>לפטר?</em></h2>
+    <div class="pains">
+      <p>זו שנדחית כל יום למחר.</p>
+      <p>זו שגונבת לך את הערב.</p>
+      <p>זו שרק המחשבה עליה מעייפת.</p>
+    </div>
+  </section>
+  <main class="low">
+    <p class="pick"><b>בוחרים אחת,</b> ונכנסים להגרלה על הפתרון שיוריד אותה ממך.</p>
+    <div class="deal">
+      <p>זכית? <b>הפתרון במתנה.</b></p>
+      <p>לא זכית? <b>הפתרון בחצי מחיר.</b></p>
+    </div>
+    <p class="share"><b>רוצה להגדיל את הסיכוי לזכות?</b><br>אחרי הסקר מחכה לך קישור אישי לשיתוף.</p>
+    <span class="btn">יש לי משימה לפטר<svg viewBox="0 0 24 24"><path d="M21 12H3M10 5l-7 7 7 7"/></svg></span>
+  </main>
+</body>
+</html>
