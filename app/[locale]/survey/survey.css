@@ -242,3 +242,30 @@ html:has(.sv),html:has(.sv) body{background:#0e100f}
   box-shadow:0 0 0 1px rgba(140,198,63,.18),0 10px 24px -14px rgba(0,0,0,.7)}
 .sv-opt.is-open{background:rgba(255,255,255,.05);border-color:var(--g);box-shadow:none}
 @media(hover:none){.sv-opt:hover{background:rgba(255,255,255,.04)}}
+
+/* The ad's look (ads/survey-ad-3): its photo and headline open the page, the
+   question is in the sticky note's yellow, headings are Rubik Black. The
+   answer list itself is untouched. */
+@font-face{font-family:"Rubik Black";src:url(/fonts/rubik-latin-900.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:"Rubik Black";src:url(/fonts/rubik-hebrew-900.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+0590-05FF}
+.sv{--bg:#0b0a0a;--note:#fbd62f}
+html:has(.sv),html:has(.sv) body{background:#0b0a0a}
+.sv-col{padding-top:0}
+.sv-hero{position:relative;container-type:inline-size;margin:0 -20px -28px}
+@media(max-width:600px){.sv-hero{margin:0 -14px -22px}}
+/* the photo melts into the page: below always, at the sides once there is room */
+.sv-hero img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+@media(min-width:740px){.sv-hero img{
+  -webkit-mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}}
+.sv-hero-t{position:absolute;inset:4.7cqw 6.1cqw auto}
+.sv-hero h1,.sv-ask h2,.sv-h2,.sv-end-t{font-family:"Rubik Black",var(--disp);font-weight:900;letter-spacing:-.02em}
+.sv-hero h1{font-size:10.8cqw;line-height:1;color:#fff}
+.sv-hero p{margin:2cqw 0 0;font-size:max(16px,4cqw);line-height:1.2;font-weight:600;color:#e9e5dd}
+.sv-ask{display:flex;align-items:center;justify-content:space-between;gap:16px 32px}
+.sv-ask h2{color:var(--note);font-size:clamp(32px,7vw,50px);line-height:1.04}
+.sv-ask p{margin:0;font-size:clamp(16px,2.8vw,20px);line-height:1.45;color:#f1eee8}
+.sv-pick{margin:18px 0 0;font-size:18px;font-weight:600;color:#fff}
+@media(max-width:480px){.sv-ask{flex-direction:column;align-items:flex-start}}
+/* after sending, the photo is hidden and the thank-you needs its own top space */
+html[data-sv-done] .sv-col{padding-top:56px}
