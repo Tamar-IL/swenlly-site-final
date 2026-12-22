@@ -584,3 +584,26 @@ the workflow's read-only token for the pull, and the token expires when the run 
 A manual `./scripts/deploy.sh` on the server still needs its own credentials.
 
 Run it by hand from the **Actions** tab -> *Deploy to production* -> *Run workflow*.
+
+## Survey by email (Zoho Mail function)
+
+People who only have email write to `info@swenlly.com` with "סקר" in the subject,
+get the survey back as an email, and answer by email. Anyone who writes "קבלת
+דיוור" also joins the newsletter (Airtable and MailerLite). A Zoho filter function
+passes the mail to `POST /api/survey/email/<key>`.
+
+In the Zoho mailbox that receives the mail: Settings → Filters → New Filter.
+
+- Conditions, any of: Subject contains `סקר`, Subject contains `לפטר`, Subject
+  contains `דיוור`, Content contains `קבלת דיוור`.
+- Action: Custom function (Creator) → Select Function → paste
+  `scripts/zoho-survey-mail.deluge`, with the real key in the address. It needs a
+  Zoho Mail connection named `zoho_mail` with permission to read messages.
+
+Notes:
+
+- The key is not in the repo; `KEY_HASH` in `app/api/survey/email/[key]/route.ts`
+  is its SHA-256. To replace it: `openssl rand -hex 24`, then put
+  `printf %s KEY | sha256sum` in `KEY_HASH`.
+- To use another mailbox, set `SURVEY_INBOX_EMAIL`.
+- `MAILERLITE_NEWS_GROUP_ID` puts newsletter signups in a MailerLite group.

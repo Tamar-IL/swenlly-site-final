@@ -1,0 +1,104 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { after, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
+import { createRecord } from "@/lib/airtable";
+import { addSubscriber, NEWS_GROUP_ID, SURVEY_GROUP_ID } from "@/lib/mailerlite";
+import { notifySurveySubmission, sendSurveyByEmail, sendSurveyThanks } from "@/lib/resend";
+import { readIntent, readZohoMail, wantsNews, type InboundMail } from "@/lib/survey/email";
+import { describeChoices } from "@/lib/survey/options";
+import { ensureSurveyReportLoop } from "@/lib/survey/report";
+import { completeChoice, recordChoice, recordVisit } from "@/lib/survey/store";
+
+// A Zoho Mail filter function posts incoming mail here (setup: DEPLOY.md).
+// Asking about the survey sends it back as an email; an answer is counted
+// exactly like one from the page.
+
+const SITE = process.env.SITE_URL || "https://swenlly.com";
+/** SHA-256 of the secret in the webhook's address. Only the hash is kept here,
+ *  so reading the code does not let anyone post to it. */
+const KEY_HASH = "b6c45429ac35012f134de687d755c42363035095cb8a653e6d47174868b2497f";
+const DAY = 24 * 60 * 60_000;
+
+function allowed(key: string): boolean {
+  return timingSafeEqual(createHash("sha256").update(key).digest(), Buffer.from(KEY_HASH, "hex"));
+}
+
+export async function POST(req: Request, { params }: { params: Promise<{ key: string }> }) {
+  const { key } = await params;
+  if (!allowed(key)) return NextResponse.json({ ok: false }, { status: 404 });
+  ensureSurveyReportLoop();
+
+  // Always 200 from here on, and answered before the work is done, so Zoho never
+  // waits or gives up on us. The mail itself stays in the mailbox either way.
+  let mail: InboundMail | null = null;
+  try {
+    mail = readZohoMail(await req.json());
+  } catch {}
+  if (mail) {
+    const m = mail;
+    after(() => handle(m).catch((err) => console.error("[survey-email] failed", err)));
+  }
+  return NextResponse.json({ ok: true });
+}
+
+async function handle(mail: InboundMail): Promise<void> {
+  const intent = readIntent(mail);
+  const news = wantsNews(mail);
+  if (intent.kind === "ignore" && !news) return;
+  const { email } = mail;
+  // A sender's address can be faked, so nobody can be sent more than a little.
+  if (!rateLimit("survey-email:all", 300, 60 * 60_000)) {
+    console.error("[survey-email] hourly limit reached, message left for a person");
+    return;
+  }
+
+  if (news && rateLimit(`survey-email:news:${email}`, 1, DAY)) await joinNews(email, intent);
+  if (intent.kind === "ignore") return;
+
+  if (intent.kind === "request") {
+    if (!rateLimit(`survey-email:ask:${email}`, 1, DAY / 2)) return;
+    if (await sendSurveyByEmail(email)) await recordVisit(true, "email");
+    else console.error("[survey-email] survey not sent");
+    return;
+  }
+
+  // The same choice delivered twice counts once.
+  if (!rateLimit(`survey-email:${intent.choice}:${email}`, 1, DAY)) return;
+  if (!rateLimit(`survey-email:answers:${email}`, 3, DAY)) return;
+
+  let refCode: string | undefined;
+  try {
+    const id = await recordChoice([intent.choice], intent.other, { source: "email" });
+    refCode = (await completeChoice(id))?.refCode;
+  } catch (err) {
+    console.error("[survey-email] count not updated", err);
+  }
+  const choice = describeChoices([intent.choice], intent.other);
+  const { name, phone, consent } = intent;
+  const mailerlite = consent && (await addSubscriber({ email, name, phone, choice, refCode, source: "email", groups: NEWS_GROUP_ID ? [SURVEY_GROUP_ID, NEWS_GROUP_ID] : undefined }));
+  const [notified] = await Promise.all([
+    notifySurveySubmission({ name, email, phone, choice, mailerlite, noConsent: !consent, refCode, cameVia: "מייל" }),
+    sendSurveyThanks({ name, email, shareUrl: refCode ? `${SITE}/he/survey?ref=${refCode}` : undefined }),
+  ]);
+  if (!notified && !mailerlite) console.error("[survey-email] LOST — MailerLite and email both failed", { choice });
+}
+
+/** The newsletter: the same Airtable record the site's own form makes, and
+ *  MailerLite. A survey answer reaches MailerLite with its choice, below. */
+async function joinNews(email: string, intent: ReturnType<typeof readIntent>): Promise<void> {
+  const person = intent.kind === "answer" ? intent : { name: undefined, phone: undefined };
+  const [saved, listed] = await Promise.all([
+    createRecord("Leads", {
+      name: person.name || "ניוזלטר",
+      phone: person.phone || "-",
+      email,
+      message: "",
+      source: "newsletter",
+      locale: "he",
+      status: "New",
+      createdAt: new Date().toISOString(),
+    }),
+    intent.kind === "answer" || addSubscriber({ email, source: "email", groups: NEWS_GROUP_ID ? [NEWS_GROUP_ID] : [] }),
+  ]);
+  if (!saved.ok && !listed) console.error("[survey-email] newsletter signup LOST");
+}

@@ -7,6 +7,10 @@ const API = "https://connect.mailerlite.com/api";
 /** The survey's group in MailerLite: "סקר העסקים | דצמבר 26". */
 export const SURVEY_GROUP_ID = process.env.MAILERLITE_SURVEY_GROUP_ID || "206786294663087506";
 
+/** The newsletter's group. Not set: newsletter signups join the account's
+ *  general subscriber list, without a group. */
+export const NEWS_GROUP_ID = process.env.MAILERLITE_NEWS_GROUP_ID?.trim() || null;
+
 /** Custom fields the survey fills, created on first use if missing:
  *  - what the person chose, so a later campaign can go to everyone who asked
  *    for a given konz;
@@ -71,7 +75,8 @@ export async function addSubscriber(s: {
   refCode?: string;
   referredBy?: string;
   source?: string;
-  groupId?: string;
+  /** Defaults to the survey's group. */
+  groups?: string[];
 }): Promise<boolean> {
   if (!key()) {
     console.warn("[mailerlite] MAILERLITE_API_KEY not set — subscriber skipped");
@@ -101,7 +106,7 @@ export async function addSubscriber(s: {
       body: JSON.stringify({
         email: s.email,
         fields,
-        groups: [s.groupId || SURVEY_GROUP_ID],
+        groups: s.groups || [SURVEY_GROUP_ID],
       }),
     });
     if (!res.ok) {
