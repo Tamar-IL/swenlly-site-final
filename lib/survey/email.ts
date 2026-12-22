@@ -19,9 +19,11 @@ const byNumber = (n: number) => SURVEY_OPTIONS.find((o) => NUMBERS[o.id] === n)?
 
 const ANSWER_SUBJECT = "הבחירה שלי בסקר";
 const OTHER_LABEL = "הקונץ שהייתי רוצה:";
-/** The same words as the page's checkbox. Sent as part of the answer; whoever
- *  deletes the line is counted, but not added to the mailing list. */
-const CONSENT = "אני מאשר/ת לקבל מסוונלי טיפים ועדכונים במייל";
+/** Anyone who writes these words asks to join the newsletter. The ready-made
+ *  answer carries them too; whoever deletes that line is counted in the survey,
+ *  but not added to any mailing list. */
+const NEWS_WORDS = "קבלת דיוור";
+const CONSENT = `אני מאשר/ת ${NEWS_WORDS} מסוונלי: טיפים ועדכונים במייל`;
 
 function mailto(id: string, text: string): string {
   const first = id === "other" ? [OTHER_LABEL, "", ""] : [`אני רוצה: ${text}`, ""];
@@ -136,7 +138,8 @@ function htmlToText(html: string): string {
     .replace(/&amp;/gi, "&");
 }
 
-/** The fields of Zoho Mail's outgoing webhook that matter here. */
+/** The message as scripts/zoho-survey-mail.deluge sends it. The field names are
+ *  those of Zoho's own outgoing webhook, so either one works. */
 export function readZohoMail(raw: unknown): InboundMail | null {
   if (!raw || typeof raw !== "object") return null;
   const m = raw as Record<string, unknown>;
@@ -163,6 +166,14 @@ const AUTO_SUBJECT = /automatic reply|auto(?:matic)?[- ]?(?:reply|response)|out 
 const REPLY = /^\s*(?:re|תשובה|השב)\s*:/i;
 const FORWARD = /^\s*(?:fwd?|הועבר)\s*:/i;
 
+/** Did this person themselves ask for the newsletter, here or in the subject?
+ *  "לא מעוניין בקבלת דיוור" is the opposite of asking. */
+export function wantsNews(m: InboundMail): boolean {
+  if (AUTOMATIC.test(m.email) || AUTO_SUBJECT.test(m.subject) || FORWARD.test(m.subject)) return false;
+  const said = [m.subject, ...ownLines(m.text)].map((l) => l.replace(/\s+/g, " ")).filter((l) => l.includes(NEWS_WORDS));
+  return said.length > 0 && !said.some((l) => /(?:^|[\s,.])(?:לא|בלי|ללא|אל)\s|הסר|להסיר|הפסק|להפסיק|ביטול|לבטל/.test(l));
+}
+
 /** What does this message want? Anything unclear is left for a person to read:
  *  a wrong automatic answer to a customer is worse than none. */
 export function readIntent(m: InboundMail): MailIntent {
@@ -179,7 +190,7 @@ export function readIntent(m: InboundMail): MailIntent {
     if (choice === "other") {
       const from = lines.findIndex((l) => l.startsWith(OTHER_LABEL));
       const rest = from < 0 ? lines : [lines[from].slice(OTHER_LABEL.length), ...lines.slice(from + 1)];
-      const end = rest.findIndex((l) => /^(?:שם|טלפון)\s*:/.test(l) || l.includes(CONSENT));
+      const end = rest.findIndex((l) => /^(?:שם|טלפון)\s*:/.test(l) || l.includes(NEWS_WORDS));
       other = (end < 0 ? rest : rest.slice(0, end)).join("\n").trim().slice(0, 500) || undefined;
     }
     const phone = field("טלפון:");
@@ -189,7 +200,7 @@ export function readIntent(m: InboundMail): MailIntent {
       other,
       name: field("שם:")?.slice(0, 120),
       phone: phone && /^[-+0-9()\s]{7,30}$/.test(phone) ? phone : undefined,
-      consent: lines.join(" ").replace(/\s+/g, " ").includes(CONSENT),
+      consent: wantsNews(m),
     };
   }
 

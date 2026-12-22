@@ -1,0 +1,16 @@
+// Zoho Mail -> Filters -> Custom function. Setup: DEPLOY.md, "Survey by email".
+// Replace KEY with the real key. mail_messageId is supplied by the filter.
+mail = zoho.mail.getMessage(mail_messageId,"zoho_mail");
+payload = Map();
+payload.put("fromAddress",mail.get("FROM"));
+payload.put("subject",mail.get("SUBJECT"));
+payload.put("html",mail.get("CONTENT"));
+response = invokeurl
+[
+	url :"https://swenlly.com/api/survey/email/KEY"
+	type :POST
+	body:payload.toString()
+	headers:{"Content-Type":"application/json"}
+	detailed:true
+];
+info response.get("responseCode");
