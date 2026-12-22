@@ -5,6 +5,7 @@ import { buildIcs } from "./ics";
 import { SLOT_MINUTES } from "./availability";
 import { TZ, formatSlot, fromWall } from "./time";
 import { SHARE_INVITE, SHARE_BUTTON, shareMailto } from "./survey/share";
+import { SURVEY_EMAIL_SUBJECT, SURVEY_INBOX, surveyEmailHtml, surveyEmailText } from "./survey/email";
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
@@ -570,6 +571,8 @@ export function notifySurveySubmission(f: {
   choice: string;
   message?: string;
   mailerlite: boolean;
+  /** Answered by email and removed the consent line: must not be added by hand. */
+  noConsent?: boolean;
   /** This participant's share code — friends who answer through it carry it. */
   refCode?: string;
   /** How they arrived: a source name, or "שיתוף של <code>". */
@@ -590,10 +593,22 @@ export function notifySurveySubmission(f: {
         ${row("הודעה", f.message || "-")}
         ${row("הגיע/ה דרך", f.cameVia || "ישיר")}
         ${row("קוד השיתוף שלו/ה", f.refCode || "-")}
-        ${row("MailerLite", f.mailerlite ? "נוסף/ה לקבוצת הסקר" : "⚠ לא נוסף/ה — צריך להוסיף ידנית")}
+        ${row("MailerLite", f.noConsent ? "לא אישר/ה דיוור — לא להוסיף" : f.mailerlite ? "נוסף/ה לקבוצת הסקר" : "⚠ לא נוסף/ה — צריך להוסיף ידנית")}
       </table>`,
       f.choice
     ),
+  });
+}
+
+/** The whole survey as an email, for people who cannot open the page. */
+export function sendSurveyByEmail(to: string): Promise<boolean> {
+  return send({
+    from: FROM,
+    to,
+    reply_to: SURVEY_INBOX,
+    subject: SURVEY_EMAIL_SUBJECT,
+    html: surveyEmailHtml(),
+    text: surveyEmailText(),
   });
 }
 

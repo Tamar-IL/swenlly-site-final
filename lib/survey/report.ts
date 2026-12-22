@@ -112,7 +112,7 @@ export async function buildReport(now = new Date()): Promise<{ subject: string; 
       dropped: allDropped.filter((a) => (a.source || "direct") === src).length,
     }))
     .sort((a, b) => b.done - a.done || b.visits - a.visits);
-  const srcName = (s: string) => (s === "direct" ? "ישיר (בלי מקור)" : s === "share" ? "שיתוף של משתתף" : s);
+  const srcName = (s: string) => (s === "direct" ? "ישיר (בלי מקור)" : s === "share" ? "שיתוף של משתתף" : s === "email" ? "מייל (סקר שנשלח במייל)" : s);
   html += h("מאיפה הגיעו — מתחילת הקמפיין");
   html += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
     <tr>${cell("מקור", { bold: true })}${cell("כניסות", { bold: true, align: "center" })}${cell("השאירו פרטים", { bold: true, align: "center" })}${cell("לא השאירו", { bold: true, align: "center" })}</tr>

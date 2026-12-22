@@ -584,3 +584,21 @@ the workflow's read-only token for the pull, and the token expires when the run 
 A manual `./scripts/deploy.sh` on the server still needs its own credentials.
 
 Run it by hand from the **Actions** tab -> *Deploy to production* -> *Run workflow*.
+
+## Survey by email (Zoho Mail webhook)
+
+People who only have email write to `info@swenlly.com` with "סקר" in the subject,
+get the survey back as an email, and answer by email. Zoho passes the incoming
+mail to `POST /api/survey/email/<key>`.
+
+Set up in the Zoho mailbox that receives the mail, after the site is deployed
+(Zoho only saves the webhook if the address answers):
+Settings → Integrations → Developer Space → Outgoing Webhooks → Add new
+configuration. URL: the address with the key. Entity: Mail. Condition: any of
+Subject contains `סקר`, Subject contains `לפטר`. Leave "Limited Data List" off,
+since the answer itself is in the body.
+
+- The key is not in the repo; `KEY_HASH` in `app/api/survey/email/[key]/route.ts`
+  is its SHA-256. To replace it: `openssl rand -hex 24`, then put
+  `printf %s KEY | sha256sum` in `KEY_HASH`.
+- To use another mailbox, set `SURVEY_INBOX_EMAIL`.
