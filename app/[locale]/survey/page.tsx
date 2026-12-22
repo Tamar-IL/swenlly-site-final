@@ -8,11 +8,12 @@ import "./survey.css";
 // Hebrew only. Not linked from anywhere on the site and not in the sitemap: the
 // campaign brings people here directly.
 
-const TITLE = "סקר העסקים הגדול וקונץ במתנה";
+// The page opens with the same headline and photo as the ad (ads/survey-ad-3).
+const TITLE = "דרושה: משימה שנמאס לך ממנה";
 const DESC = "יש משהו בעסק שלך שגוזל זמן, חוזר על עצמו ומעצבן? ספרו לנו איזה קונץ ממוחשב הייתם רוצים — ואולי תקבלו אותו במתנה.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} · swenlly` },
+  title: { absolute: `${TITLE} · סקר העסקים של swenlly` },
   description: DESC,
   alternates: { canonical: "/he/survey", languages: {} },
   openGraph: { title: TITLE, description: DESC, url: "/he/survey", locale: "he_IL", type: "website" },
@@ -38,10 +39,22 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
 
       <main className="sv-col">
         {/* HERO */}
-        <section className="sv-intro sv-pre">
-          <h1>
-            סקר העסקים הגדול <span className="sv-g">וקונץ במתנה:</span>
-          </h1>
+        <section className="sv-hero sv-pre">
+          <img
+            src="/brand/survey-note-laptop.webp"
+            alt="פתק צהוב על מסך של מחשב נייד: לכתוב הצעת מחיר. היום האחרון שלך כאן."
+            width={1200}
+            height={1383}
+            fetchPriority="high"
+          />
+          <div className="sv-hero-t">
+            <h1>
+              דרושה: משימה
+              <br />
+              שנמאס לך ממנה
+            </h1>
+            <p>מכתב הפיטורים מוכן. חסר רק שם המשימה.</p>
+          </div>
         </section>
 
         {/* QUESTION */}
@@ -49,9 +62,21 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
           <SurveyFlow
             head={
               <>
-                <h2 className="sv-q">
-                  מה הכי מתסכל אותך בהתנהלות העסק שלך, שהיית רוצה ש&quot;קונץ&quot; ממוחשב יעשה בשבילך?
-                </h2>
+                <div className="sv-ask">
+                  <h2>
+                    איזו משימה
+                    <br />
+                    בא לך לפטר?
+                  </h2>
+                  <p>
+                    זו שנדחית כל יום למחר.
+                    <br />
+                    זו שגונבת לך את הערב.
+                    <br />
+                    זו שרק המחשבה עליה מעייפת.
+                  </p>
+                </div>
+                <p className="sv-pick">בוחרים אחת, ונכנסים להגרלה.</p>
               </>
             }
           />
@@ -67,7 +92,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
           </p>
           <p className="sv-say">זה בדיוק מה שאני רוצה לשמוע ממך.</p>
           <a href="#question" className="sv-btn sv-btn-lg">
-            לענות לסקר <Arrow />
+            יש לי משימה לפטר <Arrow />
           </a>
         </section>
 
@@ -97,7 +122,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ locale:
         <section className="sv-end sv-pre">
           <p className="sv-end-t">כדי להשתתף בסקר יש ללחוץ כאן:</p>
           <a href="#question" className="sv-btn">
-            לענות לסקר <Arrow />
+            יש לי משימה לפטר <Arrow />
           </a>
           <p className="sv-end-s">דקה אחת מזמנך, וייתכן שהקונץ הבא שנפתח יהיה בדיוק זה שחסר לך.</p>
         </section>
