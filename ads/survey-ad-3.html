@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>מודעת הסקר: מכתב פיטורים למשימה</title>
-<!-- The "fire a task" ad: a sticky note on a dark monitor. The note and its
+<!-- The "fire a task" ad: a sticky note on a dark laptop. The note and its
      handwriting are part of the photo (survey-ad-3-photo.jpg); every other
      word is live text here. The wording is the campaign's own.
      Render to PNG with: node ads/render.mjs survey-ad-3 -->
@@ -18,22 +18,21 @@
 html,body{width:720px;height:1280px;overflow:hidden}
 body{position:relative;background:#0b0a0a;color:#fff;font-family:Assistant,sans-serif;--y:#fbd62f;--g:#8cc63f;--soft:#cfcbc4}
 .photo{position:absolute;inset:0;width:720px;height:1280px}
-/* the stand dissolves into the dark desk, where the text sits */
-.shade{position:absolute;inset:747px 0 0;background:linear-gradient(rgba(11,10,10,0),rgba(11,10,10,.88) 60px,#0b0a0a 150px)}
-.top{position:absolute;inset:33px 0 auto;text-align:center}
+/* the desk falls into the dark, where the text sits */
+.shade{position:absolute;inset:770px 0 0;background:linear-gradient(rgba(11,8,7,0),rgba(11,8,7,.72) 70px,rgba(11,8,7,.93) 190px)}
+.top{position:absolute;inset:34px 44px auto}
 h1,h2{-webkit-text-stroke:.6px currentColor} /* closes the hairline inside the letter mem */
-h1{font-family:Rubik;font-weight:900;font-size:72px;line-height:1;letter-spacing:-.025em}
-.sub{margin-top:15px;font-size:27px;line-height:1.2;font-weight:600;color:#e9e5dd}
-.low{position:absolute;inset:786px 44px 40px;display:flex;flex-direction:column;justify-content:space-between}
-.ask{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center}
+h1{font-family:Rubik;font-weight:900;font-size:78px;line-height:1;letter-spacing:-.025em}
+.sub{margin-top:14px;font-size:29px;line-height:1.2;font-weight:600;color:#e9e5dd}
+.low{position:absolute;inset:826px 44px 38px;display:flex;flex-direction:column;justify-content:space-between}
+.ask{display:grid;grid-template-columns:1fr 287px;align-items:center}
 h2{font-family:Rubik;font-weight:900;font-size:50px;line-height:1.04;letter-spacing:-.02em;color:var(--y)}
 .pains{font-size:25px;line-height:1.42;color:#f1eee8}
-.pick{font-size:25px;line-height:1.3;font-weight:600;white-space:nowrap;text-align:center}
-.deal{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #3a3734;padding:15px 0 18px}
-.deal p{text-align:center;font-size:23px;line-height:1.2;color:var(--soft)}
-.deal p+p{border-inline-start:1px solid #3a3734}
-.deal b{display:block;margin-top:3px;font-family:Rubik;font-weight:700;font-size:31px;color:#fff;letter-spacing:-.01em}
-.share{text-align:center;font-size:22px;line-height:1.35;color:var(--soft)}
+.pick{font-size:26px;line-height:1.3;font-weight:600;white-space:nowrap}
+.deal{display:grid;grid-template-columns:1fr 287px}
+.deal p{font-size:24px;line-height:1.2;color:var(--soft)}
+.deal b{display:block;margin-top:2px;font-family:Rubik;font-weight:700;font-size:36px;white-space:nowrap;color:#fff;letter-spacing:-.015em}
+.share{font-size:23px;line-height:1.35;color:var(--soft)}
 .share b{color:#fff}
 .end{display:flex;align-items:center;justify-content:space-between}
 .btn{display:inline-flex;align-items:center;gap:18px;height:76px;padding:0 38px;border-radius:999px;background:var(--g);color:#10130c;font-family:Rubik;font-weight:700;font-size:31px}
@@ -42,7 +41,7 @@ h2{font-family:Rubik;font-weight:900;font-size:50px;line-height:1.04;letter-spac
 </style>
 </head>
 <body>
-  <img class="photo" src="survey-ad-3-photo.jpg" alt="פתק צהוב על מסך מחשב: לכתוב הצעת מחיר. היום האחרון שלך כאן.">
+  <img class="photo" src="survey-ad-3-photo.jpg" alt="פתק צהוב על מסך של מחשב נייד: לכתוב הצעת מחיר. היום האחרון שלך כאן.">
   <div class="shade"></div>
   <header class="top">
     <h1>דרושה: משימה<br>שנמאס לך ממנה</h1>
@@ -57,7 +56,7 @@ h2{font-family:Rubik;font-weight:900;font-size:50px;line-height:1.04;letter-spac
         <p>זו שרק המחשבה עליה מעייפת.</p>
       </div>
     </div>
-    <p class="pick">בחרי אחת, ונכנסים להגרלה על הפתרון שיוריד אותה ממך.</p>
+    <p class="pick">בוחרים אחת, ונכנסים להגרלה על הפתרון שיוריד אותה ממך.</p>
     <div class="deal">
       <p>זכית? <b>הפתרון במתנה.</b></p>
       <p>לא זכית? <b>הפתרון בחצי מחיר.</b></p>
