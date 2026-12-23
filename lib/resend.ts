@@ -9,7 +9,7 @@ import { SURVEY_EMAIL_SUBJECT, SURVEY_INBOX, surveyEmailHtml, surveyEmailText } 
 
 const SITE = process.env.SITE_URL || "https://swenlly.com";
 
-const FROM = "swenlly <no-reply@swenlly.com>";
+const FROM = "Tamar at swenlly <no-reply@swenlly.com>";
 const REPLY_TO = "info@swenlly.com";
 const NOTIFY = process.env.NOTIFY_EMAIL || "info@swenlly.com";
 
