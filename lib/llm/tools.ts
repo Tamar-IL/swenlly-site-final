@@ -1,3 +1,4 @@
+import { addLead } from "../leads-store";
 import { createRecord } from "../airtable";
 import { notifyLead } from "../resend";
 import { getPricing } from "./pricing-data";
@@ -207,6 +208,7 @@ export async function runTool(
       if (!lead.name || !lead.phone) {
         return "FAILED — nothing was sent. Ask for a name and a phone number first.";
       }
+      await addLead({ kind: "chat", name: lead.name, phone: lead.phone, email: lead.email || undefined, message: lead.message || undefined });
       const stored = await createRecord("Leads", {
         ...lead,
         locale,

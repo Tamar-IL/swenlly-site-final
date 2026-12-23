@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { createRecord } from "@/lib/airtable";
+import { addLead } from "@/lib/leads-store";
 import { addSubscriber, NEWS_GROUP_ID, SURVEY_GROUP_ID } from "@/lib/mailerlite";
 import { notifySurveySubmission, sendSurveyByEmail, sendSurveyThanks } from "@/lib/resend";
 import { readIntent, readZohoMail, wantsNews, type InboundMail } from "@/lib/survey/email";
@@ -94,6 +95,7 @@ async function handle(mail: InboundMail): Promise<MailResult> {
   }
   const choice = describeChoices([intent.choice], intent.other);
   const { name, phone, consent } = intent;
+  await addLead({ kind: "survey", name, phone, email, detail: choice, source: "email", consent });
   const mailerlite = consent && (await addSubscriber({ email, name, phone, choice, refCode, source: "email", groups: NEWS_GROUP_ID ? [SURVEY_GROUP_ID, NEWS_GROUP_ID] : undefined }));
   const [notified] = await Promise.all([
     notifySurveySubmission({ name, email, phone, choice, mailerlite, noConsent: !consent, refCode, cameVia: "מייל" }),
@@ -107,6 +109,7 @@ async function handle(mail: InboundMail): Promise<MailResult> {
  *  MailerLite. A survey answer reaches MailerLite with its choice, below. */
 async function joinNews(email: string, intent: ReturnType<typeof readIntent>): Promise<void> {
   const person = intent.kind === "answer" ? intent : { name: undefined, phone: undefined };
+  if (intent.kind !== "answer") await addLead({ kind: "newsletter", email, source: "email", consent: true });
   const [saved, listed] = await Promise.all([
     createRecord("Leads", {
       name: person.name || "ניוזלטר",

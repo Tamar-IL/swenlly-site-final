@@ -91,7 +91,7 @@ export function surveyEmailHtml(): string {
       ${p("ויש גם הגרלה: לאחד מהמשתתפים ניתן את הקונץ <b style=\"color:#a3d65c\">חינם לגמרי, לשנה שלמה.</b>", "margin-top:8px")}
     </td></tr>
     <tr><td align="center" style="padding:24px 0 0;border-top:1px solid #2b2d2b;text-align:center">
-      <img src="${SITE}/brand/swenlly-wordmark-white-email.png" alt="swenlly" width="120" style="display:inline-block;width:120px;height:auto;border:0;color:#ffffff;font-family:${FONT};font-size:18px">
+      <img src="${SITE}/brand/swenlly-logo-ai-white-email.png" alt="swenlly.AI" width="150" style="display:inline-block;width:150px;height:auto;border:0;color:#ffffff;font-family:${FONT};font-size:18px">
       ${p("סוונלי, מפתחים קונצים ממוחשבים ומערכות לעסקים.", "margin-top:10px;font-size:14px;color:#a19e97;text-align:center")}
       ${p("המייל נשלח אליך כי כתבת לנו.", "font-size:13px;color:#a19e97;text-align:center")}
     </td></tr>

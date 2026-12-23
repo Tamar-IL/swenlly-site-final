@@ -609,3 +609,23 @@ Notes:
   all and what was done with the last mail.
 - To use another mailbox, set `SURVEY_INBOX_EMAIL`.
 - `MAILERLITE_NEWS_GROUP_ID` puts newsletter signups in a MailerLite group.
+
+## Leads page (claude.ai artifact)
+
+Every enquiry is also saved to `data/leads.json`, on the same volume as the
+bookings: survey answers (page and email), contact form, chat, meetings and
+newsletter. The owner reads and updates them on a private claude.ai artifact.
+The artifact reaches the site through a custom connector at
+`/api/leads/mcp/<key>`.
+
+- In Claude: Settings → Connectors → Add custom connector. Name: exactly
+  `swenlly leads`. URL: `https://swenlly.com/api/leads/mcp/<key>`. No sign-in.
+- **Whoever has that address can read every lead.** The key is not in the repo;
+  `KEY_HASH` in `app/api/leads/mcp/[key]/route.ts` is its SHA-256. To replace it:
+  `openssl rand -hex 24`, then put `printf %s KEY | sha256sum` in `KEY_HASH`.
+- Survey answers given before this list existed are read from the MailerLite
+  survey group, and meetings from `bookings.json`, when the page is opened (at
+  most every 5 minutes). Older contact, chat and newsletter enquiries exist only
+  in the notification emails.
+- To delete a person on request, remove them from MailerLite too, or the next
+  read brings them back.
