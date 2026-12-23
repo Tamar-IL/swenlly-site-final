@@ -4,12 +4,12 @@
 // details, so it leaves the server only through that keyed address.
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
 
 export const LEAD_STATUSES = ["new", "contacted", "interested", "customer", "closed"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
-export type LeadKind = "survey" | "contact" | "chat" | "meeting" | "newsletter";
+export type LeadKind = "survey" | "contact" | "chat" | "meeting" | "newsletter" | "manual";
 
 export type Lead = {
   id: string;
@@ -28,10 +28,20 @@ export type Lead = {
   status: LeadStatus;
   note?: string;
   updatedAt?: string;
+  /** A meeting's time as last read from the bookings, so that an edited one is
+   *  replaced only when the meeting itself moves. */
+  synced?: string;
 };
 
-type NewLead = Omit<Lead, "id" | "status" | "note" | "updatedAt" | "createdAt"> & { id?: string; createdAt?: string };
-type FileShape = { version: 1; leads: Lead[] };
+export type LeadFields = Partial<Pick<Lead, "name" | "email" | "phone" | "detail" | "message" | "source" | "status" | "note">>;
+
+type NewLead = Omit<Lead, "id" | "status" | "note" | "updatedAt" | "createdAt" | "synced"> & { id?: string; createdAt?: string };
+type FileShape = {
+  version: 1;
+  leads: Lead[];
+  /** Hashes of deleted leads that the import would otherwise bring back. */
+  skip?: string[];
+};
 
 /** The privacy policy promises enquiries are not kept beyond this. */
 const RETENTION_MS = 3 * 365 * 24 * 60 * 60_000;
@@ -58,11 +68,11 @@ async function load(): Promise<FileShape> {
   return shared.cache;
 }
 
-function change<T>(fn: (leads: Lead[]) => T): Promise<T> {
+function change<T>(fn: (leads: Lead[], file: FileShape) => T): Promise<T> {
   const run = shared.queue.then(async () => {
     const before = await load();
     const next = structuredClone(before);
-    const out = fn(next.leads);
+    const out = fn(next.leads, next);
     if (JSON.stringify(next) === JSON.stringify(before)) return out;
     const cutoff = Date.now() - RETENTION_MS;
     next.leads = next.leads.filter((l) => !(Date.parse(l.createdAt) < cutoff));
@@ -90,6 +100,18 @@ function existing(leads: Lead[], n: NewLead): Lead | undefined {
   return n.kind === "survey" || n.kind === "newsletter" ? leads.find((l) => l.kind === n.kind && same(l.email, n.email)) : undefined;
 }
 
+/** What the import would find this lead by, hashed: a deleted person's address
+ *  is not kept. */
+function importKey(l: { id?: string; kind: LeadKind; email?: string }): string | null {
+  const k = l.kind === "meeting" ? l.id : l.kind === "survey" && l.email ? `survey:${l.email.toLowerCase()}` : null;
+  return k ? createHash("sha256").update(k).digest("hex") : null;
+}
+
+function skipImport(file: FileShape, l: Lead): void {
+  const k = importKey(l);
+  if (k && !file.skip?.includes(k)) (file.skip ||= []).push(k);
+}
+
 /** Never throws and never blocks the visitor: the emails still carry the lead. */
 export async function addLead(n: NewLead): Promise<void> {
   try {
@@ -107,11 +129,16 @@ export async function addLead(n: NewLead): Promise<void> {
 /** Brings in leads that live elsewhere. Known ones are left as they are, except
  *  a meeting, whose time can change. */
 export function importLeads(items: NewLead[]): Promise<void> {
-  return change((leads) => {
+  return change((leads, file) => {
+    const skip = new Set(file.skip);
     for (const n of items) {
+      if (skip.has(importKey(n) || "")) continue;
       const old = existing(leads, n);
       if (!old) leads.push({ ...n, id: n.id || randomBytes(8).toString("hex"), status: "new", createdAt: n.createdAt || new Date().toISOString() });
-      else if (n.kind === "meeting") old.detail = n.detail;
+      else if (n.kind === "meeting" && (old.synced ?? old.detail) !== n.detail) {
+        old.detail = n.detail;
+        old.synced = n.detail;
+      }
     }
   });
 }
@@ -121,13 +148,38 @@ export async function listLeads(): Promise<Lead[]> {
   return [...(await load()).leads].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function updateLead(id: string, patch: { status?: LeadStatus; note?: string }): Promise<Lead | null> {
-  return change((leads) => {
+export function updateLead(id: string, patch: LeadFields): Promise<Lead | null> {
+  return change((leads, file) => {
     const l = leads.find((x) => x.id === id);
     if (!l) return null;
-    if (patch.status) l.status = patch.status;
-    if (patch.note !== undefined) l.note = patch.note || undefined;
+    if (l.kind === "meeting") l.synced ??= l.detail;
+    // MailerLite still has the old address.
+    if (patch.email !== undefined && !same(patch.email, l.email)) skipImport(file, l);
+    for (const [k, v] of Object.entries(patch)) if (v !== undefined) Object.assign(l, { [k]: v || undefined });
     l.updatedAt = new Date().toISOString();
     return { ...l };
+  });
+}
+
+/** A lead the owner typed in. `id` comes from the page, so a retry after a lost
+ *  reply does not add it twice. */
+export function createLead(id: string, fields: LeadFields): Promise<Lead> {
+  return change((leads) => {
+    const old = leads.find((l) => l.id === id);
+    if (old) return { ...old };
+    const given = Object.fromEntries(Object.entries(fields).filter(([, v]) => v));
+    const lead: Lead = { status: "new", ...given, id, kind: "manual", createdAt: new Date().toISOString() };
+    leads.push(lead);
+    return { ...lead };
+  });
+}
+
+export function deleteLead(id: string): Promise<boolean> {
+  return change((leads, file) => {
+    const i = leads.findIndex((l) => l.id === id);
+    if (i < 0) return false;
+    skipImport(file, leads[i]);
+    leads.splice(i, 1);
+    return true;
   });
 }

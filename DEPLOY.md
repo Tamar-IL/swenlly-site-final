@@ -627,5 +627,5 @@ The artifact reaches the site through a custom connector at
   survey group, and meetings from `bookings.json`, when the page is opened (at
   most every 5 minutes). Older contact, chat and newsletter enquiries exist only
   in the notification emails.
-- To delete a person on request, remove them from MailerLite too, or the next
-  read brings them back.
+- Deleting a lead on the page removes it from this list only. When a person asks
+  to be deleted, remove them from MailerLite, the mailbox and the bookings too.

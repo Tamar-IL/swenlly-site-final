@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { allBookings } from "@/lib/bookings-store";
-import { importLeads, LEAD_STATUSES, listLeads, updateLead } from "@/lib/leads-store";
+import { createLead, deleteLead, importLeads, LEAD_STATUSES, listLeads, updateLead } from "@/lib/leads-store";
 import { surveySubscribers } from "@/lib/mailerlite";
 
 // The leads, as a claude.ai connector (MCP over plain HTTP, one JSON reply per
@@ -14,6 +14,17 @@ import { surveySubscribers } from "@/lib/mailerlite";
 const KEY_HASH = "2eb5ea7c84f413010f1c16f5952b890da5153d1f8d296b64092e8d45ca91e766";
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+
+const FIELDS = {
+  name: { type: "string", maxLength: 120 },
+  phone: { type: "string", maxLength: 30 },
+  email: { type: "string", maxLength: 160 },
+  detail: { type: "string", maxLength: 1000, description: "What they want." },
+  message: { type: "string", maxLength: 4000 },
+  source: { type: "string", maxLength: 120, description: "Where they came from." },
+  status: { type: "string", enum: LEAD_STATUSES },
+  note: { type: "string", maxLength: 4000 },
+};
 
 const TOOLS = [
   {
@@ -34,23 +45,52 @@ const TOOLS = [
   {
     name: "update_lead",
     title: "Update a lead",
-    description: "Set a lead's status and/or its note. An empty note removes it.",
+    description: "Change a lead's details, status or note. Only the fields given change; an empty text removes the field.",
     inputSchema: {
       type: "object",
-      properties: {
-        id: { type: "string" },
-        status: { type: "string", enum: LEAD_STATUSES },
-        note: { type: "string", maxLength: 4000 },
-      },
+      properties: { id: { type: "string" }, ...FIELDS },
       required: ["id"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: "add_lead",
+    title: "Add a lead",
+    description: "Add a lead by hand. Needs a name, a phone or an email.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", pattern: "^[a-z0-9]{12,40}$", description: "A new random id. Sending the same one again does not add a second lead." }, ...FIELDS },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "delete_lead",
+    title: "Delete a lead",
+    description: "Delete a lead from the list for good. It does not cancel a meeting or remove the person from MailerLite. Only when the owner asks.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  },
 ];
 
 const listInput = z.object({ offset: z.number().int().min(0).default(0), limit: z.number().int().min(1).max(300).default(200) });
-const updateInput = z.object({ id: z.string().min(1).max(80), status: z.enum(LEAD_STATUSES).optional(), note: z.string().trim().max(4000).optional() });
+const text = (max: number) => z.string().trim().max(max).optional();
+const fields = {
+  name: text(120),
+  phone: text(30),
+  email: text(160),
+  detail: text(1000),
+  message: text(4000),
+  source: text(120),
+  status: z.enum(LEAD_STATUSES).optional(),
+  note: text(4000),
+};
+const updateInput = z.object({ id: z.string().min(1).max(80), ...fields });
+const addInput = z
+  .object({ id: z.string().regex(/^[a-z0-9]{12,40}$/), ...fields })
+  .refine((l) => l.name || l.phone || l.email, "a name, a phone or an email is needed");
 
 /** Meetings, and people who answered the survey before this list existed. */
 let syncedAt = 0;
@@ -87,13 +127,27 @@ async function callTool(name: unknown, args: unknown): Promise<{ data: unknown; 
     await sync().catch((err) => console.error("[leads] sync failed", err));
     const all = await listLeads();
     const end = p.data.offset + p.data.limit;
-    return { data: { total: all.length, leads: all.slice(p.data.offset, end), next_offset: end < all.length ? end : null } };
+    return { data: { total: all.length, leads: all.slice(p.data.offset, end), next_offset: end < all.length ? end : null, editable: true } };
   }
   if (name === "update_lead") {
     const p = updateInput.safeParse(args ?? {});
     if (!p.success) return { data: { error: p.error.issues[0]?.message }, isError: true };
-    const lead = await updateLead(p.data.id, p.data);
+    const { id, ...patch } = p.data;
+    const lead = await updateLead(id, patch);
     return lead ? { data: { lead } } : { data: { error: "no such lead" }, isError: true };
+  }
+  if (name === "add_lead") {
+    const p = addInput.safeParse(args ?? {});
+    if (!p.success) return { data: { error: p.error.issues[0]?.message }, isError: true };
+    const { id, ...given } = p.data;
+    return { data: { lead: await createLead(id, given) } };
+  }
+  if (name === "delete_lead") {
+    const id = (args as { id?: unknown } | undefined)?.id;
+    if (typeof id !== "string") return { data: { error: "id is needed" }, isError: true };
+    // Already gone is what was asked for.
+    await deleteLead(id);
+    return { data: { deleted: id } };
   }
   return null;
 }
