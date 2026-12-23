@@ -4,6 +4,7 @@ import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { createRecord } from "@/lib/airtable";
 import { notifyLead } from "@/lib/resend";
+import { addLead } from "@/lib/leads-store";
 
 const LEAD_LOST = "לא הצלחנו לקלוט את הפנייה. אפשר לכתוב לנו במייל: info@swenlly.com ונחזור אליך.";
 const FALLBACK_ERROR = "לא הצלחנו לשלוח. נא לבדוק שהשם והטלפון מלאים.";
@@ -44,6 +45,17 @@ export async function POST(req: Request) {
   if (!(await verifyTurnstile(data.turnstileToken, ip))) {
     return NextResponse.json({ ok: false, error: "אימות האבטחה נכשל. אפשר לרענן את הדף ולנסות שוב." }, { status: 400 });
   }
+
+  const newsletter = data.source === "newsletter";
+  await addLead({
+    kind: newsletter ? "newsletter" : "contact",
+    name: newsletter ? undefined : data.name,
+    phone: data.phone === "-" ? undefined : data.phone,
+    email: data.email || undefined,
+    message: data.message || undefined,
+    source: newsletter || data.source === "contact" ? undefined : data.source,
+    consent: newsletter || undefined,
+  });
 
   // Both adapters swallow their own failures and return false, so capture the
   // results: if the lead reached neither Airtable nor an inbox it is simply lost,

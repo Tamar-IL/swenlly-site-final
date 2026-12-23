@@ -119,3 +119,36 @@ export async function addSubscriber(s: {
     return false;
   }
 }
+
+/** Everyone in the survey's group, for the leads list. */
+export async function surveySubscribers(): Promise<
+  { email: string; name?: string; phone?: string; detail?: string; source?: string; createdAt?: string }[]
+> {
+  if (!key()) return [];
+  const out = [];
+  let cursor = "";
+  for (let page = 0; page < 20; page++) {
+    const res = await call(`/groups/${SURVEY_GROUP_ID}/subscribers?limit=500${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+    if (!res.ok) throw new Error(`MailerLite ${res.status}`);
+    const body = (await res.json()) as {
+      data?: { email?: string; subscribed_at?: string; fields?: Record<string, string | null> }[];
+      meta?: { next_cursor?: string | null };
+    };
+    for (const s of body.data || []) {
+      if (!s.email) continue;
+      const f = s.fields || {};
+      const when = s.subscribed_at ? new Date(`${s.subscribed_at.replace(" ", "T")}Z`) : null;
+      out.push({
+        email: s.email,
+        name: f.name || undefined,
+        phone: f.phone || undefined,
+        detail: f.survey_konz || undefined,
+        source: f.survey_source || undefined,
+        createdAt: when && !Number.isNaN(when.getTime()) ? when.toISOString() : undefined,
+      });
+    }
+    cursor = body.meta?.next_cursor || "";
+    if (!cursor) break;
+  }
+  return out;
+}

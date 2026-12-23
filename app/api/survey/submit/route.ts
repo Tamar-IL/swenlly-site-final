@@ -5,6 +5,7 @@ import { submitSchema } from "@/lib/survey/schema";
 import { completeChoice, recordChoice, codeExists, type Answer } from "@/lib/survey/store";
 import { describeChoices } from "@/lib/survey/options";
 import { ensureSurveyReportLoop } from "@/lib/survey/report";
+import { addLead } from "@/lib/leads-store";
 import { addSubscriber } from "@/lib/mailerlite";
 import { notifySurveySubmission, sendSurveyThanks } from "@/lib/resend";
 
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
   const name = d.name || undefined;
   const phone = d.phone || undefined;
 
+  await addLead({ kind: "survey", name, phone, email: d.email, detail: choice, message: d.message || undefined, source: done?.source || origin.source, consent: true });
   const subscribed = await addSubscriber({
     email: d.email,
     name,

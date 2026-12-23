@@ -228,3 +228,8 @@ export async function dueReminders(from: Date, to: Date): Promise<Booking[]> {
 export async function markReminderSent(b: Booking): Promise<void> {
   await updateBooking({ ...b, reminderSent: true });
 }
+
+/** Every meeting, cancelled ones too, for the leads list. */
+export async function allBookings(): Promise<Booking[]> {
+  return [...(await load()).values()];
+}
