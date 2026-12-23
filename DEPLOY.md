@@ -595,7 +595,7 @@ passes the mail to `POST /api/survey/email/<key>`.
 In the Zoho mailbox that receives the mail: Settings → Filters → New Filter.
 
 - Conditions, any of: Subject contains `סקר`, Subject contains `לפטר`, Subject
-  contains `דיוור`, Content contains `קבלת דיוור`.
+  contains `דיוור`, Subject contains `הגעתי דרך הפרסום` (the ads), Content contains `קבלת דיוור`.
 - Action: Custom function (Creator) → Select Function → paste
   `scripts/zoho-survey-mail.deluge`, with the real key in the address. It needs a
   Zoho Mail connection named `zoho_mail` with permission to read messages.
@@ -605,5 +605,7 @@ Notes:
 - The key is not in the repo; `KEY_HASH` in `app/api/survey/email/[key]/route.ts`
   is its SHA-256. To replace it: `openssl rand -hex 24`, then put
   `printf %s KEY | sha256sum` in `KEY_HASH`.
+- Nothing came back? `surveyMail` in `/api/health` shows whether Zoho called at
+  all and what was done with the last mail.
 - To use another mailbox, set `SURVEY_INBOX_EMAIL`.
 - `MAILERLITE_NEWS_GROUP_ID` puts newsletter signups in a MailerLite group.

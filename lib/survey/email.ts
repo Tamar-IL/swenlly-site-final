@@ -218,5 +218,6 @@ export function readIntent(m: InboundMail): MailIntent {
     return hit[2] ? { kind: "ignore" } : { kind: "answer", choice, consent: false };
   }
 
-  return /סקר|לפטר|משימה/.test(m.subject) ? { kind: "request" } : { kind: "ignore" };
+  // "הגעתי דרך הפרסום של …" is the subject the ads' own links fill in.
+  return /סקר|לפטר|משימה|הגעתי דרך/.test(m.subject) ? { kind: "request" } : { kind: "ignore" };
 }

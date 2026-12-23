@@ -1,10 +1,11 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { createRecord } from "@/lib/airtable";
 import { addSubscriber, NEWS_GROUP_ID, SURVEY_GROUP_ID } from "@/lib/mailerlite";
 import { notifySurveySubmission, sendSurveyByEmail, sendSurveyThanks } from "@/lib/resend";
 import { readIntent, readZohoMail, wantsNews, type InboundMail } from "@/lib/survey/email";
+import { noteMail, type MailResult } from "@/lib/survey/email-status";
 import { describeChoices } from "@/lib/survey/options";
 import { ensureSurveyReportLoop } from "@/lib/survey/report";
 import { completeChoice, recordChoice, recordVisit } from "@/lib/survey/store";
@@ -28,43 +29,61 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
   if (!allowed(key)) return NextResponse.json({ ok: false }, { status: 404 });
   ensureSurveyReportLoop();
 
-  // Always 200 from here on, and answered before the work is done, so Zoho never
-  // waits or gives up on us. The mail itself stays in the mailbox either way.
-  let mail: InboundMail | null = null;
+  // Always 200 from here on, so Zoho does not give up on us; `result` says what
+  // was done. The mail itself stays in the mailbox either way.
+  const raw = await req.text().catch(() => "");
+  let result: MailResult;
   try {
-    mail = readZohoMail(await req.json());
-  } catch {}
-  if (mail) {
-    const m = mail;
-    after(() => handle(m).catch((err) => console.error("[survey-email] failed", err)));
+    let body: unknown = null;
+    try {
+      body = JSON.parse(raw);
+    } catch {}
+    const mail = readZohoMail(body);
+    if (!mail) {
+      // The shape only, never the content: this is somebody's mail.
+      console.error("[survey-email] unreadable", { length: raw.length, json: body !== null, fields: body && typeof body === "object" ? Object.keys(body).slice(0, 20) : [] });
+    }
+    result = mail ? await handle(mail) : "unreadable";
+  } catch (err) {
+    console.error("[survey-email] failed", err);
+    result = "failed";
   }
-  return NextResponse.json({ ok: true });
+  noteMail(result);
+  return NextResponse.json({ ok: true, result });
 }
 
-async function handle(mail: InboundMail): Promise<void> {
+/** Who was sent the survey, and when. Forgotten if sending failed, so writing
+ *  again works. */
+const sentTo = new Map<string, number>();
+
+async function handle(mail: InboundMail): Promise<MailResult> {
   const intent = readIntent(mail);
   const news = wantsNews(mail);
-  if (intent.kind === "ignore" && !news) return;
+  if (intent.kind === "ignore" && !news) return "skipped: not about the survey";
   const { email } = mail;
   // A sender's address can be faked, so nobody can be sent more than a little.
   if (!rateLimit("survey-email:all", 300, 60 * 60_000)) {
     console.error("[survey-email] hourly limit reached, message left for a person");
-    return;
+    return "skipped: hourly limit";
   }
 
   if (news && rateLimit(`survey-email:news:${email}`, 1, DAY)) await joinNews(email, intent);
-  if (intent.kind === "ignore") return;
+  if (intent.kind === "ignore") return "joined newsletter";
 
   if (intent.kind === "request") {
-    if (!rateLimit(`survey-email:ask:${email}`, 1, DAY / 2)) return;
-    if (await sendSurveyByEmail(email)) await recordVisit(true, "email");
-    else console.error("[survey-email] survey not sent");
-    return;
+    if (Date.now() - (sentTo.get(email) ?? 0) < DAY / 2) return "already sent to this person today";
+    sentTo.set(email, Date.now());
+    if (!(await sendSurveyByEmail(email))) {
+      sentTo.delete(email);
+      return "survey NOT sent: email failed";
+    }
+    await recordVisit(true, "email").catch((err) => console.error("[survey-email] visit not counted", err));
+    return "survey sent";
   }
 
   // The same choice delivered twice counts once.
-  if (!rateLimit(`survey-email:${intent.choice}:${email}`, 1, DAY)) return;
-  if (!rateLimit(`survey-email:answers:${email}`, 3, DAY)) return;
+  if (!rateLimit(`survey-email:${intent.choice}:${email}`, 1, DAY)) return "answer already counted";
+  if (!rateLimit(`survey-email:answers:${email}`, 3, DAY)) return "answer already counted";
 
   let refCode: string | undefined;
   try {
@@ -81,6 +100,7 @@ async function handle(mail: InboundMail): Promise<void> {
     sendSurveyThanks({ name, email, shareUrl: refCode ? `${SITE}/he/survey?ref=${refCode}` : undefined }),
   ]);
   if (!notified && !mailerlite) console.error("[survey-email] LOST — MailerLite and email both failed", { choice });
+  return "answer counted";
 }
 
 /** The newsletter: the same Airtable record the site's own form makes, and

@@ -3,6 +3,7 @@ import { ensureReminderLoop } from "@/lib/reminders";
 import { hebcalStatus } from "@/lib/hebcal";
 import { busyStatus } from "@/lib/google-calendar";
 import { ensureTranscriptLoop, transcriptStatus } from "@/lib/agent-transcripts";
+import { surveyMailStatus } from "@/lib/survey/email-status";
 import { ensureSurveyReportLoop } from "@/lib/survey/report";
 import { mailerliteConfigured } from "@/lib/mailerlite";
 
@@ -80,6 +81,9 @@ export function GET() {
       // false means survey answers are NOT reaching the MailerLite group.
       mailerlite: mailerliteConfigured(),
     },
+    // Mail from Zoho since the last restart. received:0 after someone wrote in
+    // means Zoho never called us; otherwise lastResult says what we did with it.
+    surveyMail: surveyMailStatus(),
     // degraded:true means the container could not reach hebcal.com, so only
     // Shabbat is being blocked and every chag is bookable. Nothing else shows
     // this — the site looks perfectly healthy while it happens.
